@@ -12,6 +12,8 @@ Semantic Diversity Measurement and Metric Comparison in Natural Language Dataset
 
 然而，語意多樣性並非單一性質。資料可能涵蓋大量意圖卻集中於少數領域，也可能具有廣泛的語意覆蓋範圍，卻包含大量重複語句。不同多樣性指標未必能同時反映這些特性。
 
+本研究以 Su 等人（2026）的 EmbDivBench 為主要文獻參考。該基準透過控制實驗評估多樣性指標對類別數量（variety）、類別分布均勻度（balance）與類別間差異（disparity）的反應。其自然文本評估也使用 `all-MiniLM-L6-v2`，並比較平均成對距離與 Vendi Score 等指標。這提供了本研究的文獻對照，尤其是意圖豐富度實驗中的類別數量變化。[Su 等人（2026）](https://aclanthology.org/2026.emnlp-main.489/)
+
 因此，本研究透過具有已知語意結構的資料集，建立受控實驗條件，比較不同文字表示方法與多樣性指標的敏感度、辨識能力及限制，作為對評估方法本身的評估（Meta-evaluation）。
 
 ## 2. 資料集
@@ -376,11 +378,14 @@ $$
 
 ## 11. 參考文獻
 
-1. *A Survey on Evaluating Quality and Trustworthiness in LLM-Generated Data*.  
+1. Cantao Su, Anna Wegmann, Esther Ploeger, and Dong Nguyen（2026）. *Measuring Data Diversity with Embeddings: A Taxonomy and Benchmark for Diversity Measures*. Proceedings of EMNLP 2026, 11241–11271.\
+   https://aclanthology.org/2026.emnlp-main.489/
+
+2. *A Survey on Evaluating Quality and Trustworthiness in LLM-Generated Data*.\
    https://arxiv.org/abs/2601.17717
 
-2. Friedman & Dieng. *The Vendi Score: A Diversity Evaluation Metric for Machine Learning*.  
+3. Friedman & Dieng. *The Vendi Score: A Diversity Evaluation Metric for Machine Learning*.\
    https://arxiv.org/abs/2210.02410
 
-3. Larson et al. *An Evaluation Dataset for Intent Classification and Out-of-Scope Prediction*.  
+4. Larson et al. *An Evaluation Dataset for Intent Classification and Out-of-Scope Prediction*.\
    https://arxiv.org/abs/1909.02027
