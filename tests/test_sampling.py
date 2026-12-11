@@ -1,7 +1,7 @@
 from collections import Counter
 import unittest
 
-from diversity.sampling import pilot_subsets, sampling_pool, validate_pair, validate_subset
+from diversity.sampling import formal_subsets, pilot_subsets, sampling_pool, validate_pair, validate_subset
 from diversity.settings import FORMAL_SEED_START, PILOT_SEED_START
 
 
@@ -35,6 +35,17 @@ class SamplingTests(unittest.TestCase):
         conditions = Counter((meta["experiment"], meta["level"]) for meta, _ in self.subsets)
         self.assertEqual(len(conditions), 13)
         self.assertEqual(set(conditions.values()), {3})
+
+    def test_formal_coverage_and_nonoverlapping_seeds(self):
+        metadata = [meta for meta, _ in formal_subsets(self.rows)]
+        conditions = Counter((meta["experiment"], meta["level"]) for meta in metadata)
+        self.assertEqual(len(metadata), 390)
+        self.assertEqual(len(conditions), 13)
+        self.assertEqual(set(conditions.values()), {30})
+        self.assertEqual({meta["seed"] for meta in metadata}, set(range(2000, 2390)))
+        self.assertTrue({meta["seed"] for meta, _ in self.subsets}.isdisjoint(
+            meta["seed"] for meta in metadata
+        ))
 
     def test_distributions_duplicates_and_recorded_pairs(self):
         by_id = {meta["subset_id"]: rows for meta, rows in self.subsets}

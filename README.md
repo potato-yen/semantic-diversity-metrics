@@ -18,3 +18,11 @@ python -m diversity.pilot
 ```sh
 python -m diversity.pilot --output outputs/pilot-repeat
 ```
+
+## 重現正式實驗
+
+完成上述環境與向量快取後執行下列指令。正式設定為每個條件 30 次，結果、抽樣紀錄、統計表和圖表會存至 `outputs/formal/`。重跑可加上 `--output outputs/formal-repeat` 指定另一個輸出路徑。
+
+```sh
+python -m diversity.formal
+```

@@ -5,7 +5,7 @@ from itertools import count
 from random import Random
 
 from .settings import (
-    A, B, C_BASE, C_COPIES_PER_INTENT, FORMAL_SEED_START, MIN_PER_INTENT,
+    A, B, C_BASE, C_COPIES_PER_INTENT, FORMAL_REPEATS, FORMAL_SEED_START, MIN_PER_INTENT,
     PILOT_REPEATS, PILOT_SEED_START, SUBSET_SIZE,
 )
 
@@ -93,20 +93,20 @@ def validate_pair(base, result, replacements):
         raise ValueError("Replacement log does not reconstruct the polluted subset")
 
 
-def pilot_subsets(rows):
+def controlled_subsets(rows, repeats, seed_start):
     pool = sampling_pool(rows)
-    seeds = count(PILOT_SEED_START)
+    seeds = count(seed_start)
     for experiment, conditions in (("A", A), ("B", B)):
         for condition in conditions:
             level = condition[0] * condition[1] if experiment == "A" else condition[0]
-            for repeat in range(1, PILOT_REPEATS + 1):
+            for repeat in range(1, repeats + 1):
                 seed = next(seeds)
                 subset = draw(pool, condition, seed)
                 validate_subset(subset, condition)
                 yield ({"subset_id": f"{experiment}-{level}-{repeat}", "experiment": experiment,
                         "level": level, "repeat": repeat, "seed": seed,
                         "condition": condition, "baseline_id": None, "replacements": []}, subset)
-    for repeat in range(1, PILOT_REPEATS + 1):
+    for repeat in range(1, repeats + 1):
         base_seed = next(seeds)
         base = draw(pool, C_BASE, base_seed)
         baseline_id = f"C-0-{repeat}"
@@ -120,5 +120,14 @@ def pilot_subsets(rows):
                     "level": level, "repeat": repeat, "seed": seed, "baseline_seed": base_seed,
                     "condition": C_BASE, "baseline_id": baseline_id,
                     "replacements": replacements}, subset)
-    if next(seeds) > FORMAL_SEED_START:
-        raise ValueError("Pilot seeds overlap the reserved formal experiment range")
+
+
+def pilot_subsets(rows):
+    conditions = len(A) + len(B) + len(C_COPIES_PER_INTENT)
+    if PILOT_SEED_START + conditions * PILOT_REPEATS > FORMAL_SEED_START:
+        raise ValueError("Pilot seeds overlap the formal experiment range")
+    return controlled_subsets(rows, PILOT_REPEATS, PILOT_SEED_START)
+
+
+def formal_subsets(rows):
+    return controlled_subsets(rows, FORMAL_REPEATS, FORMAL_SEED_START)

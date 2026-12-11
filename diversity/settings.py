@@ -1,4 +1,4 @@
-"""Numerical tolerances and settings for the proposal's Pilot."""
+"""Numerical tolerances and settings for the proposal's experiments."""
 
 EIGENVALUE_ATOL = 1e-10
 GRAM_ATOL = 1e-10
@@ -14,7 +14,7 @@ MIN_PER_INTENT = 30
 SUBSET_SIZE = 300
 PILOT_REPEATS = 3
 PILOT_SEED_START = 1000
-# Reserved for the formal experiment after review.
+FORMAL_REPEATS = 30
 FORMAL_SEED_START = 2000
 
 # (total domains, intents per domain, utterances per intent)
