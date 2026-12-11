@@ -4,3 +4,6 @@ __pycache__/
 docs/superpowers/
 docs/tmp/
 /AGENTS.md
+/.venv/
+/data/
+/outputs/

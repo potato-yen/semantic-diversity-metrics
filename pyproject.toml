@@ -1,0 +1,16 @@
+[project]
+name = "semantic-diversity-metrics"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "matplotlib>=3.10,<4",
+    "numpy>=2,<3",
+    "pandas>=2.2,<4",
+    "scikit-learn>=1.6,<2",
+    "scipy>=1.15,<2",
+    "sentence-transformers>=5.1,<6",
+    "transformers>=4.41,<5",
+]
+
+[tool.uv]
+package = false
