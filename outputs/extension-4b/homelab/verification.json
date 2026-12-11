@@ -1,0 +1,43 @@
+{
+  "model": "Qwen/Qwen3-Embedding-4B",
+  "revision": "5cf2132abc99cad020ac570b19d031efec650f2b",
+  "shape": [
+    22491,
+    2560
+  ],
+  "dtype": "float64",
+  "invalid_or_zero_vectors": 0,
+  "max_norm_error": 2.220446049250313e-16,
+  "vectors_sha256": "e658de89aef3d0ab9457ea831ace43c16014168611bbd56f5b87b4f390c3712b",
+  "eligible_sha256": "5e5ddc10a7c706256a257ba068f8cf62038f04e01b620f8a454f57fd405a0f37",
+  "benchmark": {
+    "phase": "representative",
+    "batch_size": 64,
+    "rows": 500,
+    "shape": [
+      500,
+      2560
+    ],
+    "invalid_vectors": 0,
+    "seconds": 6.870644195994828,
+    "rows_per_second": 72.77337986610773,
+    "estimated_full_seconds": 309.05531722423933,
+    "peak_rss_bytes": 6066941952,
+    "system_swap_mib": null,
+    "cuda_free_bytes": 1390018560,
+    "cuda_total_bytes": 8240300032,
+    "cuda_peak_reserved_bytes": 6872367104,
+    "cuda_peak_allocated_bytes": 6795851776
+  },
+  "inference_seconds": 289.87095604190836,
+  "worker_elapsed": "6:30.59",
+  "max_rss_kib": 5924748,
+  "formal_subset_smoke_check": {
+    "subset_id": "C-50-1",
+    "scores": {
+      "pairwise": 0.5899437380647993,
+      "nearest_neighbor": 8.807769328692909e-17,
+      "vendi": 20.135991554676504
+    }
+  }
+}

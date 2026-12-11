@@ -1,0 +1,36 @@
+{
+  "subsets": 780,
+  "subsets_by_size": {
+    "300": 390,
+    "600": 390
+  },
+  "sample_ledger_byte_identical": true,
+  "representation_subset_pairs": 3900,
+  "scores": 11700,
+  "previous_extension_rows_byte_identical": 9360,
+  "original_formal_rows_reused": 2340,
+  "qwen4b_new_scores": 2340,
+  "qwen4b_new_scores_per_size": {
+    "300": 1170,
+    "600": 1170
+  },
+  "qwen4b_gram_matrices_checked": 780,
+  "nonfinite_scores": 0,
+  "table_rows": {
+    "summary": 390,
+    "spearman": 90,
+    "cliffs_delta": 210,
+    "paired_differences": 2700,
+    "paired_summary": 90
+  },
+  "archived_table_rows_preserved": {
+    "summary": 312,
+    "spearman": 72,
+    "cliffs_delta": 168,
+    "paired_differences": 2160,
+    "paired_summary": 72
+  },
+  "archive_file_hashes_verified": 44,
+  "formal_file_hashes_verified": 20,
+  "figure_count": 13
+}

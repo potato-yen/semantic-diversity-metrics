@@ -1,0 +1,16 @@
+{
+  "previous_scores_exact": 9360,
+  "sample_ledgers_exact": 780,
+  "qwen4b_scores_per_size": {
+    "300": 1170,
+    "600": 1170
+  },
+  "independent_metric_reference_checks": 12,
+  "independent_qwen4b_statistic_rows": {
+    "summary": 78,
+    "spearman": 18,
+    "cliffs_delta": 42,
+    "paired_differences": 540,
+    "paired_summary": 18
+  }
+}

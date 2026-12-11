@@ -1,0 +1,19 @@
+11700 scores across 780 subsets, 2340 new Qwen3-4B scores in outputs/extension-4b
+       28.27 real        27.31 user         0.83 sys
+           995393536  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              109034  page reclaims
+                  76  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 453  voluntary context switches
+                2841  involuntary context switches
+        298033388314  instructions retired
+         85459918524  cycles elapsed
+           495715672  peak memory footprint
