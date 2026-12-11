@@ -290,8 +290,10 @@ def prepare_models(output):
                 load_model_vectors(cache)
                 selected[representation] = cache
                 break
-            if any(a["key"] == key and a["device"] == device and a["reason"] for a in attempts):
-                # An interrupted shell does not create a failed attempt. Its saved blocks resume.
+            if key.startswith("qwen") and device == "mps" and any(
+                a["key"] == key and a["device"] == device and a["reason"] for a in attempts
+            ):
+                # Respect a recorded MPS fallback; interruptions without a failed attempt resume.
                 continue
             print(f"Preparing {MODELS[key][0]} on {device} (see {key}-{device}.log)", flush=True)
             attempt = run_model(key, device, output)

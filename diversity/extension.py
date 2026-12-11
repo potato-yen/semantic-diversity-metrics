@@ -158,7 +158,9 @@ def compute(ledgers, original_scores, indices, matrices):
     return scores, timings
 
 
-def smoke_check(ledgers, indices, matrices):
+def smoke_check(ledgers, indices, matrices, original_scores):
+    checked_original = {(row["subset_id"], row["representation"], row["metric"]): float(row["score"])
+                        for row in original_scores}
     checks = []
     for n in SIZES:
         for level in (0, 50):
@@ -171,7 +173,14 @@ def smoke_check(ledgers, indices, matrices):
                     raise ValueError(f"Invalid smoke-test scores for n={n}: {rep}")
                 if level == 50 and abs(result["nearest_neighbor"]) > GRAM_ATOL:
                     raise ValueError(f"Each text should have an identical neighbor: n={n}, {rep}")
-                checks.append({"sample_size": n, "subset_id": item["subset_id"], "representation": rep})
+                original = n == 300 and rep in REPRESENTATIONS[:2]
+                if original:
+                    for metric, value in result.items():
+                        expected = checked_original[item["subset_id"], rep, metric]
+                        if not np.isclose(value, expected, atol=1e-12, rtol=1e-12):
+                            raise ValueError(f"Archived score differs in smoke check: {item['subset_id']}, {rep}")
+                checks.append({"sample_size": n, "subset_id": item["subset_id"], "representation": rep,
+                               "archived_scores_compared": original})
     return checks
 
 
@@ -228,7 +237,7 @@ def main():
     indices = {key: legacy_index if key in REPRESENTATIONS[:2] else extension_index for key in matrices}
     ledgers = [{"sample_size": 300, **item} for item in original_samples] + list(make_600_ledgers(rows))
     sizes = verify_ledgers(ledgers, rows)
-    smoke = smoke_check(ledgers, indices, matrices)
+    smoke = smoke_check(ledgers, indices, matrices, original_scores)
     ready = perf_counter()
     scores, timings = compute(ledgers, original_scores, indices, matrices)
     evaluated = perf_counter()
