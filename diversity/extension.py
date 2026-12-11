@@ -256,7 +256,10 @@ def main():
         score_count, reused = verify_scores(read_csv(staging / "scores.csv"), saved_ledgers, original_scores)
         if len(ledgers) != 780 or score_count != 9360 or reused != 2340 or len(timings) != 2340:
             raise ValueError("Integrated extension counts differ from the design")
-        summarize([{**row, "score": float(row["score"])} for row in scores], staging)
+        # The archived CSV supplies strings. Normalize analysis types without
+        # rewriting the original score strings in the exported score ledger.
+        summarize([{**row, "level": int(row["level"]), "repeat": int(row["repeat"]),
+                    "score": float(row["score"])} for row in scores], staging)
         tables = validate_tables(staging)
         summarized = perf_counter()
         plot_extension(staging, f"Qwen3 {qwen_tag}")
