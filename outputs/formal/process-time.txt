@@ -1,0 +1,20 @@
+Matplotlib is building the font cache; this may take a moment.
+Formal: 390 subsets, 2340 scores in outputs/formal
+       24.13 real        20.61 user         1.09 sys
+           377847808  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               72789  page reclaims
+                3316  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                3893  voluntary context switches
+               19288  involuntary context switches
+         87812230302  instructions retired
+         26807626607  cycles elapsed
+           346358696  peak memory footprint

@@ -6,4 +6,5 @@ docs/tmp/
 /AGENTS.md
 /.venv/
 /data/
-/outputs/
+/outputs/*
+!/outputs/formal/

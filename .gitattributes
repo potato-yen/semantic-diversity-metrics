@@ -1,0 +1,3 @@
+# Keep the formal output bytes identical to the recorded SHA-256 hashes.
+outputs/formal/** -text
+outputs/formal/scores.csv whitespace=cr-at-eol

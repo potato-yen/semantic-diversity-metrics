@@ -1,0 +1,4254 @@
+{
+  "stage": "formal",
+  "started_utc": "2026-12-11T15:36:55.969389+00:00",
+  "source": {
+    "git_commit": "e6aae93ba75d9364c6e8833e78ead90f2efc90d3",
+    "worktree_dirty": false,
+    "uv_lock_sha256": "eb5983f3167bfecc7fe9eb749f4a5c77eba2f7b368830418793da0fd11133383"
+  },
+  "hardware": {
+    "logical_cpus": 8
+  },
+  "dataset": {
+    "source": "https://raw.githubusercontent.com/clinc/oos-eval/828f8093932c8fe6ca7936c3d2e52903b1c523de/data",
+    "revision": "828f8093932c8fe6ca7936c3d2e52903b1c523de",
+    "sha256": {
+      "data_full.json": "36923c3705a59e08fe9c3883d8bc2dd966ef93e22cb78ac41171782a698d56e0",
+      "domains.json": "b947b579d3b8e74b06f93b01083d8efaff2888b43a3e362533bd88a6e1211b3a"
+    }
+  },
+  "preprocessing": {
+    "normalization": "Python str.split(), join with one space, then str.lower()",
+    "same_intent": "keep the first source row in train, val, test order",
+    "cross_intent": "exclude every row sharing that normalized text"
+  },
+  "software": {
+    "python": "3.12.13",
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "packages": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.10.0",
+      "sentence-transformers": "5.7.0",
+      "transformers": "4.57.6",
+      "torch": "2.15.0",
+      "matplotlib": "3.11.2"
+    }
+  },
+  "vectors": {
+    "clean_sha256": "5e5ddc10a7c706256a257ba068f8cf62038f04e01b620f8a454f57fd405a0f37",
+    "sha256": {
+      "tfidf.npz": "732abeebb7be1578c19d235999acab8b663f1cb7d29aa14b1d80f72f329a5a94",
+      "minilm.npy": "6b4be9c12e1be0158e56db94ce4552b1816985dc296e0761ec8742eb5e75fd28",
+      "row_ids.json": "84728f53a30a60dec2b7c2f81c1cfc741a60832b3061ff44a165e440274f6839",
+      "eligible.jsonl": "5e5ddc10a7c706256a257ba068f8cf62038f04e01b620f8a454f57fd405a0f37",
+      "vector_exclusions.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "software": {
+      "python": "3.12.13",
+      "platform": "macOS-27.2.1-arm64-arm-64bit",
+      "packages": {
+        "numpy": "2.5.5",
+        "pandas": "3.1.2",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.10.0",
+        "sentence-transformers": "5.7.0",
+        "transformers": "4.57.6",
+        "torch": "2.15.0",
+        "matplotlib": "3.11.2"
+      }
+    },
+    "tfidf": {
+      "parameters": {
+        "analyzer": "word",
+        "ngram_range": [
+          1,
+          1
+        ],
+        "lowercase": true,
+        "stop_words": null,
+        "norm": "l2",
+        "token_pattern": "(?u)\\b\\w\\w+\\b"
+      },
+      "shape": [
+        22491,
+        6192
+      ]
+    },
+    "minilm": {
+      "name": "sentence-transformers/all-MiniLM-L6-v2",
+      "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+      "device": "cpu",
+      "torch_threads": 4,
+      "batch_size": 64,
+      "max_seq_length": 256,
+      "shape": [
+        22491,
+        384
+      ],
+      "normalization": "L2 in float64 after model inference"
+    },
+    "population": {
+      "eligible": 22491,
+      "excluded": 0,
+      "by_intent": {
+        "translate": 150,
+        "transfer": 150,
+        "timer": 150,
+        "definition": 150,
+        "meaning_of_life": 150,
+        "insurance_change": 150,
+        "find_phone": 150,
+        "travel_alert": 150,
+        "pto_request": 150,
+        "improve_credit_score": 150,
+        "fun_fact": 150,
+        "change_language": 150,
+        "payday": 150,
+        "replacement_card_duration": 150,
+        "time": 150,
+        "application_status": 150,
+        "flight_status": 150,
+        "flip_coin": 150,
+        "change_user_name": 150,
+        "where_are_you_from": 149,
+        "shopping_list_update": 150,
+        "what_can_i_ask_you": 150,
+        "maybe": 150,
+        "oil_change_how": 150,
+        "restaurant_reservation": 150,
+        "balance": 150,
+        "confirm_reservation": 150,
+        "freeze_account": 150,
+        "rollover_401k": 150,
+        "who_made_you": 150,
+        "distance": 150,
+        "user_name": 149,
+        "timezone": 150,
+        "next_song": 150,
+        "transactions": 150,
+        "restaurant_suggestion": 150,
+        "rewards_balance": 150,
+        "pay_bill": 150,
+        "spending_history": 150,
+        "pto_request_status": 150,
+        "credit_score": 150,
+        "new_card": 150,
+        "lost_luggage": 150,
+        "repeat": 150,
+        "mpg": 150,
+        "oil_change_when": 150,
+        "yes": 150,
+        "travel_suggestion": 150,
+        "insurance": 150,
+        "todo_list_update": 150,
+        "reminder": 149,
+        "change_speed": 150,
+        "tire_pressure": 150,
+        "no": 150,
+        "apr": 150,
+        "nutrition_info": 150,
+        "calendar": 150,
+        "uber": 150,
+        "calculator": 150,
+        "date": 150,
+        "carry_on": 150,
+        "pto_used": 150,
+        "schedule_maintenance": 150,
+        "travel_notification": 150,
+        "sync_device": 150,
+        "thank_you": 150,
+        "roll_dice": 150,
+        "food_last": 150,
+        "cook_time": 150,
+        "reminder_update": 150,
+        "report_lost_card": 150,
+        "ingredient_substitution": 150,
+        "make_call": 150,
+        "alarm": 150,
+        "todo_list": 149,
+        "change_accent": 150,
+        "w2": 150,
+        "bill_due": 150,
+        "calories": 150,
+        "damaged_card": 150,
+        "restaurant_reviews": 150,
+        "routing": 150,
+        "do_you_have_pets": 150,
+        "schedule_meeting": 150,
+        "gas_type": 150,
+        "plug_type": 150,
+        "tire_change": 150,
+        "exchange_rate": 150,
+        "next_holiday": 150,
+        "change_volume": 149,
+        "who_do_you_work_for": 150,
+        "credit_limit": 150,
+        "how_busy": 150,
+        "accept_reservations": 150,
+        "order_status": 150,
+        "pin_change": 150,
+        "goodbye": 150,
+        "account_blocked": 150,
+        "what_song": 150,
+        "international_fees": 150,
+        "last_maintenance": 150,
+        "meeting_schedule": 150,
+        "ingredients_list": 150,
+        "report_fraud": 150,
+        "measurement_conversion": 150,
+        "smart_home": 150,
+        "book_hotel": 150,
+        "current_location": 150,
+        "weather": 150,
+        "taxes": 150,
+        "min_payment": 150,
+        "whisper_mode": 149,
+        "cancel": 150,
+        "international_visa": 150,
+        "vaccines": 150,
+        "pto_balance": 150,
+        "directions": 150,
+        "spelling": 150,
+        "greeting": 149,
+        "reset_settings": 150,
+        "what_is_your_name": 149,
+        "direct_deposit": 150,
+        "interest_rate": 150,
+        "credit_limit_change": 150,
+        "what_are_your_hobbies": 150,
+        "book_flight": 150,
+        "shopping_list": 150,
+        "text": 150,
+        "bill_balance": 150,
+        "share_location": 150,
+        "redeem_rewards": 150,
+        "play_music": 150,
+        "calendar_update": 150,
+        "are_you_a_bot": 150,
+        "gas": 150,
+        "expiration_date": 150,
+        "update_playlist": 150,
+        "cancel_reservation": 150,
+        "tell_joke": 150,
+        "change_ai_name": 150,
+        "how_old_are_you": 149,
+        "car_rental": 150,
+        "jump_start": 150,
+        "meal_suggestion": 150,
+        "recipe": 150,
+        "income": 150,
+        "order": 150,
+        "traffic": 150,
+        "order_checks": 150,
+        "card_declined": 150
+      },
+      "by_domain": {
+        "travel": 2250,
+        "banking": 2250,
+        "utility": 2250,
+        "small_talk": 2246,
+        "work": 2250,
+        "credit_cards": 2250,
+        "meta": 2247,
+        "home": 2248,
+        "auto_and_commute": 2250,
+        "kitchen_and_dining": 2250
+      },
+      "insufficient_intents": {}
+    },
+    "seconds": {
+      "tfidf_fit_transform": 0.07178404097794555,
+      "minilm_model_load": 13.188079709012527,
+      "minilm_encode": 14.336277374997735,
+      "qualify_and_cache": 0.28997470799367875
+    }
+  },
+  "settings": {
+    "seed_start": 2000,
+    "seed_end": 2389,
+    "reserved_formal_seed_start": 2000,
+    "repeats": 30,
+    "subset_size": 300,
+    "minimum_rows_per_intent": 30,
+    "A": [
+      [
+        10,
+        1,
+        30
+      ],
+      [
+        10,
+        3,
+        10
+      ],
+      [
+        10,
+        5,
+        6
+      ],
+      [
+        10,
+        10,
+        3
+      ],
+      [
+        10,
+        15,
+        2
+      ]
+    ],
+    "B": [
+      [
+        1,
+        10,
+        30
+      ],
+      [
+        2,
+        5,
+        30
+      ],
+      [
+        5,
+        2,
+        30
+      ],
+      [
+        10,
+        1,
+        30
+      ]
+    ],
+    "C": {
+      "base": [
+        10,
+        1,
+        30
+      ],
+      "copies_per_intent": [
+        0,
+        3,
+        9,
+        15
+      ]
+    },
+    "gram_atol": 1e-10,
+    "eigenvalue_atol": 1e-10,
+    "pair_atol": 1e-10,
+    "pair_rtol": 1e-08
+  },
+  "subsets": 390,
+  "scores": 2340,
+  "seconds": {
+    "load_cache": 0.1755652079882566,
+    "evaluate": 3.775089917005971,
+    "write_and_summarize": 0.09216908301459625,
+    "plot": 2.9699637499870732,
+    "total": 7.045513832999859
+  },
+  "peak_rss_bytes": 377831424,
+  "per_representation_and_subset": [
+    {
+      "subset_id": "A-10-1",
+      "representation": "tfidf",
+      "seconds": 0.00800112501019612
+    },
+    {
+      "subset_id": "A-10-1",
+      "representation": "minilm",
+      "seconds": 0.0045979579736012965
+    },
+    {
+      "subset_id": "A-10-2",
+      "representation": "tfidf",
+      "seconds": 0.005192333017475903
+    },
+    {
+      "subset_id": "A-10-2",
+      "representation": "minilm",
+      "seconds": 0.004519834008533508
+    },
+    {
+      "subset_id": "A-10-3",
+      "representation": "tfidf",
+      "seconds": 0.00491375001729466
+    },
+    {
+      "subset_id": "A-10-3",
+      "representation": "minilm",
+      "seconds": 0.004425874998560175
+    },
+    {
+      "subset_id": "A-10-4",
+      "representation": "tfidf",
+      "seconds": 0.004752333014039323
+    },
+    {
+      "subset_id": "A-10-4",
+      "representation": "minilm",
+      "seconds": 0.004553125007078052
+    },
+    {
+      "subset_id": "A-10-5",
+      "representation": "tfidf",
+      "seconds": 0.005107167002279311
+    },
+    {
+      "subset_id": "A-10-5",
+      "representation": "minilm",
+      "seconds": 0.0047202920250128955
+    },
+    {
+      "subset_id": "A-10-6",
+      "representation": "tfidf",
+      "seconds": 0.005191125004785135
+    },
+    {
+      "subset_id": "A-10-6",
+      "representation": "minilm",
+      "seconds": 0.004880624997895211
+    },
+    {
+      "subset_id": "A-10-7",
+      "representation": "tfidf",
+      "seconds": 0.0052936249994672835
+    },
+    {
+      "subset_id": "A-10-7",
+      "representation": "minilm",
+      "seconds": 0.0044542920077219605
+    },
+    {
+      "subset_id": "A-10-8",
+      "representation": "tfidf",
+      "seconds": 0.005050416017184034
+    },
+    {
+      "subset_id": "A-10-8",
+      "representation": "minilm",
+      "seconds": 0.004492666979786009
+    },
+    {
+      "subset_id": "A-10-9",
+      "representation": "tfidf",
+      "seconds": 0.004720249999081716
+    },
+    {
+      "subset_id": "A-10-9",
+      "representation": "minilm",
+      "seconds": 0.004373999981908128
+    },
+    {
+      "subset_id": "A-10-10",
+      "representation": "tfidf",
+      "seconds": 0.004918209015158936
+    },
+    {
+      "subset_id": "A-10-10",
+      "representation": "minilm",
+      "seconds": 0.004321624990552664
+    },
+    {
+      "subset_id": "A-10-11",
+      "representation": "tfidf",
+      "seconds": 0.0046605840034317225
+    },
+    {
+      "subset_id": "A-10-11",
+      "representation": "minilm",
+      "seconds": 0.004432624991750345
+    },
+    {
+      "subset_id": "A-10-12",
+      "representation": "tfidf",
+      "seconds": 0.004788959020515904
+    },
+    {
+      "subset_id": "A-10-12",
+      "representation": "minilm",
+      "seconds": 0.004394041985506192
+    },
+    {
+      "subset_id": "A-10-13",
+      "representation": "tfidf",
+      "seconds": 0.005287499981932342
+    },
+    {
+      "subset_id": "A-10-13",
+      "representation": "minilm",
+      "seconds": 0.00468816701322794
+    },
+    {
+      "subset_id": "A-10-14",
+      "representation": "tfidf",
+      "seconds": 0.004963125014910474
+    },
+    {
+      "subset_id": "A-10-14",
+      "representation": "minilm",
+      "seconds": 0.004384125000797212
+    },
+    {
+      "subset_id": "A-10-15",
+      "representation": "tfidf",
+      "seconds": 0.004691415990237147
+    },
+    {
+      "subset_id": "A-10-15",
+      "representation": "minilm",
+      "seconds": 0.00433804199565202
+    },
+    {
+      "subset_id": "A-10-16",
+      "representation": "tfidf",
+      "seconds": 0.004791791987372562
+    },
+    {
+      "subset_id": "A-10-16",
+      "representation": "minilm",
+      "seconds": 0.004306291986722499
+    },
+    {
+      "subset_id": "A-10-17",
+      "representation": "tfidf",
+      "seconds": 0.004690667003160343
+    },
+    {
+      "subset_id": "A-10-17",
+      "representation": "minilm",
+      "seconds": 0.004295041027944535
+    },
+    {
+      "subset_id": "A-10-18",
+      "representation": "tfidf",
+      "seconds": 0.004632875003153458
+    },
+    {
+      "subset_id": "A-10-18",
+      "representation": "minilm",
+      "seconds": 0.004412334004882723
+    },
+    {
+      "subset_id": "A-10-19",
+      "representation": "tfidf",
+      "seconds": 0.005043374985689297
+    },
+    {
+      "subset_id": "A-10-19",
+      "representation": "minilm",
+      "seconds": 0.004460833995835856
+    },
+    {
+      "subset_id": "A-10-20",
+      "representation": "tfidf",
+      "seconds": 0.0048885409778449684
+    },
+    {
+      "subset_id": "A-10-20",
+      "representation": "minilm",
+      "seconds": 0.004440958990016952
+    },
+    {
+      "subset_id": "A-10-21",
+      "representation": "tfidf",
+      "seconds": 0.004973833012627438
+    },
+    {
+      "subset_id": "A-10-21",
+      "representation": "minilm",
+      "seconds": 0.004599084000801668
+    },
+    {
+      "subset_id": "A-10-22",
+      "representation": "tfidf",
+      "seconds": 0.004909458017209545
+    },
+    {
+      "subset_id": "A-10-22",
+      "representation": "minilm",
+      "seconds": 0.004373041010694578
+    },
+    {
+      "subset_id": "A-10-23",
+      "representation": "tfidf",
+      "seconds": 0.0046757500094827265
+    },
+    {
+      "subset_id": "A-10-23",
+      "representation": "minilm",
+      "seconds": 0.004430665983818471
+    },
+    {
+      "subset_id": "A-10-24",
+      "representation": "tfidf",
+      "seconds": 0.004811582999536768
+    },
+    {
+      "subset_id": "A-10-24",
+      "representation": "minilm",
+      "seconds": 0.0043105419899802655
+    },
+    {
+      "subset_id": "A-10-25",
+      "representation": "tfidf",
+      "seconds": 0.00483299998450093
+    },
+    {
+      "subset_id": "A-10-25",
+      "representation": "minilm",
+      "seconds": 0.00435149998520501
+    },
+    {
+      "subset_id": "A-10-26",
+      "representation": "tfidf",
+      "seconds": 0.004703457991126925
+    },
+    {
+      "subset_id": "A-10-26",
+      "representation": "minilm",
+      "seconds": 0.004384582978673279
+    },
+    {
+      "subset_id": "A-10-27",
+      "representation": "tfidf",
+      "seconds": 0.004775417008204386
+    },
+    {
+      "subset_id": "A-10-27",
+      "representation": "minilm",
+      "seconds": 0.004320832988014445
+    },
+    {
+      "subset_id": "A-10-28",
+      "representation": "tfidf",
+      "seconds": 0.0048426669964101166
+    },
+    {
+      "subset_id": "A-10-28",
+      "representation": "minilm",
+      "seconds": 0.004325165995396674
+    },
+    {
+      "subset_id": "A-10-29",
+      "representation": "tfidf",
+      "seconds": 0.0047824999783188105
+    },
+    {
+      "subset_id": "A-10-29",
+      "representation": "minilm",
+      "seconds": 0.004325582995079458
+    },
+    {
+      "subset_id": "A-10-30",
+      "representation": "tfidf",
+      "seconds": 0.004741499986266717
+    },
+    {
+      "subset_id": "A-10-30",
+      "representation": "minilm",
+      "seconds": 0.004321707994677126
+    },
+    {
+      "subset_id": "A-30-1",
+      "representation": "tfidf",
+      "seconds": 0.004777166992425919
+    },
+    {
+      "subset_id": "A-30-1",
+      "representation": "minilm",
+      "seconds": 0.0043576669995673
+    },
+    {
+      "subset_id": "A-30-2",
+      "representation": "tfidf",
+      "seconds": 0.004820375004783273
+    },
+    {
+      "subset_id": "A-30-2",
+      "representation": "minilm",
+      "seconds": 0.004466957994736731
+    },
+    {
+      "subset_id": "A-30-3",
+      "representation": "tfidf",
+      "seconds": 0.004947125009493902
+    },
+    {
+      "subset_id": "A-30-3",
+      "representation": "minilm",
+      "seconds": 0.004485292010940611
+    },
+    {
+      "subset_id": "A-30-4",
+      "representation": "tfidf",
+      "seconds": 0.005019250005716458
+    },
+    {
+      "subset_id": "A-30-4",
+      "representation": "minilm",
+      "seconds": 0.004558584012556821
+    },
+    {
+      "subset_id": "A-30-5",
+      "representation": "tfidf",
+      "seconds": 0.00489337500766851
+    },
+    {
+      "subset_id": "A-30-5",
+      "representation": "minilm",
+      "seconds": 0.004392417002236471
+    },
+    {
+      "subset_id": "A-30-6",
+      "representation": "tfidf",
+      "seconds": 0.004852375015616417
+    },
+    {
+      "subset_id": "A-30-6",
+      "representation": "minilm",
+      "seconds": 0.004375874996185303
+    },
+    {
+      "subset_id": "A-30-7",
+      "representation": "tfidf",
+      "seconds": 0.00480420800158754
+    },
+    {
+      "subset_id": "A-30-7",
+      "representation": "minilm",
+      "seconds": 0.004394708987092599
+    },
+    {
+      "subset_id": "A-30-8",
+      "representation": "tfidf",
+      "seconds": 0.00477412500185892
+    },
+    {
+      "subset_id": "A-30-8",
+      "representation": "minilm",
+      "seconds": 0.004351999989012256
+    },
+    {
+      "subset_id": "A-30-9",
+      "representation": "tfidf",
+      "seconds": 0.004932125011691824
+    },
+    {
+      "subset_id": "A-30-9",
+      "representation": "minilm",
+      "seconds": 0.004499083006521687
+    },
+    {
+      "subset_id": "A-30-10",
+      "representation": "tfidf",
+      "seconds": 0.004970540991052985
+    },
+    {
+      "subset_id": "A-30-10",
+      "representation": "minilm",
+      "seconds": 0.004629541013855487
+    },
+    {
+      "subset_id": "A-30-11",
+      "representation": "tfidf",
+      "seconds": 0.004930499999318272
+    },
+    {
+      "subset_id": "A-30-11",
+      "representation": "minilm",
+      "seconds": 0.004383499996038154
+    },
+    {
+      "subset_id": "A-30-12",
+      "representation": "tfidf",
+      "seconds": 0.004998415999580175
+    },
+    {
+      "subset_id": "A-30-12",
+      "representation": "minilm",
+      "seconds": 0.004545917006907985
+    },
+    {
+      "subset_id": "A-30-13",
+      "representation": "tfidf",
+      "seconds": 0.004976041993359104
+    },
+    {
+      "subset_id": "A-30-13",
+      "representation": "minilm",
+      "seconds": 0.004522250004811212
+    },
+    {
+      "subset_id": "A-30-14",
+      "representation": "tfidf",
+      "seconds": 0.004854708997299895
+    },
+    {
+      "subset_id": "A-30-14",
+      "representation": "minilm",
+      "seconds": 0.004521249997196719
+    },
+    {
+      "subset_id": "A-30-15",
+      "representation": "tfidf",
+      "seconds": 0.004847166012041271
+    },
+    {
+      "subset_id": "A-30-15",
+      "representation": "minilm",
+      "seconds": 0.00438679099897854
+    },
+    {
+      "subset_id": "A-30-16",
+      "representation": "tfidf",
+      "seconds": 0.0048256659938488156
+    },
+    {
+      "subset_id": "A-30-16",
+      "representation": "minilm",
+      "seconds": 0.004360374994575977
+    },
+    {
+      "subset_id": "A-30-17",
+      "representation": "tfidf",
+      "seconds": 0.004828916979022324
+    },
+    {
+      "subset_id": "A-30-17",
+      "representation": "minilm",
+      "seconds": 0.0043612910085357726
+    },
+    {
+      "subset_id": "A-30-18",
+      "representation": "tfidf",
+      "seconds": 0.004757417016662657
+    },
+    {
+      "subset_id": "A-30-18",
+      "representation": "minilm",
+      "seconds": 0.004367666988400742
+    },
+    {
+      "subset_id": "A-30-19",
+      "representation": "tfidf",
+      "seconds": 0.00474775000475347
+    },
+    {
+      "subset_id": "A-30-19",
+      "representation": "minilm",
+      "seconds": 0.004364708001958206
+    },
+    {
+      "subset_id": "A-30-20",
+      "representation": "tfidf",
+      "seconds": 0.0047597500088158995
+    },
+    {
+      "subset_id": "A-30-20",
+      "representation": "minilm",
+      "seconds": 0.004344874992966652
+    },
+    {
+      "subset_id": "A-30-21",
+      "representation": "tfidf",
+      "seconds": 0.00487020899890922
+    },
+    {
+      "subset_id": "A-30-21",
+      "representation": "minilm",
+      "seconds": 0.004376915981993079
+    },
+    {
+      "subset_id": "A-30-22",
+      "representation": "tfidf",
+      "seconds": 0.004934041004162282
+    },
+    {
+      "subset_id": "A-30-22",
+      "representation": "minilm",
+      "seconds": 0.0043974160216748714
+    },
+    {
+      "subset_id": "A-30-23",
+      "representation": "tfidf",
+      "seconds": 0.004857708001509309
+    },
+    {
+      "subset_id": "A-30-23",
+      "representation": "minilm",
+      "seconds": 0.004380541999125853
+    },
+    {
+      "subset_id": "A-30-24",
+      "representation": "tfidf",
+      "seconds": 0.004807332996279001
+    },
+    {
+      "subset_id": "A-30-24",
+      "representation": "minilm",
+      "seconds": 0.004373000003397465
+    },
+    {
+      "subset_id": "A-30-25",
+      "representation": "tfidf",
+      "seconds": 0.0048024579882621765
+    },
+    {
+      "subset_id": "A-30-25",
+      "representation": "minilm",
+      "seconds": 0.004367166984593496
+    },
+    {
+      "subset_id": "A-30-26",
+      "representation": "tfidf",
+      "seconds": 0.004992542002582923
+    },
+    {
+      "subset_id": "A-30-26",
+      "representation": "minilm",
+      "seconds": 0.004662041988922283
+    },
+    {
+      "subset_id": "A-30-27",
+      "representation": "tfidf",
+      "seconds": 0.004909834009595215
+    },
+    {
+      "subset_id": "A-30-27",
+      "representation": "minilm",
+      "seconds": 0.004365083994343877
+    },
+    {
+      "subset_id": "A-30-28",
+      "representation": "tfidf",
+      "seconds": 0.004816833999939263
+    },
+    {
+      "subset_id": "A-30-28",
+      "representation": "minilm",
+      "seconds": 0.004372249997686595
+    },
+    {
+      "subset_id": "A-30-29",
+      "representation": "tfidf",
+      "seconds": 0.00480420800158754
+    },
+    {
+      "subset_id": "A-30-29",
+      "representation": "minilm",
+      "seconds": 0.0043474999838508666
+    },
+    {
+      "subset_id": "A-30-30",
+      "representation": "tfidf",
+      "seconds": 0.004858333006268367
+    },
+    {
+      "subset_id": "A-30-30",
+      "representation": "minilm",
+      "seconds": 0.004364541993709281
+    },
+    {
+      "subset_id": "A-50-1",
+      "representation": "tfidf",
+      "seconds": 0.004821917013032362
+    },
+    {
+      "subset_id": "A-50-1",
+      "representation": "minilm",
+      "seconds": 0.004404416016768664
+    },
+    {
+      "subset_id": "A-50-2",
+      "representation": "tfidf",
+      "seconds": 0.004777249996550381
+    },
+    {
+      "subset_id": "A-50-2",
+      "representation": "minilm",
+      "seconds": 0.00443375000031665
+    },
+    {
+      "subset_id": "A-50-3",
+      "representation": "tfidf",
+      "seconds": 0.0049703750119078904
+    },
+    {
+      "subset_id": "A-50-3",
+      "representation": "minilm",
+      "seconds": 0.004557042004307732
+    },
+    {
+      "subset_id": "A-50-4",
+      "representation": "tfidf",
+      "seconds": 0.004909542010864243
+    },
+    {
+      "subset_id": "A-50-4",
+      "representation": "minilm",
+      "seconds": 0.00440512498607859
+    },
+    {
+      "subset_id": "A-50-5",
+      "representation": "tfidf",
+      "seconds": 0.004814166983123869
+    },
+    {
+      "subset_id": "A-50-5",
+      "representation": "minilm",
+      "seconds": 0.004381707985885441
+    },
+    {
+      "subset_id": "A-50-6",
+      "representation": "tfidf",
+      "seconds": 0.004806250013643876
+    },
+    {
+      "subset_id": "A-50-6",
+      "representation": "minilm",
+      "seconds": 0.004425874998560175
+    },
+    {
+      "subset_id": "A-50-7",
+      "representation": "tfidf",
+      "seconds": 0.004963124985806644
+    },
+    {
+      "subset_id": "A-50-7",
+      "representation": "minilm",
+      "seconds": 0.0045324580278247595
+    },
+    {
+      "subset_id": "A-50-8",
+      "representation": "tfidf",
+      "seconds": 0.004994165996322408
+    },
+    {
+      "subset_id": "A-50-8",
+      "representation": "minilm",
+      "seconds": 0.004463374993065372
+    },
+    {
+      "subset_id": "A-50-9",
+      "representation": "tfidf",
+      "seconds": 0.004841709014726803
+    },
+    {
+      "subset_id": "A-50-9",
+      "representation": "minilm",
+      "seconds": 0.004390666988911107
+    },
+    {
+      "subset_id": "A-50-10",
+      "representation": "tfidf",
+      "seconds": 0.004851250007050112
+    },
+    {
+      "subset_id": "A-50-10",
+      "representation": "minilm",
+      "seconds": 0.004386624990729615
+    },
+    {
+      "subset_id": "A-50-11",
+      "representation": "tfidf",
+      "seconds": 0.00480570801300928
+    },
+    {
+      "subset_id": "A-50-11",
+      "representation": "minilm",
+      "seconds": 0.004402333026519045
+    },
+    {
+      "subset_id": "A-50-12",
+      "representation": "tfidf",
+      "seconds": 0.00481037501594983
+    },
+    {
+      "subset_id": "A-50-12",
+      "representation": "minilm",
+      "seconds": 0.004594833008013666
+    },
+    {
+      "subset_id": "A-50-13",
+      "representation": "tfidf",
+      "seconds": 0.005207624984905124
+    },
+    {
+      "subset_id": "A-50-13",
+      "representation": "minilm",
+      "seconds": 0.004551666002953425
+    },
+    {
+      "subset_id": "A-50-14",
+      "representation": "tfidf",
+      "seconds": 0.004873375000897795
+    },
+    {
+      "subset_id": "A-50-14",
+      "representation": "minilm",
+      "seconds": 0.00440066700684838
+    },
+    {
+      "subset_id": "A-50-15",
+      "representation": "tfidf",
+      "seconds": 0.005621374992188066
+    },
+    {
+      "subset_id": "A-50-15",
+      "representation": "minilm",
+      "seconds": 0.007270458008861169
+    },
+    {
+      "subset_id": "A-50-16",
+      "representation": "tfidf",
+      "seconds": 0.005830000009154901
+    },
+    {
+      "subset_id": "A-50-16",
+      "representation": "minilm",
+      "seconds": 0.005031624983530492
+    },
+    {
+      "subset_id": "A-50-17",
+      "representation": "tfidf",
+      "seconds": 0.006089875008910894
+    },
+    {
+      "subset_id": "A-50-17",
+      "representation": "minilm",
+      "seconds": 0.005009000014979392
+    },
+    {
+      "subset_id": "A-50-18",
+      "representation": "tfidf",
+      "seconds": 0.005246166023425758
+    },
+    {
+      "subset_id": "A-50-18",
+      "representation": "minilm",
+      "seconds": 0.004792958003235981
+    },
+    {
+      "subset_id": "A-50-19",
+      "representation": "tfidf",
+      "seconds": 0.005067874997621402
+    },
+    {
+      "subset_id": "A-50-19",
+      "representation": "minilm",
+      "seconds": 0.004511750012170523
+    },
+    {
+      "subset_id": "A-50-20",
+      "representation": "tfidf",
+      "seconds": 0.005200084007810801
+    },
+    {
+      "subset_id": "A-50-20",
+      "representation": "minilm",
+      "seconds": 0.004504875018028542
+    },
+    {
+      "subset_id": "A-50-21",
+      "representation": "tfidf",
+      "seconds": 0.004901958018308505
+    },
+    {
+      "subset_id": "A-50-21",
+      "representation": "minilm",
+      "seconds": 0.004418249998707324
+    },
+    {
+      "subset_id": "A-50-22",
+      "representation": "tfidf",
+      "seconds": 0.0048907089803833514
+    },
+    {
+      "subset_id": "A-50-22",
+      "representation": "minilm",
+      "seconds": 0.004396457981783897
+    },
+    {
+      "subset_id": "A-50-23",
+      "representation": "tfidf",
+      "seconds": 0.004950375005137175
+    },
+    {
+      "subset_id": "A-50-23",
+      "representation": "minilm",
+      "seconds": 0.004459417017642409
+    },
+    {
+      "subset_id": "A-50-24",
+      "representation": "tfidf",
+      "seconds": 0.005032042012317106
+    },
+    {
+      "subset_id": "A-50-24",
+      "representation": "minilm",
+      "seconds": 0.004660709004383534
+    },
+    {
+      "subset_id": "A-50-25",
+      "representation": "tfidf",
+      "seconds": 0.0050608750025276095
+    },
+    {
+      "subset_id": "A-50-25",
+      "representation": "minilm",
+      "seconds": 0.004426208004588261
+    },
+    {
+      "subset_id": "A-50-26",
+      "representation": "tfidf",
+      "seconds": 0.004950833012117073
+    },
+    {
+      "subset_id": "A-50-26",
+      "representation": "minilm",
+      "seconds": 0.004649583017453551
+    },
+    {
+      "subset_id": "A-50-27",
+      "representation": "tfidf",
+      "seconds": 0.005165334005141631
+    },
+    {
+      "subset_id": "A-50-27",
+      "representation": "minilm",
+      "seconds": 0.004441665980266407
+    },
+    {
+      "subset_id": "A-50-28",
+      "representation": "tfidf",
+      "seconds": 0.00485937501071021
+    },
+    {
+      "subset_id": "A-50-28",
+      "representation": "minilm",
+      "seconds": 0.004371499991975725
+    },
+    {
+      "subset_id": "A-50-29",
+      "representation": "tfidf",
+      "seconds": 0.004857917025219649
+    },
+    {
+      "subset_id": "A-50-29",
+      "representation": "minilm",
+      "seconds": 0.004365375003544614
+    },
+    {
+      "subset_id": "A-50-30",
+      "representation": "tfidf",
+      "seconds": 0.004827625001780689
+    },
+    {
+      "subset_id": "A-50-30",
+      "representation": "minilm",
+      "seconds": 0.0043684169941116124
+    },
+    {
+      "subset_id": "A-100-1",
+      "representation": "tfidf",
+      "seconds": 0.004866250004852191
+    },
+    {
+      "subset_id": "A-100-1",
+      "representation": "minilm",
+      "seconds": 0.004377042001578957
+    },
+    {
+      "subset_id": "A-100-2",
+      "representation": "tfidf",
+      "seconds": 0.00481954199494794
+    },
+    {
+      "subset_id": "A-100-2",
+      "representation": "minilm",
+      "seconds": 0.004387374996440485
+    },
+    {
+      "subset_id": "A-100-3",
+      "representation": "tfidf",
+      "seconds": 0.004915208002785221
+    },
+    {
+      "subset_id": "A-100-3",
+      "representation": "minilm",
+      "seconds": 0.004484166012844071
+    },
+    {
+      "subset_id": "A-100-4",
+      "representation": "tfidf",
+      "seconds": 0.004934041004162282
+    },
+    {
+      "subset_id": "A-100-4",
+      "representation": "minilm",
+      "seconds": 0.004406749998452142
+    },
+    {
+      "subset_id": "A-100-5",
+      "representation": "tfidf",
+      "seconds": 0.004917749989544973
+    },
+    {
+      "subset_id": "A-100-5",
+      "representation": "minilm",
+      "seconds": 0.004551000020001084
+    },
+    {
+      "subset_id": "A-100-6",
+      "representation": "tfidf",
+      "seconds": 0.004906250018393621
+    },
+    {
+      "subset_id": "A-100-6",
+      "representation": "minilm",
+      "seconds": 0.004425291990628466
+    },
+    {
+      "subset_id": "A-100-7",
+      "representation": "tfidf",
+      "seconds": 0.004860874993028119
+    },
+    {
+      "subset_id": "A-100-7",
+      "representation": "minilm",
+      "seconds": 0.004382083978271112
+    },
+    {
+      "subset_id": "A-100-8",
+      "representation": "tfidf",
+      "seconds": 0.004796583991264924
+    },
+    {
+      "subset_id": "A-100-8",
+      "representation": "minilm",
+      "seconds": 0.004356624995125458
+    },
+    {
+      "subset_id": "A-100-9",
+      "representation": "tfidf",
+      "seconds": 0.004897417005850002
+    },
+    {
+      "subset_id": "A-100-9",
+      "representation": "minilm",
+      "seconds": 0.004943707986967638
+    },
+    {
+      "subset_id": "A-100-10",
+      "representation": "tfidf",
+      "seconds": 0.005527458997676149
+    },
+    {
+      "subset_id": "A-100-10",
+      "representation": "minilm",
+      "seconds": 0.004937290999805555
+    },
+    {
+      "subset_id": "A-100-11",
+      "representation": "tfidf",
+      "seconds": 0.005559374985750765
+    },
+    {
+      "subset_id": "A-100-11",
+      "representation": "minilm",
+      "seconds": 0.005003083002520725
+    },
+    {
+      "subset_id": "A-100-12",
+      "representation": "tfidf",
+      "seconds": 0.005300958000589162
+    },
+    {
+      "subset_id": "A-100-12",
+      "representation": "minilm",
+      "seconds": 0.004429916996741667
+    },
+    {
+      "subset_id": "A-100-13",
+      "representation": "tfidf",
+      "seconds": 0.0049092500121332705
+    },
+    {
+      "subset_id": "A-100-13",
+      "representation": "minilm",
+      "seconds": 0.0044101249950472265
+    },
+    {
+      "subset_id": "A-100-14",
+      "representation": "tfidf",
+      "seconds": 0.004834791994653642
+    },
+    {
+      "subset_id": "A-100-14",
+      "representation": "minilm",
+      "seconds": 0.004418458993313834
+    },
+    {
+      "subset_id": "A-100-15",
+      "representation": "tfidf",
+      "seconds": 0.004860999993979931
+    },
+    {
+      "subset_id": "A-100-15",
+      "representation": "minilm",
+      "seconds": 0.004765040997881442
+    },
+    {
+      "subset_id": "A-100-16",
+      "representation": "tfidf",
+      "seconds": 0.005074707994936034
+    },
+    {
+      "subset_id": "A-100-16",
+      "representation": "minilm",
+      "seconds": 0.004590541997458786
+    },
+    {
+      "subset_id": "A-100-17",
+      "representation": "tfidf",
+      "seconds": 0.005225458997301757
+    },
+    {
+      "subset_id": "A-100-17",
+      "representation": "minilm",
+      "seconds": 0.004680959013057873
+    },
+    {
+      "subset_id": "A-100-18",
+      "representation": "tfidf",
+      "seconds": 0.0050250829954165965
+    },
+    {
+      "subset_id": "A-100-18",
+      "representation": "minilm",
+      "seconds": 0.004575958999339491
+    },
+    {
+      "subset_id": "A-100-19",
+      "representation": "tfidf",
+      "seconds": 0.00547845900291577
+    },
+    {
+      "subset_id": "A-100-19",
+      "representation": "minilm",
+      "seconds": 0.004588582989526913
+    },
+    {
+      "subset_id": "A-100-20",
+      "representation": "tfidf",
+      "seconds": 0.004937374993460253
+    },
+    {
+      "subset_id": "A-100-20",
+      "representation": "minilm",
+      "seconds": 0.004369667003629729
+    },
+    {
+      "subset_id": "A-100-21",
+      "representation": "tfidf",
+      "seconds": 0.00484720800886862
+    },
+    {
+      "subset_id": "A-100-21",
+      "representation": "minilm",
+      "seconds": 0.004381665989058092
+    },
+    {
+      "subset_id": "A-100-22",
+      "representation": "tfidf",
+      "seconds": 0.004790999984834343
+    },
+    {
+      "subset_id": "A-100-22",
+      "representation": "minilm",
+      "seconds": 0.004390624992083758
+    },
+    {
+      "subset_id": "A-100-23",
+      "representation": "tfidf",
+      "seconds": 0.004821125010494143
+    },
+    {
+      "subset_id": "A-100-23",
+      "representation": "minilm",
+      "seconds": 0.004369208007119596
+    },
+    {
+      "subset_id": "A-100-24",
+      "representation": "tfidf",
+      "seconds": 0.004827166994800791
+    },
+    {
+      "subset_id": "A-100-24",
+      "representation": "minilm",
+      "seconds": 0.0043767919996753335
+    },
+    {
+      "subset_id": "A-100-25",
+      "representation": "tfidf",
+      "seconds": 0.004848792013945058
+    },
+    {
+      "subset_id": "A-100-25",
+      "representation": "minilm",
+      "seconds": 0.004409292014315724
+    },
+    {
+      "subset_id": "A-100-26",
+      "representation": "tfidf",
+      "seconds": 0.004988208995200694
+    },
+    {
+      "subset_id": "A-100-26",
+      "representation": "minilm",
+      "seconds": 0.004400957986945286
+    },
+    {
+      "subset_id": "A-100-27",
+      "representation": "tfidf",
+      "seconds": 0.004851792007684708
+    },
+    {
+      "subset_id": "A-100-27",
+      "representation": "minilm",
+      "seconds": 0.004429416003404185
+    },
+    {
+      "subset_id": "A-100-28",
+      "representation": "tfidf",
+      "seconds": 0.004915625002468005
+    },
+    {
+      "subset_id": "A-100-28",
+      "representation": "minilm",
+      "seconds": 0.0044814160210080445
+    },
+    {
+      "subset_id": "A-100-29",
+      "representation": "tfidf",
+      "seconds": 0.0050663330184761435
+    },
+    {
+      "subset_id": "A-100-29",
+      "representation": "minilm",
+      "seconds": 0.004492500011110678
+    },
+    {
+      "subset_id": "A-100-30",
+      "representation": "tfidf",
+      "seconds": 0.004996333009330556
+    },
+    {
+      "subset_id": "A-100-30",
+      "representation": "minilm",
+      "seconds": 0.004463417018996552
+    },
+    {
+      "subset_id": "A-150-1",
+      "representation": "tfidf",
+      "seconds": 0.004822292015887797
+    },
+    {
+      "subset_id": "A-150-1",
+      "representation": "minilm",
+      "seconds": 0.004366374982055277
+    },
+    {
+      "subset_id": "A-150-2",
+      "representation": "tfidf",
+      "seconds": 0.004896334023214877
+    },
+    {
+      "subset_id": "A-150-2",
+      "representation": "minilm",
+      "seconds": 0.004437708994373679
+    },
+    {
+      "subset_id": "A-150-3",
+      "representation": "tfidf",
+      "seconds": 0.00487470900407061
+    },
+    {
+      "subset_id": "A-150-3",
+      "representation": "minilm",
+      "seconds": 0.0043952499981969595
+    },
+    {
+      "subset_id": "A-150-4",
+      "representation": "tfidf",
+      "seconds": 0.005157333012903109
+    },
+    {
+      "subset_id": "A-150-4",
+      "representation": "minilm",
+      "seconds": 0.00476683399756439
+    },
+    {
+      "subset_id": "A-150-5",
+      "representation": "tfidf",
+      "seconds": 0.0050456669996492565
+    },
+    {
+      "subset_id": "A-150-5",
+      "representation": "minilm",
+      "seconds": 0.004407708009239286
+    },
+    {
+      "subset_id": "A-150-6",
+      "representation": "tfidf",
+      "seconds": 0.0049342080019414425
+    },
+    {
+      "subset_id": "A-150-6",
+      "representation": "minilm",
+      "seconds": 0.004436374991200864
+    },
+    {
+      "subset_id": "A-150-7",
+      "representation": "tfidf",
+      "seconds": 0.004828042001463473
+    },
+    {
+      "subset_id": "A-150-7",
+      "representation": "minilm",
+      "seconds": 0.0043782920110970736
+    },
+    {
+      "subset_id": "A-150-8",
+      "representation": "tfidf",
+      "seconds": 0.004806999990250915
+    },
+    {
+      "subset_id": "A-150-8",
+      "representation": "minilm",
+      "seconds": 0.004416792013216764
+    },
+    {
+      "subset_id": "A-150-9",
+      "representation": "tfidf",
+      "seconds": 0.004872041987255216
+    },
+    {
+      "subset_id": "A-150-9",
+      "representation": "minilm",
+      "seconds": 0.004418542026542127
+    },
+    {
+      "subset_id": "A-150-10",
+      "representation": "tfidf",
+      "seconds": 0.004903624998405576
+    },
+    {
+      "subset_id": "A-150-10",
+      "representation": "minilm",
+      "seconds": 0.004424459009896964
+    },
+    {
+      "subset_id": "A-150-11",
+      "representation": "tfidf",
+      "seconds": 0.004896084021311253
+    },
+    {
+      "subset_id": "A-150-11",
+      "representation": "minilm",
+      "seconds": 0.004504832992097363
+    },
+    {
+      "subset_id": "A-150-12",
+      "representation": "tfidf",
+      "seconds": 0.004930833994876593
+    },
+    {
+      "subset_id": "A-150-12",
+      "representation": "minilm",
+      "seconds": 0.004409249988384545
+    },
+    {
+      "subset_id": "A-150-13",
+      "representation": "tfidf",
+      "seconds": 0.004882709006778896
+    },
+    {
+      "subset_id": "A-150-13",
+      "representation": "minilm",
+      "seconds": 0.004389583016745746
+    },
+    {
+      "subset_id": "A-150-14",
+      "representation": "tfidf",
+      "seconds": 0.0048194169939961284
+    },
+    {
+      "subset_id": "A-150-14",
+      "representation": "minilm",
+      "seconds": 0.004501874995185062
+    },
+    {
+      "subset_id": "A-150-15",
+      "representation": "tfidf",
+      "seconds": 0.0049226249975617975
+    },
+    {
+      "subset_id": "A-150-15",
+      "representation": "minilm",
+      "seconds": 0.004398167016915977
+    },
+    {
+      "subset_id": "A-150-16",
+      "representation": "tfidf",
+      "seconds": 0.004908957984298468
+    },
+    {
+      "subset_id": "A-150-16",
+      "representation": "minilm",
+      "seconds": 0.004430375003721565
+    },
+    {
+      "subset_id": "A-150-17",
+      "representation": "tfidf",
+      "seconds": 0.004850124998483807
+    },
+    {
+      "subset_id": "A-150-17",
+      "representation": "minilm",
+      "seconds": 0.004403958999319002
+    },
+    {
+      "subset_id": "A-150-18",
+      "representation": "tfidf",
+      "seconds": 0.004898332990705967
+    },
+    {
+      "subset_id": "A-150-18",
+      "representation": "minilm",
+      "seconds": 0.00436662501306273
+    },
+    {
+      "subset_id": "A-150-19",
+      "representation": "tfidf",
+      "seconds": 0.004880124994087964
+    },
+    {
+      "subset_id": "A-150-19",
+      "representation": "minilm",
+      "seconds": 0.004409582994412631
+    },
+    {
+      "subset_id": "A-150-20",
+      "representation": "tfidf",
+      "seconds": 0.00476291700033471
+    },
+    {
+      "subset_id": "A-150-20",
+      "representation": "minilm",
+      "seconds": 0.004350833012722433
+    },
+    {
+      "subset_id": "A-150-21",
+      "representation": "tfidf",
+      "seconds": 0.0048919160035438836
+    },
+    {
+      "subset_id": "A-150-21",
+      "representation": "minilm",
+      "seconds": 0.004369832982774824
+    },
+    {
+      "subset_id": "A-150-22",
+      "representation": "tfidf",
+      "seconds": 0.00481487499200739
+    },
+    {
+      "subset_id": "A-150-22",
+      "representation": "minilm",
+      "seconds": 0.004386542015708983
+    },
+    {
+      "subset_id": "A-150-23",
+      "representation": "tfidf",
+      "seconds": 0.004856958985328674
+    },
+    {
+      "subset_id": "A-150-23",
+      "representation": "minilm",
+      "seconds": 0.004372042021714151
+    },
+    {
+      "subset_id": "A-150-24",
+      "representation": "tfidf",
+      "seconds": 0.004851500008953735
+    },
+    {
+      "subset_id": "A-150-24",
+      "representation": "minilm",
+      "seconds": 0.004383167019113898
+    },
+    {
+      "subset_id": "A-150-25",
+      "representation": "tfidf",
+      "seconds": 0.004920709005091339
+    },
+    {
+      "subset_id": "A-150-25",
+      "representation": "minilm",
+      "seconds": 0.0044473750167526305
+    },
+    {
+      "subset_id": "A-150-26",
+      "representation": "tfidf",
+      "seconds": 0.004922541003907099
+    },
+    {
+      "subset_id": "A-150-26",
+      "representation": "minilm",
+      "seconds": 0.004507625009864569
+    },
+    {
+      "subset_id": "A-150-27",
+      "representation": "tfidf",
+      "seconds": 0.004919084021821618
+    },
+    {
+      "subset_id": "A-150-27",
+      "representation": "minilm",
+      "seconds": 0.00441783299902454
+    },
+    {
+      "subset_id": "A-150-28",
+      "representation": "tfidf",
+      "seconds": 0.004841832997044548
+    },
+    {
+      "subset_id": "A-150-28",
+      "representation": "minilm",
+      "seconds": 0.0043687919969670475
+    },
+    {
+      "subset_id": "A-150-29",
+      "representation": "tfidf",
+      "seconds": 0.00482329199439846
+    },
+    {
+      "subset_id": "A-150-29",
+      "representation": "minilm",
+      "seconds": 0.0044097499921917915
+    },
+    {
+      "subset_id": "A-150-30",
+      "representation": "tfidf",
+      "seconds": 0.004786250006873161
+    },
+    {
+      "subset_id": "A-150-30",
+      "representation": "minilm",
+      "seconds": 0.004416792013216764
+    },
+    {
+      "subset_id": "B-1-1",
+      "representation": "tfidf",
+      "seconds": 0.004566874995362014
+    },
+    {
+      "subset_id": "B-1-1",
+      "representation": "minilm",
+      "seconds": 0.004308207979192957
+    },
+    {
+      "subset_id": "B-1-2",
+      "representation": "tfidf",
+      "seconds": 0.004554542014375329
+    },
+    {
+      "subset_id": "B-1-2",
+      "representation": "minilm",
+      "seconds": 0.004274875012924895
+    },
+    {
+      "subset_id": "B-1-3",
+      "representation": "tfidf",
+      "seconds": 0.004864750022534281
+    },
+    {
+      "subset_id": "B-1-3",
+      "representation": "minilm",
+      "seconds": 0.0042986670159734786
+    },
+    {
+      "subset_id": "B-1-4",
+      "representation": "tfidf",
+      "seconds": 0.004895999998552725
+    },
+    {
+      "subset_id": "B-1-4",
+      "representation": "minilm",
+      "seconds": 0.0042946659959852695
+    },
+    {
+      "subset_id": "B-1-5",
+      "representation": "tfidf",
+      "seconds": 0.0047923329984769225
+    },
+    {
+      "subset_id": "B-1-5",
+      "representation": "minilm",
+      "seconds": 0.004383374995086342
+    },
+    {
+      "subset_id": "B-1-6",
+      "representation": "tfidf",
+      "seconds": 0.004909666982712224
+    },
+    {
+      "subset_id": "B-1-6",
+      "representation": "minilm",
+      "seconds": 0.004391333000967279
+    },
+    {
+      "subset_id": "B-1-7",
+      "representation": "tfidf",
+      "seconds": 0.0045631660032086074
+    },
+    {
+      "subset_id": "B-1-7",
+      "representation": "minilm",
+      "seconds": 0.004636124998796731
+    },
+    {
+      "subset_id": "B-1-8",
+      "representation": "tfidf",
+      "seconds": 0.004735333990538493
+    },
+    {
+      "subset_id": "B-1-8",
+      "representation": "minilm",
+      "seconds": 0.0045870829781051725
+    },
+    {
+      "subset_id": "B-1-9",
+      "representation": "tfidf",
+      "seconds": 0.004890541982604191
+    },
+    {
+      "subset_id": "B-1-9",
+      "representation": "minilm",
+      "seconds": 0.004399540979648009
+    },
+    {
+      "subset_id": "B-1-10",
+      "representation": "tfidf",
+      "seconds": 0.004470291984034702
+    },
+    {
+      "subset_id": "B-1-10",
+      "representation": "minilm",
+      "seconds": 0.004359374986961484
+    },
+    {
+      "subset_id": "B-1-11",
+      "representation": "tfidf",
+      "seconds": 0.00485337499412708
+    },
+    {
+      "subset_id": "B-1-11",
+      "representation": "minilm",
+      "seconds": 0.004378125013317913
+    },
+    {
+      "subset_id": "B-1-12",
+      "representation": "tfidf",
+      "seconds": 0.004569959011860192
+    },
+    {
+      "subset_id": "B-1-12",
+      "representation": "minilm",
+      "seconds": 0.0045089170162100345
+    },
+    {
+      "subset_id": "B-1-13",
+      "representation": "tfidf",
+      "seconds": 0.004589042015140876
+    },
+    {
+      "subset_id": "B-1-13",
+      "representation": "minilm",
+      "seconds": 0.0043167080148123205
+    },
+    {
+      "subset_id": "B-1-14",
+      "representation": "tfidf",
+      "seconds": 0.004481665993807837
+    },
+    {
+      "subset_id": "B-1-14",
+      "representation": "minilm",
+      "seconds": 0.004307499999413267
+    },
+    {
+      "subset_id": "B-1-15",
+      "representation": "tfidf",
+      "seconds": 0.0048957919934764504
+    },
+    {
+      "subset_id": "B-1-15",
+      "representation": "minilm",
+      "seconds": 0.004524582996964455
+    },
+    {
+      "subset_id": "B-1-16",
+      "representation": "tfidf",
+      "seconds": 0.00506979099009186
+    },
+    {
+      "subset_id": "B-1-16",
+      "representation": "minilm",
+      "seconds": 0.004304957983549684
+    },
+    {
+      "subset_id": "B-1-17",
+      "representation": "tfidf",
+      "seconds": 0.005145792005350813
+    },
+    {
+      "subset_id": "B-1-17",
+      "representation": "minilm",
+      "seconds": 0.004339250008342788
+    },
+    {
+      "subset_id": "B-1-18",
+      "representation": "tfidf",
+      "seconds": 0.004691041016485542
+    },
+    {
+      "subset_id": "B-1-18",
+      "representation": "minilm",
+      "seconds": 0.004477375012356788
+    },
+    {
+      "subset_id": "B-1-19",
+      "representation": "tfidf",
+      "seconds": 0.004885333008132875
+    },
+    {
+      "subset_id": "B-1-19",
+      "representation": "minilm",
+      "seconds": 0.004313915997045115
+    },
+    {
+      "subset_id": "B-1-20",
+      "representation": "tfidf",
+      "seconds": 0.004464166006073356
+    },
+    {
+      "subset_id": "B-1-20",
+      "representation": "minilm",
+      "seconds": 0.004580624983645976
+    },
+    {
+      "subset_id": "B-1-21",
+      "representation": "tfidf",
+      "seconds": 0.004682375001721084
+    },
+    {
+      "subset_id": "B-1-21",
+      "representation": "minilm",
+      "seconds": 0.004337999998824671
+    },
+    {
+      "subset_id": "B-1-22",
+      "representation": "tfidf",
+      "seconds": 0.0049114169960375875
+    },
+    {
+      "subset_id": "B-1-22",
+      "representation": "minilm",
+      "seconds": 0.004379874997539446
+    },
+    {
+      "subset_id": "B-1-23",
+      "representation": "tfidf",
+      "seconds": 0.004462875018361956
+    },
+    {
+      "subset_id": "B-1-23",
+      "representation": "minilm",
+      "seconds": 0.004346499976236373
+    },
+    {
+      "subset_id": "B-1-24",
+      "representation": "tfidf",
+      "seconds": 0.0052835000096820295
+    },
+    {
+      "subset_id": "B-1-24",
+      "representation": "minilm",
+      "seconds": 0.0044535420020110905
+    },
+    {
+      "subset_id": "B-1-25",
+      "representation": "tfidf",
+      "seconds": 0.004855875013163313
+    },
+    {
+      "subset_id": "B-1-25",
+      "representation": "minilm",
+      "seconds": 0.004311875003622845
+    },
+    {
+      "subset_id": "B-1-26",
+      "representation": "tfidf",
+      "seconds": 0.004422833007993177
+    },
+    {
+      "subset_id": "B-1-26",
+      "representation": "minilm",
+      "seconds": 0.004438042000401765
+    },
+    {
+      "subset_id": "B-1-27",
+      "representation": "tfidf",
+      "seconds": 0.0054235839925240725
+    },
+    {
+      "subset_id": "B-1-27",
+      "representation": "minilm",
+      "seconds": 0.004463667020900175
+    },
+    {
+      "subset_id": "B-1-28",
+      "representation": "tfidf",
+      "seconds": 0.004948957997839898
+    },
+    {
+      "subset_id": "B-1-28",
+      "representation": "minilm",
+      "seconds": 0.004441791999852285
+    },
+    {
+      "subset_id": "B-1-29",
+      "representation": "tfidf",
+      "seconds": 0.005029124993598089
+    },
+    {
+      "subset_id": "B-1-29",
+      "representation": "minilm",
+      "seconds": 0.004364708001958206
+    },
+    {
+      "subset_id": "B-1-30",
+      "representation": "tfidf",
+      "seconds": 0.004496208013733849
+    },
+    {
+      "subset_id": "B-1-30",
+      "representation": "minilm",
+      "seconds": 0.00454458300373517
+    },
+    {
+      "subset_id": "B-2-1",
+      "representation": "tfidf",
+      "seconds": 0.004981500009307638
+    },
+    {
+      "subset_id": "B-2-1",
+      "representation": "minilm",
+      "seconds": 0.0043250830203760415
+    },
+    {
+      "subset_id": "B-2-2",
+      "representation": "tfidf",
+      "seconds": 0.004866041999775916
+    },
+    {
+      "subset_id": "B-2-2",
+      "representation": "minilm",
+      "seconds": 0.004300875007174909
+    },
+    {
+      "subset_id": "B-2-3",
+      "representation": "tfidf",
+      "seconds": 0.004732166009489447
+    },
+    {
+      "subset_id": "B-2-3",
+      "representation": "minilm",
+      "seconds": 0.004558917018584907
+    },
+    {
+      "subset_id": "B-2-4",
+      "representation": "tfidf",
+      "seconds": 0.0047987909929361194
+    },
+    {
+      "subset_id": "B-2-4",
+      "representation": "minilm",
+      "seconds": 0.004339250008342788
+    },
+    {
+      "subset_id": "B-2-5",
+      "representation": "tfidf",
+      "seconds": 0.004958709003403783
+    },
+    {
+      "subset_id": "B-2-5",
+      "representation": "minilm",
+      "seconds": 0.004335292003815994
+    },
+    {
+      "subset_id": "B-2-6",
+      "representation": "tfidf",
+      "seconds": 0.004940250015351921
+    },
+    {
+      "subset_id": "B-2-6",
+      "representation": "minilm",
+      "seconds": 0.004525291995378211
+    },
+    {
+      "subset_id": "B-2-7",
+      "representation": "tfidf",
+      "seconds": 0.004887250019237399
+    },
+    {
+      "subset_id": "B-2-7",
+      "representation": "minilm",
+      "seconds": 0.00441166601376608
+    },
+    {
+      "subset_id": "B-2-8",
+      "representation": "tfidf",
+      "seconds": 0.00476120799430646
+    },
+    {
+      "subset_id": "B-2-8",
+      "representation": "minilm",
+      "seconds": 0.004590917000314221
+    },
+    {
+      "subset_id": "B-2-9",
+      "representation": "tfidf",
+      "seconds": 0.004933332995278761
+    },
+    {
+      "subset_id": "B-2-9",
+      "representation": "minilm",
+      "seconds": 0.004345541994553059
+    },
+    {
+      "subset_id": "B-2-10",
+      "representation": "tfidf",
+      "seconds": 0.004933417018037289
+    },
+    {
+      "subset_id": "B-2-10",
+      "representation": "minilm",
+      "seconds": 0.004358750011306256
+    },
+    {
+      "subset_id": "B-2-11",
+      "representation": "tfidf",
+      "seconds": 0.0045175839914008975
+    },
+    {
+      "subset_id": "B-2-11",
+      "representation": "minilm",
+      "seconds": 0.004436082992469892
+    },
+    {
+      "subset_id": "B-2-12",
+      "representation": "tfidf",
+      "seconds": 0.004700916993897408
+    },
+    {
+      "subset_id": "B-2-12",
+      "representation": "minilm",
+      "seconds": 0.004296458006137982
+    },
+    {
+      "subset_id": "B-2-13",
+      "representation": "tfidf",
+      "seconds": 0.004487250000238419
+    },
+    {
+      "subset_id": "B-2-13",
+      "representation": "minilm",
+      "seconds": 0.004339833016274497
+    },
+    {
+      "subset_id": "B-2-14",
+      "representation": "tfidf",
+      "seconds": 0.004890624986728653
+    },
+    {
+      "subset_id": "B-2-14",
+      "representation": "minilm",
+      "seconds": 0.004317041020840406
+    },
+    {
+      "subset_id": "B-2-15",
+      "representation": "tfidf",
+      "seconds": 0.004956583987222984
+    },
+    {
+      "subset_id": "B-2-15",
+      "representation": "minilm",
+      "seconds": 0.004454582987818867
+    },
+    {
+      "subset_id": "B-2-16",
+      "representation": "tfidf",
+      "seconds": 0.004779541020980105
+    },
+    {
+      "subset_id": "B-2-16",
+      "representation": "minilm",
+      "seconds": 0.004324458015616983
+    },
+    {
+      "subset_id": "B-2-17",
+      "representation": "tfidf",
+      "seconds": 0.004592415993101895
+    },
+    {
+      "subset_id": "B-2-17",
+      "representation": "minilm",
+      "seconds": 0.004366999986814335
+    },
+    {
+      "subset_id": "B-2-18",
+      "representation": "tfidf",
+      "seconds": 0.00499770900933072
+    },
+    {
+      "subset_id": "B-2-18",
+      "representation": "minilm",
+      "seconds": 0.0045610830129589885
+    },
+    {
+      "subset_id": "B-2-19",
+      "representation": "tfidf",
+      "seconds": 0.004972417023964226
+    },
+    {
+      "subset_id": "B-2-19",
+      "representation": "minilm",
+      "seconds": 0.004394540999783203
+    },
+    {
+      "subset_id": "B-2-20",
+      "representation": "tfidf",
+      "seconds": 0.0046540829935111105
+    },
+    {
+      "subset_id": "B-2-20",
+      "representation": "minilm",
+      "seconds": 0.004366374982055277
+    },
+    {
+      "subset_id": "B-2-21",
+      "representation": "tfidf",
+      "seconds": 0.004699832992628217
+    },
+    {
+      "subset_id": "B-2-21",
+      "representation": "minilm",
+      "seconds": 0.00459450000198558
+    },
+    {
+      "subset_id": "B-2-22",
+      "representation": "tfidf",
+      "seconds": 0.004862125002546236
+    },
+    {
+      "subset_id": "B-2-22",
+      "representation": "minilm",
+      "seconds": 0.0045399999944493175
+    },
+    {
+      "subset_id": "B-2-23",
+      "representation": "tfidf",
+      "seconds": 0.005063542019343004
+    },
+    {
+      "subset_id": "B-2-23",
+      "representation": "minilm",
+      "seconds": 0.0043177919869776815
+    },
+    {
+      "subset_id": "B-2-24",
+      "representation": "tfidf",
+      "seconds": 0.004603666980983689
+    },
+    {
+      "subset_id": "B-2-24",
+      "representation": "minilm",
+      "seconds": 0.004356874997029081
+    },
+    {
+      "subset_id": "B-2-25",
+      "representation": "tfidf",
+      "seconds": 0.00487000000430271
+    },
+    {
+      "subset_id": "B-2-25",
+      "representation": "minilm",
+      "seconds": 0.004331292002461851
+    },
+    {
+      "subset_id": "B-2-26",
+      "representation": "tfidf",
+      "seconds": 0.004692417016485706
+    },
+    {
+      "subset_id": "B-2-26",
+      "representation": "minilm",
+      "seconds": 0.0045357500202953815
+    },
+    {
+      "subset_id": "B-2-27",
+      "representation": "tfidf",
+      "seconds": 0.004860999993979931
+    },
+    {
+      "subset_id": "B-2-27",
+      "representation": "minilm",
+      "seconds": 0.004360874998383224
+    },
+    {
+      "subset_id": "B-2-28",
+      "representation": "tfidf",
+      "seconds": 0.004813999985344708
+    },
+    {
+      "subset_id": "B-2-28",
+      "representation": "minilm",
+      "seconds": 0.0044234579836484045
+    },
+    {
+      "subset_id": "B-2-29",
+      "representation": "tfidf",
+      "seconds": 0.004927124973619357
+    },
+    {
+      "subset_id": "B-2-29",
+      "representation": "minilm",
+      "seconds": 0.004391208000015467
+    },
+    {
+      "subset_id": "B-2-30",
+      "representation": "tfidf",
+      "seconds": 0.005106875003548339
+    },
+    {
+      "subset_id": "B-2-30",
+      "representation": "minilm",
+      "seconds": 0.004330457973992452
+    },
+    {
+      "subset_id": "B-5-1",
+      "representation": "tfidf",
+      "seconds": 0.004719833988929167
+    },
+    {
+      "subset_id": "B-5-1",
+      "representation": "minilm",
+      "seconds": 0.0043785830202978104
+    },
+    {
+      "subset_id": "B-5-2",
+      "representation": "tfidf",
+      "seconds": 0.004797834000783041
+    },
+    {
+      "subset_id": "B-5-2",
+      "representation": "minilm",
+      "seconds": 0.004348332993686199
+    },
+    {
+      "subset_id": "B-5-3",
+      "representation": "tfidf",
+      "seconds": 0.005168875009985641
+    },
+    {
+      "subset_id": "B-5-3",
+      "representation": "minilm",
+      "seconds": 0.004351332987425849
+    },
+    {
+      "subset_id": "B-5-4",
+      "representation": "tfidf",
+      "seconds": 0.004630791983800009
+    },
+    {
+      "subset_id": "B-5-4",
+      "representation": "minilm",
+      "seconds": 0.004362166975624859
+    },
+    {
+      "subset_id": "B-5-5",
+      "representation": "tfidf",
+      "seconds": 0.004871374985668808
+    },
+    {
+      "subset_id": "B-5-5",
+      "representation": "minilm",
+      "seconds": 0.004347374982899055
+    },
+    {
+      "subset_id": "B-5-6",
+      "representation": "tfidf",
+      "seconds": 0.004821666982024908
+    },
+    {
+      "subset_id": "B-5-6",
+      "representation": "minilm",
+      "seconds": 0.004607916984241456
+    },
+    {
+      "subset_id": "B-5-7",
+      "representation": "tfidf",
+      "seconds": 0.004924290988128632
+    },
+    {
+      "subset_id": "B-5-7",
+      "representation": "minilm",
+      "seconds": 0.004371709015686065
+    },
+    {
+      "subset_id": "B-5-8",
+      "representation": "tfidf",
+      "seconds": 0.0049835000245366246
+    },
+    {
+      "subset_id": "B-5-8",
+      "representation": "minilm",
+      "seconds": 0.0044017919863108546
+    },
+    {
+      "subset_id": "B-5-9",
+      "representation": "tfidf",
+      "seconds": 0.005150542012415826
+    },
+    {
+      "subset_id": "B-5-9",
+      "representation": "minilm",
+      "seconds": 0.004474084009416401
+    },
+    {
+      "subset_id": "B-5-10",
+      "representation": "tfidf",
+      "seconds": 0.004905291018076241
+    },
+    {
+      "subset_id": "B-5-10",
+      "representation": "minilm",
+      "seconds": 0.0043040000018663704
+    },
+    {
+      "subset_id": "B-5-11",
+      "representation": "tfidf",
+      "seconds": 0.004811207996681333
+    },
+    {
+      "subset_id": "B-5-11",
+      "representation": "minilm",
+      "seconds": 0.004318582999985665
+    },
+    {
+      "subset_id": "B-5-12",
+      "representation": "tfidf",
+      "seconds": 0.004761707998113707
+    },
+    {
+      "subset_id": "B-5-12",
+      "representation": "minilm",
+      "seconds": 0.004589041986037046
+    },
+    {
+      "subset_id": "B-5-13",
+      "representation": "tfidf",
+      "seconds": 0.004895457997918129
+    },
+    {
+      "subset_id": "B-5-13",
+      "representation": "minilm",
+      "seconds": 0.004348084010416642
+    },
+    {
+      "subset_id": "B-5-14",
+      "representation": "tfidf",
+      "seconds": 0.004877999977907166
+    },
+    {
+      "subset_id": "B-5-14",
+      "representation": "minilm",
+      "seconds": 0.004324040986830369
+    },
+    {
+      "subset_id": "B-5-15",
+      "representation": "tfidf",
+      "seconds": 0.004675709002185613
+    },
+    {
+      "subset_id": "B-5-15",
+      "representation": "minilm",
+      "seconds": 0.004320625012042001
+    },
+    {
+      "subset_id": "B-5-16",
+      "representation": "tfidf",
+      "seconds": 0.0048538340197410434
+    },
+    {
+      "subset_id": "B-5-16",
+      "representation": "minilm",
+      "seconds": 0.004674374999012798
+    },
+    {
+      "subset_id": "B-5-17",
+      "representation": "tfidf",
+      "seconds": 0.0046634169993922114
+    },
+    {
+      "subset_id": "B-5-17",
+      "representation": "minilm",
+      "seconds": 0.004308167000999674
+    },
+    {
+      "subset_id": "B-5-18",
+      "representation": "tfidf",
+      "seconds": 0.0047532089811284095
+    },
+    {
+      "subset_id": "B-5-18",
+      "representation": "minilm",
+      "seconds": 0.004351958981715143
+    },
+    {
+      "subset_id": "B-5-19",
+      "representation": "tfidf",
+      "seconds": 0.004841749992920086
+    },
+    {
+      "subset_id": "B-5-19",
+      "representation": "minilm",
+      "seconds": 0.004467957973247394
+    },
+    {
+      "subset_id": "B-5-20",
+      "representation": "tfidf",
+      "seconds": 0.004728041996713728
+    },
+    {
+      "subset_id": "B-5-20",
+      "representation": "minilm",
+      "seconds": 0.004307875002268702
+    },
+    {
+      "subset_id": "B-5-21",
+      "representation": "tfidf",
+      "seconds": 0.0046554589935112745
+    },
+    {
+      "subset_id": "B-5-21",
+      "representation": "minilm",
+      "seconds": 0.004302708024624735
+    },
+    {
+      "subset_id": "B-5-22",
+      "representation": "tfidf",
+      "seconds": 0.004788249992998317
+    },
+    {
+      "subset_id": "B-5-22",
+      "representation": "minilm",
+      "seconds": 0.004306957998778671
+    },
+    {
+      "subset_id": "B-5-23",
+      "representation": "tfidf",
+      "seconds": 0.004850333003560081
+    },
+    {
+      "subset_id": "B-5-23",
+      "representation": "minilm",
+      "seconds": 0.004351999989012256
+    },
+    {
+      "subset_id": "B-5-24",
+      "representation": "tfidf",
+      "seconds": 0.004757708025863394
+    },
+    {
+      "subset_id": "B-5-24",
+      "representation": "minilm",
+      "seconds": 0.004564749979181215
+    },
+    {
+      "subset_id": "B-5-25",
+      "representation": "tfidf",
+      "seconds": 0.004843834001803771
+    },
+    {
+      "subset_id": "B-5-25",
+      "representation": "minilm",
+      "seconds": 0.004320166015531868
+    },
+    {
+      "subset_id": "B-5-26",
+      "representation": "tfidf",
+      "seconds": 0.004795749991899356
+    },
+    {
+      "subset_id": "B-5-26",
+      "representation": "minilm",
+      "seconds": 0.004406584019307047
+    },
+    {
+      "subset_id": "B-5-27",
+      "representation": "tfidf",
+      "seconds": 0.00527920899912715
+    },
+    {
+      "subset_id": "B-5-27",
+      "representation": "minilm",
+      "seconds": 0.004508375015575439
+    },
+    {
+      "subset_id": "B-5-28",
+      "representation": "tfidf",
+      "seconds": 0.004737249983008951
+    },
+    {
+      "subset_id": "B-5-28",
+      "representation": "minilm",
+      "seconds": 0.004305667011067271
+    },
+    {
+      "subset_id": "B-5-29",
+      "representation": "tfidf",
+      "seconds": 0.0048270839906763285
+    },
+    {
+      "subset_id": "B-5-29",
+      "representation": "minilm",
+      "seconds": 0.0043517920130398124
+    },
+    {
+      "subset_id": "B-5-30",
+      "representation": "tfidf",
+      "seconds": 0.004961375001585111
+    },
+    {
+      "subset_id": "B-5-30",
+      "representation": "minilm",
+      "seconds": 0.0046706669963896275
+    },
+    {
+      "subset_id": "B-10-1",
+      "representation": "tfidf",
+      "seconds": 0.004821166978217661
+    },
+    {
+      "subset_id": "B-10-1",
+      "representation": "minilm",
+      "seconds": 0.004328749986598268
+    },
+    {
+      "subset_id": "B-10-2",
+      "representation": "tfidf",
+      "seconds": 0.004707332991529256
+    },
+    {
+      "subset_id": "B-10-2",
+      "representation": "minilm",
+      "seconds": 0.004375250020530075
+    },
+    {
+      "subset_id": "B-10-3",
+      "representation": "tfidf",
+      "seconds": 0.004767874983372167
+    },
+    {
+      "subset_id": "B-10-3",
+      "representation": "minilm",
+      "seconds": 0.004339750012150034
+    },
+    {
+      "subset_id": "B-10-4",
+      "representation": "tfidf",
+      "seconds": 0.005116457992698997
+    },
+    {
+      "subset_id": "B-10-4",
+      "representation": "minilm",
+      "seconds": 0.004466707992833108
+    },
+    {
+      "subset_id": "B-10-5",
+      "representation": "tfidf",
+      "seconds": 0.0047883329971227795
+    },
+    {
+      "subset_id": "B-10-5",
+      "representation": "minilm",
+      "seconds": 0.004341833002399653
+    },
+    {
+      "subset_id": "B-10-6",
+      "representation": "tfidf",
+      "seconds": 0.004729916981887072
+    },
+    {
+      "subset_id": "B-10-6",
+      "representation": "minilm",
+      "seconds": 0.004331333009758964
+    },
+    {
+      "subset_id": "B-10-7",
+      "representation": "tfidf",
+      "seconds": 0.004738332994747907
+    },
+    {
+      "subset_id": "B-10-7",
+      "representation": "minilm",
+      "seconds": 0.004549916979158297
+    },
+    {
+      "subset_id": "B-10-8",
+      "representation": "tfidf",
+      "seconds": 0.00512254101340659
+    },
+    {
+      "subset_id": "B-10-8",
+      "representation": "minilm",
+      "seconds": 0.004681542020989582
+    },
+    {
+      "subset_id": "B-10-9",
+      "representation": "tfidf",
+      "seconds": 0.005249874986475334
+    },
+    {
+      "subset_id": "B-10-9",
+      "representation": "minilm",
+      "seconds": 0.004559749999316409
+    },
+    {
+      "subset_id": "B-10-10",
+      "representation": "tfidf",
+      "seconds": 0.004882957990048453
+    },
+    {
+      "subset_id": "B-10-10",
+      "representation": "minilm",
+      "seconds": 0.0043590409914031625
+    },
+    {
+      "subset_id": "B-10-11",
+      "representation": "tfidf",
+      "seconds": 0.005120916001033038
+    },
+    {
+      "subset_id": "B-10-11",
+      "representation": "minilm",
+      "seconds": 0.0047079999931156635
+    },
+    {
+      "subset_id": "B-10-12",
+      "representation": "tfidf",
+      "seconds": 0.0051810420118272305
+    },
+    {
+      "subset_id": "B-10-12",
+      "representation": "minilm",
+      "seconds": 0.004539458983344957
+    },
+    {
+      "subset_id": "B-10-13",
+      "representation": "tfidf",
+      "seconds": 0.0049671250162646174
+    },
+    {
+      "subset_id": "B-10-13",
+      "representation": "minilm",
+      "seconds": 0.004500459006521851
+    },
+    {
+      "subset_id": "B-10-14",
+      "representation": "tfidf",
+      "seconds": 0.00485133400070481
+    },
+    {
+      "subset_id": "B-10-14",
+      "representation": "minilm",
+      "seconds": 0.0048201669997069985
+    },
+    {
+      "subset_id": "B-10-15",
+      "representation": "tfidf",
+      "seconds": 0.005112209008075297
+    },
+    {
+      "subset_id": "B-10-15",
+      "representation": "minilm",
+      "seconds": 0.00465112499659881
+    },
+    {
+      "subset_id": "B-10-16",
+      "representation": "tfidf",
+      "seconds": 0.005004249978810549
+    },
+    {
+      "subset_id": "B-10-16",
+      "representation": "minilm",
+      "seconds": 0.004597124992869794
+    },
+    {
+      "subset_id": "B-10-17",
+      "representation": "tfidf",
+      "seconds": 0.004867458017542958
+    },
+    {
+      "subset_id": "B-10-17",
+      "representation": "minilm",
+      "seconds": 0.004522584000369534
+    },
+    {
+      "subset_id": "B-10-18",
+      "representation": "tfidf",
+      "seconds": 0.005314000009093434
+    },
+    {
+      "subset_id": "B-10-18",
+      "representation": "minilm",
+      "seconds": 0.004811249993508682
+    },
+    {
+      "subset_id": "B-10-19",
+      "representation": "tfidf",
+      "seconds": 0.0052353749924805015
+    },
+    {
+      "subset_id": "B-10-19",
+      "representation": "minilm",
+      "seconds": 0.004872791992966086
+    },
+    {
+      "subset_id": "B-10-20",
+      "representation": "tfidf",
+      "seconds": 0.005320208001649007
+    },
+    {
+      "subset_id": "B-10-20",
+      "representation": "minilm",
+      "seconds": 0.005085583019535989
+    },
+    {
+      "subset_id": "B-10-21",
+      "representation": "tfidf",
+      "seconds": 0.005295709008350968
+    },
+    {
+      "subset_id": "B-10-21",
+      "representation": "minilm",
+      "seconds": 0.005284459009999409
+    },
+    {
+      "subset_id": "B-10-22",
+      "representation": "tfidf",
+      "seconds": 0.005193457996938378
+    },
+    {
+      "subset_id": "B-10-22",
+      "representation": "minilm",
+      "seconds": 0.0049537089944351465
+    },
+    {
+      "subset_id": "B-10-23",
+      "representation": "tfidf",
+      "seconds": 0.005355749977752566
+    },
+    {
+      "subset_id": "B-10-23",
+      "representation": "minilm",
+      "seconds": 0.004738082992844284
+    },
+    {
+      "subset_id": "B-10-24",
+      "representation": "tfidf",
+      "seconds": 0.005098083987832069
+    },
+    {
+      "subset_id": "B-10-24",
+      "representation": "minilm",
+      "seconds": 0.004670957976486534
+    },
+    {
+      "subset_id": "B-10-25",
+      "representation": "tfidf",
+      "seconds": 0.005069333012215793
+    },
+    {
+      "subset_id": "B-10-25",
+      "representation": "minilm",
+      "seconds": 0.004728625004645437
+    },
+    {
+      "subset_id": "B-10-26",
+      "representation": "tfidf",
+      "seconds": 0.005197957972995937
+    },
+    {
+      "subset_id": "B-10-26",
+      "representation": "minilm",
+      "seconds": 0.004675125004723668
+    },
+    {
+      "subset_id": "B-10-27",
+      "representation": "tfidf",
+      "seconds": 0.0050424170040059835
+    },
+    {
+      "subset_id": "B-10-27",
+      "representation": "minilm",
+      "seconds": 0.004741790995467454
+    },
+    {
+      "subset_id": "B-10-28",
+      "representation": "tfidf",
+      "seconds": 0.00523300000349991
+    },
+    {
+      "subset_id": "B-10-28",
+      "representation": "minilm",
+      "seconds": 0.004713666014140472
+    },
+    {
+      "subset_id": "B-10-29",
+      "representation": "tfidf",
+      "seconds": 0.005454125028336421
+    },
+    {
+      "subset_id": "B-10-29",
+      "representation": "minilm",
+      "seconds": 0.004720124998129904
+    },
+    {
+      "subset_id": "B-10-30",
+      "representation": "tfidf",
+      "seconds": 0.0051763329829555005
+    },
+    {
+      "subset_id": "B-10-30",
+      "representation": "minilm",
+      "seconds": 0.004745000012917444
+    },
+    {
+      "subset_id": "C-0-1",
+      "representation": "tfidf",
+      "seconds": 0.005103375006001443
+    },
+    {
+      "subset_id": "C-0-1",
+      "representation": "minilm",
+      "seconds": 0.004829458019230515
+    },
+    {
+      "subset_id": "C-10-1",
+      "representation": "tfidf",
+      "seconds": 0.004981167003279552
+    },
+    {
+      "subset_id": "C-10-1",
+      "representation": "minilm",
+      "seconds": 0.004489916027523577
+    },
+    {
+      "subset_id": "C-30-1",
+      "representation": "tfidf",
+      "seconds": 0.004660125006921589
+    },
+    {
+      "subset_id": "C-30-1",
+      "representation": "minilm",
+      "seconds": 0.004320125008234754
+    },
+    {
+      "subset_id": "C-50-1",
+      "representation": "tfidf",
+      "seconds": 0.0045009579916950315
+    },
+    {
+      "subset_id": "C-50-1",
+      "representation": "minilm",
+      "seconds": 0.004343250009696931
+    },
+    {
+      "subset_id": "C-0-2",
+      "representation": "tfidf",
+      "seconds": 0.005488499999046326
+    },
+    {
+      "subset_id": "C-0-2",
+      "representation": "minilm",
+      "seconds": 0.004679125006077811
+    },
+    {
+      "subset_id": "C-10-2",
+      "representation": "tfidf",
+      "seconds": 0.004896124999504536
+    },
+    {
+      "subset_id": "C-10-2",
+      "representation": "minilm",
+      "seconds": 0.004550125013338402
+    },
+    {
+      "subset_id": "C-30-2",
+      "representation": "tfidf",
+      "seconds": 0.004802999988896772
+    },
+    {
+      "subset_id": "C-30-2",
+      "representation": "minilm",
+      "seconds": 0.004244875017320737
+    },
+    {
+      "subset_id": "C-50-2",
+      "representation": "tfidf",
+      "seconds": 0.00465787501889281
+    },
+    {
+      "subset_id": "C-50-2",
+      "representation": "minilm",
+      "seconds": 0.004251666978234425
+    },
+    {
+      "subset_id": "C-0-3",
+      "representation": "tfidf",
+      "seconds": 0.00519450000138022
+    },
+    {
+      "subset_id": "C-0-3",
+      "representation": "minilm",
+      "seconds": 0.004793708008946851
+    },
+    {
+      "subset_id": "C-10-3",
+      "representation": "tfidf",
+      "seconds": 0.005432167003164068
+    },
+    {
+      "subset_id": "C-10-3",
+      "representation": "minilm",
+      "seconds": 0.004777208989253268
+    },
+    {
+      "subset_id": "C-30-3",
+      "representation": "tfidf",
+      "seconds": 0.005324875004589558
+    },
+    {
+      "subset_id": "C-30-3",
+      "representation": "minilm",
+      "seconds": 0.004830165999010205
+    },
+    {
+      "subset_id": "C-50-3",
+      "representation": "tfidf",
+      "seconds": 0.00499920902075246
+    },
+    {
+      "subset_id": "C-50-3",
+      "representation": "minilm",
+      "seconds": 0.004785917000845075
+    },
+    {
+      "subset_id": "C-0-4",
+      "representation": "tfidf",
+      "seconds": 0.005717457999708131
+    },
+    {
+      "subset_id": "C-0-4",
+      "representation": "minilm",
+      "seconds": 0.00489487501909025
+    },
+    {
+      "subset_id": "C-10-4",
+      "representation": "tfidf",
+      "seconds": 0.005067165999207646
+    },
+    {
+      "subset_id": "C-10-4",
+      "representation": "minilm",
+      "seconds": 0.00452908402075991
+    },
+    {
+      "subset_id": "C-30-4",
+      "representation": "tfidf",
+      "seconds": 0.004784917022334412
+    },
+    {
+      "subset_id": "C-30-4",
+      "representation": "minilm",
+      "seconds": 0.004245332995196804
+    },
+    {
+      "subset_id": "C-50-4",
+      "representation": "tfidf",
+      "seconds": 0.00456512498203665
+    },
+    {
+      "subset_id": "C-50-4",
+      "representation": "minilm",
+      "seconds": 0.003972375008743256
+    },
+    {
+      "subset_id": "C-0-5",
+      "representation": "tfidf",
+      "seconds": 0.004812750004930422
+    },
+    {
+      "subset_id": "C-0-5",
+      "representation": "minilm",
+      "seconds": 0.004331042000558227
+    },
+    {
+      "subset_id": "C-10-5",
+      "representation": "tfidf",
+      "seconds": 0.00459241698263213
+    },
+    {
+      "subset_id": "C-10-5",
+      "representation": "minilm",
+      "seconds": 0.004248000012012199
+    },
+    {
+      "subset_id": "C-30-5",
+      "representation": "tfidf",
+      "seconds": 0.004616874997736886
+    },
+    {
+      "subset_id": "C-30-5",
+      "representation": "minilm",
+      "seconds": 0.004276833002222702
+    },
+    {
+      "subset_id": "C-50-5",
+      "representation": "tfidf",
+      "seconds": 0.004410624998854473
+    },
+    {
+      "subset_id": "C-50-5",
+      "representation": "minilm",
+      "seconds": 0.004168292012764141
+    },
+    {
+      "subset_id": "C-0-6",
+      "representation": "tfidf",
+      "seconds": 0.004842916008783504
+    },
+    {
+      "subset_id": "C-0-6",
+      "representation": "minilm",
+      "seconds": 0.004352707997895777
+    },
+    {
+      "subset_id": "C-10-6",
+      "representation": "tfidf",
+      "seconds": 0.004691790993092582
+    },
+    {
+      "subset_id": "C-10-6",
+      "representation": "minilm",
+      "seconds": 0.00442158299847506
+    },
+    {
+      "subset_id": "C-30-6",
+      "representation": "tfidf",
+      "seconds": 0.004486541991354898
+    },
+    {
+      "subset_id": "C-30-6",
+      "representation": "minilm",
+      "seconds": 0.004003957990789786
+    },
+    {
+      "subset_id": "C-50-6",
+      "representation": "tfidf",
+      "seconds": 0.0043264580017421395
+    },
+    {
+      "subset_id": "C-50-6",
+      "representation": "minilm",
+      "seconds": 0.003949833015212789
+    },
+    {
+      "subset_id": "C-0-7",
+      "representation": "tfidf",
+      "seconds": 0.004677832999732345
+    },
+    {
+      "subset_id": "C-0-7",
+      "representation": "minilm",
+      "seconds": 0.004354292002972215
+    },
+    {
+      "subset_id": "C-10-7",
+      "representation": "tfidf",
+      "seconds": 0.004738957999506965
+    },
+    {
+      "subset_id": "C-10-7",
+      "representation": "minilm",
+      "seconds": 0.004452583001693711
+    },
+    {
+      "subset_id": "C-30-7",
+      "representation": "tfidf",
+      "seconds": 0.004382207989692688
+    },
+    {
+      "subset_id": "C-30-7",
+      "representation": "minilm",
+      "seconds": 0.004011790995718911
+    },
+    {
+      "subset_id": "C-50-7",
+      "representation": "tfidf",
+      "seconds": 0.004273083002772182
+    },
+    {
+      "subset_id": "C-50-7",
+      "representation": "minilm",
+      "seconds": 0.003976917010731995
+    },
+    {
+      "subset_id": "C-0-8",
+      "representation": "tfidf",
+      "seconds": 0.004760999989230186
+    },
+    {
+      "subset_id": "C-0-8",
+      "representation": "minilm",
+      "seconds": 0.004357750003691763
+    },
+    {
+      "subset_id": "C-10-8",
+      "representation": "tfidf",
+      "seconds": 0.004755332978675142
+    },
+    {
+      "subset_id": "C-10-8",
+      "representation": "minilm",
+      "seconds": 0.004414249997353181
+    },
+    {
+      "subset_id": "C-30-8",
+      "representation": "tfidf",
+      "seconds": 0.004502874973695725
+    },
+    {
+      "subset_id": "C-30-8",
+      "representation": "minilm",
+      "seconds": 0.0040579159976914525
+    },
+    {
+      "subset_id": "C-50-8",
+      "representation": "tfidf",
+      "seconds": 0.0043080420000478625
+    },
+    {
+      "subset_id": "C-50-8",
+      "representation": "minilm",
+      "seconds": 0.003951167018385604
+    },
+    {
+      "subset_id": "C-0-9",
+      "representation": "tfidf",
+      "seconds": 0.00475770901539363
+    },
+    {
+      "subset_id": "C-0-9",
+      "representation": "minilm",
+      "seconds": 0.004344833025243133
+    },
+    {
+      "subset_id": "C-10-9",
+      "representation": "tfidf",
+      "seconds": 0.004888625000603497
+    },
+    {
+      "subset_id": "C-10-9",
+      "representation": "minilm",
+      "seconds": 0.004239083995344117
+    },
+    {
+      "subset_id": "C-30-9",
+      "representation": "tfidf",
+      "seconds": 0.004468416998861358
+    },
+    {
+      "subset_id": "C-30-9",
+      "representation": "minilm",
+      "seconds": 0.004013208992546424
+    },
+    {
+      "subset_id": "C-50-9",
+      "representation": "tfidf",
+      "seconds": 0.004295541992178187
+    },
+    {
+      "subset_id": "C-50-9",
+      "representation": "minilm",
+      "seconds": 0.003939457994420081
+    },
+    {
+      "subset_id": "C-0-10",
+      "representation": "tfidf",
+      "seconds": 0.004834249994019046
+    },
+    {
+      "subset_id": "C-0-10",
+      "representation": "minilm",
+      "seconds": 0.004396417003590614
+    },
+    {
+      "subset_id": "C-10-10",
+      "representation": "tfidf",
+      "seconds": 0.0048828329890966415
+    },
+    {
+      "subset_id": "C-10-10",
+      "representation": "minilm",
+      "seconds": 0.0042519160197116435
+    },
+    {
+      "subset_id": "C-30-10",
+      "representation": "tfidf",
+      "seconds": 0.0043887089996133
+    },
+    {
+      "subset_id": "C-30-10",
+      "representation": "minilm",
+      "seconds": 0.003994332975707948
+    },
+    {
+      "subset_id": "C-50-10",
+      "representation": "tfidf",
+      "seconds": 0.004270165984053165
+    },
+    {
+      "subset_id": "C-50-10",
+      "representation": "minilm",
+      "seconds": 0.003958958986913785
+    },
+    {
+      "subset_id": "C-0-11",
+      "representation": "tfidf",
+      "seconds": 0.004826124990358949
+    },
+    {
+      "subset_id": "C-0-11",
+      "representation": "minilm",
+      "seconds": 0.004650667018722743
+    },
+    {
+      "subset_id": "C-10-11",
+      "representation": "tfidf",
+      "seconds": 0.004718667012639344
+    },
+    {
+      "subset_id": "C-10-11",
+      "representation": "minilm",
+      "seconds": 0.004252790997270495
+    },
+    {
+      "subset_id": "C-30-11",
+      "representation": "tfidf",
+      "seconds": 0.004411250003613532
+    },
+    {
+      "subset_id": "C-30-11",
+      "representation": "minilm",
+      "seconds": 0.004002750007202849
+    },
+    {
+      "subset_id": "C-50-11",
+      "representation": "tfidf",
+      "seconds": 0.004438999982085079
+    },
+    {
+      "subset_id": "C-50-11",
+      "representation": "minilm",
+      "seconds": 0.004257208987837657
+    },
+    {
+      "subset_id": "C-0-12",
+      "representation": "tfidf",
+      "seconds": 0.005203833017731085
+    },
+    {
+      "subset_id": "C-0-12",
+      "representation": "minilm",
+      "seconds": 0.004976249998435378
+    },
+    {
+      "subset_id": "C-10-12",
+      "representation": "tfidf",
+      "seconds": 0.004946917004417628
+    },
+    {
+      "subset_id": "C-10-12",
+      "representation": "minilm",
+      "seconds": 0.004493959015235305
+    },
+    {
+      "subset_id": "C-30-12",
+      "representation": "tfidf",
+      "seconds": 0.004421124991495162
+    },
+    {
+      "subset_id": "C-30-12",
+      "representation": "minilm",
+      "seconds": 0.004032332974020392
+    },
+    {
+      "subset_id": "C-50-12",
+      "representation": "tfidf",
+      "seconds": 0.004338750004535541
+    },
+    {
+      "subset_id": "C-50-12",
+      "representation": "minilm",
+      "seconds": 0.004042915999889374
+    },
+    {
+      "subset_id": "C-0-13",
+      "representation": "tfidf",
+      "seconds": 0.004913042008411139
+    },
+    {
+      "subset_id": "C-0-13",
+      "representation": "minilm",
+      "seconds": 0.0045436669897753745
+    },
+    {
+      "subset_id": "C-10-13",
+      "representation": "tfidf",
+      "seconds": 0.004567249998217449
+    },
+    {
+      "subset_id": "C-10-13",
+      "representation": "minilm",
+      "seconds": 0.0041693749953992665
+    },
+    {
+      "subset_id": "C-30-13",
+      "representation": "tfidf",
+      "seconds": 0.004314374993555248
+    },
+    {
+      "subset_id": "C-30-13",
+      "representation": "minilm",
+      "seconds": 0.004014542006189004
+    },
+    {
+      "subset_id": "C-50-13",
+      "representation": "tfidf",
+      "seconds": 0.004235541011439636
+    },
+    {
+      "subset_id": "C-50-13",
+      "representation": "minilm",
+      "seconds": 0.003951625025365502
+    },
+    {
+      "subset_id": "C-0-14",
+      "representation": "tfidf",
+      "seconds": 0.005370583006879315
+    },
+    {
+      "subset_id": "C-0-14",
+      "representation": "minilm",
+      "seconds": 0.004460957978153601
+    },
+    {
+      "subset_id": "C-10-14",
+      "representation": "tfidf",
+      "seconds": 0.004646916000638157
+    },
+    {
+      "subset_id": "C-10-14",
+      "representation": "minilm",
+      "seconds": 0.004253499995684251
+    },
+    {
+      "subset_id": "C-30-14",
+      "representation": "tfidf",
+      "seconds": 0.004391958005726337
+    },
+    {
+      "subset_id": "C-30-14",
+      "representation": "minilm",
+      "seconds": 0.003972624981543049
+    },
+    {
+      "subset_id": "C-50-14",
+      "representation": "tfidf",
+      "seconds": 0.0043029169901274145
+    },
+    {
+      "subset_id": "C-50-14",
+      "representation": "minilm",
+      "seconds": 0.004127958003664389
+    },
+    {
+      "subset_id": "C-0-15",
+      "representation": "tfidf",
+      "seconds": 0.004872165998676792
+    },
+    {
+      "subset_id": "C-0-15",
+      "representation": "minilm",
+      "seconds": 0.0043116659799125046
+    },
+    {
+      "subset_id": "C-10-15",
+      "representation": "tfidf",
+      "seconds": 0.004600708023644984
+    },
+    {
+      "subset_id": "C-10-15",
+      "representation": "minilm",
+      "seconds": 0.004198750015348196
+    },
+    {
+      "subset_id": "C-30-15",
+      "representation": "tfidf",
+      "seconds": 0.004297792009310797
+    },
+    {
+      "subset_id": "C-30-15",
+      "representation": "minilm",
+      "seconds": 0.004017834027763456
+    },
+    {
+      "subset_id": "C-50-15",
+      "representation": "tfidf",
+      "seconds": 0.004487708007218316
+    },
+    {
+      "subset_id": "C-50-15",
+      "representation": "minilm",
+      "seconds": 0.004386499989777803
+    },
+    {
+      "subset_id": "C-0-16",
+      "representation": "tfidf",
+      "seconds": 0.004775332985445857
+    },
+    {
+      "subset_id": "C-0-16",
+      "representation": "minilm",
+      "seconds": 0.0043249999871477485
+    },
+    {
+      "subset_id": "C-10-16",
+      "representation": "tfidf",
+      "seconds": 0.00455970800248906
+    },
+    {
+      "subset_id": "C-10-16",
+      "representation": "minilm",
+      "seconds": 0.004303958005039021
+    },
+    {
+      "subset_id": "C-30-16",
+      "representation": "tfidf",
+      "seconds": 0.004398999997647479
+    },
+    {
+      "subset_id": "C-30-16",
+      "representation": "minilm",
+      "seconds": 0.004092292016139254
+    },
+    {
+      "subset_id": "C-50-16",
+      "representation": "tfidf",
+      "seconds": 0.0044727500062435865
+    },
+    {
+      "subset_id": "C-50-16",
+      "representation": "minilm",
+      "seconds": 0.004120791010791436
+    },
+    {
+      "subset_id": "C-0-17",
+      "representation": "tfidf",
+      "seconds": 0.004775417008204386
+    },
+    {
+      "subset_id": "C-0-17",
+      "representation": "minilm",
+      "seconds": 0.004368041991256177
+    },
+    {
+      "subset_id": "C-10-17",
+      "representation": "tfidf",
+      "seconds": 0.004559875000268221
+    },
+    {
+      "subset_id": "C-10-17",
+      "representation": "minilm",
+      "seconds": 0.004207500023767352
+    },
+    {
+      "subset_id": "C-30-17",
+      "representation": "tfidf",
+      "seconds": 0.004394584015244618
+    },
+    {
+      "subset_id": "C-30-17",
+      "representation": "minilm",
+      "seconds": 0.004028082999866456
+    },
+    {
+      "subset_id": "C-50-17",
+      "representation": "tfidf",
+      "seconds": 0.004424250015290454
+    },
+    {
+      "subset_id": "C-50-17",
+      "representation": "minilm",
+      "seconds": 0.004092583985766396
+    },
+    {
+      "subset_id": "C-0-18",
+      "representation": "tfidf",
+      "seconds": 0.004801792005309835
+    },
+    {
+      "subset_id": "C-0-18",
+      "representation": "minilm",
+      "seconds": 0.004346415982581675
+    },
+    {
+      "subset_id": "C-10-18",
+      "representation": "tfidf",
+      "seconds": 0.004587958013871685
+    },
+    {
+      "subset_id": "C-10-18",
+      "representation": "minilm",
+      "seconds": 0.004157792020123452
+    },
+    {
+      "subset_id": "C-30-18",
+      "representation": "tfidf",
+      "seconds": 0.00443150001228787
+    },
+    {
+      "subset_id": "C-30-18",
+      "representation": "minilm",
+      "seconds": 0.003980000008596107
+    },
+    {
+      "subset_id": "C-50-18",
+      "representation": "tfidf",
+      "seconds": 0.004524041985860094
+    },
+    {
+      "subset_id": "C-50-18",
+      "representation": "minilm",
+      "seconds": 0.004100500023923814
+    },
+    {
+      "subset_id": "C-0-19",
+      "representation": "tfidf",
+      "seconds": 0.004866667004534975
+    },
+    {
+      "subset_id": "C-0-19",
+      "representation": "minilm",
+      "seconds": 0.004434292000951245
+    },
+    {
+      "subset_id": "C-10-19",
+      "representation": "tfidf",
+      "seconds": 0.0047469999990426
+    },
+    {
+      "subset_id": "C-10-19",
+      "representation": "minilm",
+      "seconds": 0.004273083002772182
+    },
+    {
+      "subset_id": "C-30-19",
+      "representation": "tfidf",
+      "seconds": 0.004509166989009827
+    },
+    {
+      "subset_id": "C-30-19",
+      "representation": "minilm",
+      "seconds": 0.004235249973135069
+    },
+    {
+      "subset_id": "C-50-19",
+      "representation": "tfidf",
+      "seconds": 0.0043899999873247
+    },
+    {
+      "subset_id": "C-50-19",
+      "representation": "minilm",
+      "seconds": 0.003953332983655855
+    },
+    {
+      "subset_id": "C-0-20",
+      "representation": "tfidf",
+      "seconds": 0.004705250001279637
+    },
+    {
+      "subset_id": "C-0-20",
+      "representation": "minilm",
+      "seconds": 0.004293834004784003
+    },
+    {
+      "subset_id": "C-10-20",
+      "representation": "tfidf",
+      "seconds": 0.004523707990301773
+    },
+    {
+      "subset_id": "C-10-20",
+      "representation": "minilm",
+      "seconds": 0.0042493749933782965
+    },
+    {
+      "subset_id": "C-30-20",
+      "representation": "tfidf",
+      "seconds": 0.004580791981425136
+    },
+    {
+      "subset_id": "C-30-20",
+      "representation": "minilm",
+      "seconds": 0.004050082992762327
+    },
+    {
+      "subset_id": "C-50-20",
+      "representation": "tfidf",
+      "seconds": 0.004499125003349036
+    },
+    {
+      "subset_id": "C-50-20",
+      "representation": "minilm",
+      "seconds": 0.00399070797720924
+    },
+    {
+      "subset_id": "C-0-21",
+      "representation": "tfidf",
+      "seconds": 0.004801792005309835
+    },
+    {
+      "subset_id": "C-0-21",
+      "representation": "minilm",
+      "seconds": 0.004293457983294502
+    },
+    {
+      "subset_id": "C-10-21",
+      "representation": "tfidf",
+      "seconds": 0.004650290997233242
+    },
+    {
+      "subset_id": "C-10-21",
+      "representation": "minilm",
+      "seconds": 0.0042193750268779695
+    },
+    {
+      "subset_id": "C-30-21",
+      "representation": "tfidf",
+      "seconds": 0.00450849998742342
+    },
+    {
+      "subset_id": "C-30-21",
+      "representation": "minilm",
+      "seconds": 0.004253624996636063
+    },
+    {
+      "subset_id": "C-50-21",
+      "representation": "tfidf",
+      "seconds": 0.004389915993670002
+    },
+    {
+      "subset_id": "C-50-21",
+      "representation": "minilm",
+      "seconds": 0.004046374990139157
+    },
+    {
+      "subset_id": "C-0-22",
+      "representation": "tfidf",
+      "seconds": 0.004737124982057139
+    },
+    {
+      "subset_id": "C-0-22",
+      "representation": "minilm",
+      "seconds": 0.004336791986133903
+    },
+    {
+      "subset_id": "C-10-22",
+      "representation": "tfidf",
+      "seconds": 0.004827166994800791
+    },
+    {
+      "subset_id": "C-10-22",
+      "representation": "minilm",
+      "seconds": 0.004348332993686199
+    },
+    {
+      "subset_id": "C-30-22",
+      "representation": "tfidf",
+      "seconds": 0.004641167004592717
+    },
+    {
+      "subset_id": "C-30-22",
+      "representation": "minilm",
+      "seconds": 0.004108791996259242
+    },
+    {
+      "subset_id": "C-50-22",
+      "representation": "tfidf",
+      "seconds": 0.004294833983294666
+    },
+    {
+      "subset_id": "C-50-22",
+      "representation": "minilm",
+      "seconds": 0.003944875003071502
+    },
+    {
+      "subset_id": "C-0-23",
+      "representation": "tfidf",
+      "seconds": 0.00472795800305903
+    },
+    {
+      "subset_id": "C-0-23",
+      "representation": "minilm",
+      "seconds": 0.004362415987998247
+    },
+    {
+      "subset_id": "C-10-23",
+      "representation": "tfidf",
+      "seconds": 0.004572749981889501
+    },
+    {
+      "subset_id": "C-10-23",
+      "representation": "minilm",
+      "seconds": 0.004205749981338158
+    },
+    {
+      "subset_id": "C-30-23",
+      "representation": "tfidf",
+      "seconds": 0.004468083992833272
+    },
+    {
+      "subset_id": "C-30-23",
+      "representation": "minilm",
+      "seconds": 0.003996874991571531
+    },
+    {
+      "subset_id": "C-50-23",
+      "representation": "tfidf",
+      "seconds": 0.004234916006680578
+    },
+    {
+      "subset_id": "C-50-23",
+      "representation": "minilm",
+      "seconds": 0.003979209024691954
+    },
+    {
+      "subset_id": "C-0-24",
+      "representation": "tfidf",
+      "seconds": 0.004667166998842731
+    },
+    {
+      "subset_id": "C-0-24",
+      "representation": "minilm",
+      "seconds": 0.004337166988989338
+    },
+    {
+      "subset_id": "C-10-24",
+      "representation": "tfidf",
+      "seconds": 0.004558458982501179
+    },
+    {
+      "subset_id": "C-10-24",
+      "representation": "minilm",
+      "seconds": 0.004495542001677677
+    },
+    {
+      "subset_id": "C-30-24",
+      "representation": "tfidf",
+      "seconds": 0.004465582984266803
+    },
+    {
+      "subset_id": "C-30-24",
+      "representation": "minilm",
+      "seconds": 0.004038041981402785
+    },
+    {
+      "subset_id": "C-50-24",
+      "representation": "tfidf",
+      "seconds": 0.004293624981073663
+    },
+    {
+      "subset_id": "C-50-24",
+      "representation": "minilm",
+      "seconds": 0.0039703329966869205
+    },
+    {
+      "subset_id": "C-0-25",
+      "representation": "tfidf",
+      "seconds": 0.004825500014703721
+    },
+    {
+      "subset_id": "C-0-25",
+      "representation": "minilm",
+      "seconds": 0.0045092089858371764
+    },
+    {
+      "subset_id": "C-10-25",
+      "representation": "tfidf",
+      "seconds": 0.004675292002502829
+    },
+    {
+      "subset_id": "C-10-25",
+      "representation": "minilm",
+      "seconds": 0.0042363330139778554
+    },
+    {
+      "subset_id": "C-30-25",
+      "representation": "tfidf",
+      "seconds": 0.004342291998909786
+    },
+    {
+      "subset_id": "C-30-25",
+      "representation": "minilm",
+      "seconds": 0.004003040987299755
+    },
+    {
+      "subset_id": "C-50-25",
+      "representation": "tfidf",
+      "seconds": 0.004229749989463016
+    },
+    {
+      "subset_id": "C-50-25",
+      "representation": "minilm",
+      "seconds": 0.00393933299346827
+    },
+    {
+      "subset_id": "C-0-26",
+      "representation": "tfidf",
+      "seconds": 0.004700290999608114
+    },
+    {
+      "subset_id": "C-0-26",
+      "representation": "minilm",
+      "seconds": 0.004347582987975329
+    },
+    {
+      "subset_id": "C-10-26",
+      "representation": "tfidf",
+      "seconds": 0.004625625006156042
+    },
+    {
+      "subset_id": "C-10-26",
+      "representation": "minilm",
+      "seconds": 0.004373874980956316
+    },
+    {
+      "subset_id": "C-30-26",
+      "representation": "tfidf",
+      "seconds": 0.004313332989113405
+    },
+    {
+      "subset_id": "C-30-26",
+      "representation": "minilm",
+      "seconds": 0.003977707994636148
+    },
+    {
+      "subset_id": "C-50-26",
+      "representation": "tfidf",
+      "seconds": 0.004179999988991767
+    },
+    {
+      "subset_id": "C-50-26",
+      "representation": "minilm",
+      "seconds": 0.003965000010794029
+    },
+    {
+      "subset_id": "C-0-27",
+      "representation": "tfidf",
+      "seconds": 0.004737500014016405
+    },
+    {
+      "subset_id": "C-0-27",
+      "representation": "minilm",
+      "seconds": 0.004305915994336829
+    },
+    {
+      "subset_id": "C-10-27",
+      "representation": "tfidf",
+      "seconds": 0.004782625008374453
+    },
+    {
+      "subset_id": "C-10-27",
+      "representation": "minilm",
+      "seconds": 0.004380915983347222
+    },
+    {
+      "subset_id": "C-30-27",
+      "representation": "tfidf",
+      "seconds": 0.004298208019463345
+    },
+    {
+      "subset_id": "C-30-27",
+      "representation": "minilm",
+      "seconds": 0.0039873339992482215
+    },
+    {
+      "subset_id": "C-50-27",
+      "representation": "tfidf",
+      "seconds": 0.004275915998732671
+    },
+    {
+      "subset_id": "C-50-27",
+      "representation": "minilm",
+      "seconds": 0.004039666993776336
+    },
+    {
+      "subset_id": "C-0-28",
+      "representation": "tfidf",
+      "seconds": 0.004797125002369285
+    },
+    {
+      "subset_id": "C-0-28",
+      "representation": "minilm",
+      "seconds": 0.0043562090140767395
+    },
+    {
+      "subset_id": "C-10-28",
+      "representation": "tfidf",
+      "seconds": 0.004715291986940429
+    },
+    {
+      "subset_id": "C-10-28",
+      "representation": "minilm",
+      "seconds": 0.004408250009873882
+    },
+    {
+      "subset_id": "C-30-28",
+      "representation": "tfidf",
+      "seconds": 0.004456499998923391
+    },
+    {
+      "subset_id": "C-30-28",
+      "representation": "minilm",
+      "seconds": 0.004033667006297037
+    },
+    {
+      "subset_id": "C-50-28",
+      "representation": "tfidf",
+      "seconds": 0.004248208017088473
+    },
+    {
+      "subset_id": "C-50-28",
+      "representation": "minilm",
+      "seconds": 0.003974916005972773
+    },
+    {
+      "subset_id": "C-0-29",
+      "representation": "tfidf",
+      "seconds": 0.004807791992789134
+    },
+    {
+      "subset_id": "C-0-29",
+      "representation": "minilm",
+      "seconds": 0.004512583022005856
+    },
+    {
+      "subset_id": "C-10-29",
+      "representation": "tfidf",
+      "seconds": 0.004664000007323921
+    },
+    {
+      "subset_id": "C-10-29",
+      "representation": "minilm",
+      "seconds": 0.004165916005149484
+    },
+    {
+      "subset_id": "C-30-29",
+      "representation": "tfidf",
+      "seconds": 0.004385042004287243
+    },
+    {
+      "subset_id": "C-30-29",
+      "representation": "minilm",
+      "seconds": 0.004038958984892815
+    },
+    {
+      "subset_id": "C-50-29",
+      "representation": "tfidf",
+      "seconds": 0.0043365840101614594
+    },
+    {
+      "subset_id": "C-50-29",
+      "representation": "minilm",
+      "seconds": 0.004030332987895235
+    },
+    {
+      "subset_id": "C-0-30",
+      "representation": "tfidf",
+      "seconds": 0.0049935419810935855
+    },
+    {
+      "subset_id": "C-0-30",
+      "representation": "minilm",
+      "seconds": 0.004449458007002249
+    },
+    {
+      "subset_id": "C-10-30",
+      "representation": "tfidf",
+      "seconds": 0.0046226250124163926
+    },
+    {
+      "subset_id": "C-10-30",
+      "representation": "minilm",
+      "seconds": 0.004205042001558468
+    },
+    {
+      "subset_id": "C-30-30",
+      "representation": "tfidf",
+      "seconds": 0.004487708007218316
+    },
+    {
+      "subset_id": "C-30-30",
+      "representation": "minilm",
+      "seconds": 0.004079666978213936
+    },
+    {
+      "subset_id": "C-50-30",
+      "representation": "tfidf",
+      "seconds": 0.004496416979236528
+    },
+    {
+      "subset_id": "C-50-30",
+      "representation": "minilm",
+      "seconds": 0.004316959006246179
+    }
+  ]
+}

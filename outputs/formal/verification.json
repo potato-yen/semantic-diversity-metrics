@@ -1,0 +1,15 @@
+{
+  "subsets_checked": 390,
+  "scores_checked": 2340,
+  "gram_matrices_checked": 780,
+  "minimum_eigenvalue_of_K_over_n": -4.32786183323973e-17,
+  "max_diagonal_error": 1.3322676295501878e-15,
+  "max_asymmetry": 0.0,
+  "condition_summary_rows_checked": 78,
+  "spearman_rows_checked": 18,
+  "cliffs_delta_rows_checked": 42,
+  "paired_differences_checked": 540,
+  "paired_summary_rows_checked": 18,
+  "pilot_archive_sha256_verified": true,
+  "verification_seconds": 3.531827875005547
+}
