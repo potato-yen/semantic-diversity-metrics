@@ -1,4 +1,4 @@
-"""Descriptive summaries and direction statistics used by the Pilot."""
+"""Descriptive summaries and direction statistics for controlled experiments."""
 
 import numpy as np
 import pandas as pd
@@ -44,7 +44,9 @@ def direction_proportions(directions):
 
 def summarize(scores, output):
     frame = pd.DataFrame(scores)
-    method = ["experiment", "representation", "metric"]
+    size = ["sample_size"] if "sample_size" in frame else []
+    method = size + ["experiment", "representation", "metric"]
+    pair_method = size + ["representation", "metric"]
     if not np.isfinite(frame["score"]).all():
         raise ValueError("Cannot summarize nonfinite scores")
     summary = frame.groupby(method + ["level"])["score"].agg(["count", "mean", "std"]).reset_index()
@@ -62,19 +64,19 @@ def summarize(scores, output):
     pd.DataFrame(deltas).to_csv(output / "cliffs_delta.csv", index=False)
 
     results = frame[frame["experiment"] == "C"]
-    baseline = results[results["level"] == 0][["subset_id", "representation", "metric", "score"]]
+    baseline = results[results["level"] == 0][["subset_id", *pair_method, "score"]]
     comparisons = results[results["level"] != 0].merge(
         baseline.rename(columns={"subset_id": "baseline_id", "score": "baseline_score"}),
-        on=["baseline_id", "representation", "metric"], how="left", validate="many_to_one",
+        on=["baseline_id", *pair_method], how="left", validate="many_to_one",
     )
     changes = [paired_change(base, score)
                for base, score in zip(comparisons["baseline_score"], comparisons["score"], strict=True)]
     comparisons["delta"], comparisons["direction"] = zip(*changes)
     comparisons.to_csv(output / "paired_differences.csv", index=False)
     paired_summary = []
-    for key, group in comparisons.groupby(["representation", "metric", "level"]):
+    for key, group in comparisons.groupby(pair_method + ["level"]):
         paired_summary.append({
-            **dict(zip(["representation", "metric", "level"], key)),
+            **dict(zip(pair_method + ["level"], key)),
             "count": len(group), "mean_delta": group["delta"].mean(), "std_delta": group["delta"].std(),
             **direction_proportions(group["direction"]),
         })

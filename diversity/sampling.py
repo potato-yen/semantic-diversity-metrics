@@ -6,11 +6,11 @@ from random import Random
 
 from .settings import (
     A, B, C_BASE, C_COPIES_PER_INTENT, FORMAL_REPEATS, FORMAL_SEED_START, MIN_PER_INTENT,
-    PILOT_REPEATS, PILOT_SEED_START, SUBSET_SIZE,
+    PILOT_REPEATS, PILOT_SEED_START,
 )
 
 
-def sampling_pool(rows):
+def sampling_pool(rows, minimum_per_intent=MIN_PER_INTENT):
     pool = {}
     for row in rows:
         pool.setdefault(row["domain"], {}).setdefault(row["intent"], []).append(row)
@@ -20,9 +20,9 @@ def sampling_pool(rows):
         raise ValueError("Sampling population requires globally unique IDs and nonblank unique texts")
     if (len(pool) != 10 or any(len(intents) != 15 for intents in pool.values())
             or len({row["intent"] for row in rows}) != 150
-            or any(len(samples) < MIN_PER_INTENT for intents in pool.values()
+            or any(len(samples) < minimum_per_intent for intents in pool.values()
                    for samples in intents.values())):
-        raise ValueError("Expected 10 domains, each with 15 distinct intents of at least 30 utterances")
+        raise ValueError(f"Expected 10 domains, each with 15 distinct intents of at least {minimum_per_intent} utterances")
     return pool
 
 
@@ -56,8 +56,9 @@ def corrupt(base, copies_per_intent, seed):
 
 def validate_subset(rows, condition, copies_per_intent=0):
     domains, intents, per_intent = condition
-    if len(rows) != SUBSET_SIZE:
-        raise ValueError(f"Expected {SUBSET_SIZE} samples, got {len(rows)}")
+    expected_size = domains * intents * per_intent
+    if len(rows) != expected_size:
+        raise ValueError(f"Expected {expected_size} samples, got {len(rows)}")
     distribution = {}
     for row in rows:
         distribution.setdefault(row["domain"], {}).setdefault(row["intent"], []).append(row["text"])
@@ -69,7 +70,7 @@ def validate_subset(rows, condition, copies_per_intent=0):
             if (len(texts) != per_intent or len(counts) != per_intent - copies_per_intent
                     or max(counts.values()) > 2):
                 raise ValueError("Unexpected intent size, duplicate ratio or source copy count")
-    if len({row["text"] for row in rows}) != SUBSET_SIZE - domains * intents * copies_per_intent:
+    if len({row["text"] for row in rows}) != expected_size - domains * intents * copies_per_intent:
         raise ValueError("Unexpected overall number of unique utterances")
 
 
@@ -93,10 +94,16 @@ def validate_pair(base, result, replacements):
         raise ValueError("Replacement log does not reconstruct the polluted subset")
 
 
-def controlled_subsets(rows, repeats, seed_start):
-    pool = sampling_pool(rows)
+def scaled_conditions(multiplier):
+    return tuple(tuple((d, i, n * multiplier) for d, i, n in conditions)
+                 for conditions in (A, B, (C_BASE,)))
+
+
+def controlled_subsets(rows, repeats, seed_start, *, multiplier=1):
+    a, b, (c_base,) = scaled_conditions(multiplier)
+    pool = sampling_pool(rows, MIN_PER_INTENT * multiplier)
     seeds = count(seed_start)
-    for experiment, conditions in (("A", A), ("B", B)):
+    for experiment, conditions in (("A", a), ("B", b)):
         for condition in conditions:
             level = condition[0] * condition[1] if experiment == "A" else condition[0]
             for repeat in range(1, repeats + 1):
@@ -108,17 +115,18 @@ def controlled_subsets(rows, repeats, seed_start):
                         "condition": condition, "baseline_id": None, "replacements": []}, subset)
     for repeat in range(1, repeats + 1):
         base_seed = next(seeds)
-        base = draw(pool, C_BASE, base_seed)
+        base = draw(pool, c_base, base_seed)
         baseline_id = f"C-0-{repeat}"
-        for copies in C_COPIES_PER_INTENT:
-            level = copies * 100 // C_BASE[2]
+        for original in C_COPIES_PER_INTENT:
+            copies = original * multiplier
+            level = copies * 100 // c_base[2]
             seed = next(seeds) if copies else base_seed
             subset, replacements = corrupt(base, copies, seed) if copies else (base, [])
-            validate_subset(subset, C_BASE, copies)
+            validate_subset(subset, c_base, copies)
             validate_pair(base, subset, replacements)
             yield ({"subset_id": f"C-{level}-{repeat}", "experiment": "C",
                     "level": level, "repeat": repeat, "seed": seed, "baseline_seed": base_seed,
-                    "condition": C_BASE, "baseline_id": baseline_id,
+                    "condition": c_base, "baseline_id": baseline_id,
                     "replacements": replacements}, subset)
 
 

@@ -1,7 +1,7 @@
 """Cache the two representations in the same order as their sample IDs."""
 
 from collections import Counter
-from hashlib import sha256
+from hashlib import file_digest
 from importlib.metadata import version
 import platform
 from time import perf_counter
@@ -21,7 +21,8 @@ CACHED_FILES = ("tfidf.npz", "minilm.npy", "row_ids.json", "eligible.jsonl",
 
 
 def digest(path):
-    return sha256(path.read_bytes()).hexdigest()
+    with path.open("rb") as handle:
+        return file_digest(handle, "sha256").hexdigest()
 
 
 def software():

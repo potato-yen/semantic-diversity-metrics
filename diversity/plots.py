@@ -22,21 +22,22 @@ ACCENT = "#126674"
 DIRECTIONS = (("decreased", "#16735d"), ("tied", "#666666"), ("increased", "#ac472a"))
 
 
-def panels(title, x_label):
-    fig, axes = plt.subplots(3, 2, figsize=(10, 9), layout="constrained")
+def panels(title, x_label, representations=REPRESENTATIONS):
+    columns = len(representations)
+    fig, axes = plt.subplots(3, columns, figsize=(5 * columns, 9), layout="constrained")
     fig.suptitle(title, fontsize=15, fontweight="bold")
     fig.supxlabel(x_label, fontsize=11)
     for row, (_, metric) in zip(axes, METRICS, strict=True):
-        for ax, (_, representation) in zip(row, REPRESENTATIONS, strict=True):
+        for ax, (_, representation) in zip(row, representations, strict=True):
             ax.set_title(f"{representation} · {metric}", fontsize=10)
             ax.grid(axis="y", color="#dddddd", linewidth=0.6)
             ax.set_axisbelow(True)
     return fig, axes
 
 
-def method_panels(axes, data):
+def method_panels(axes, data, representations=REPRESENTATIONS):
     for row, (metric, _) in zip(axes, METRICS, strict=True):
-        for ax, (representation, _) in zip(row, REPRESENTATIONS, strict=True):
+        for ax, (representation, _) in zip(row, representations, strict=True):
             yield ax, data[(data["metric"] == metric) & (data["representation"] == representation)]
 
 
@@ -46,11 +47,11 @@ def save(fig, directory, stem):
     plt.close(fig)
 
 
-def condition_scores(scores, experiment, directory):
+def condition_scores(scores, experiment, directory, representations=REPRESENTATIONS, suffix=""):
     title, x_label = EXPERIMENTS[experiment]
-    fig, axes = panels(f"Experiment {experiment} · {title}\nBoxes: IQR · Points: raw scores · Teal line: mean",
-                       x_label)
-    for ax, group in method_panels(axes, scores[scores["experiment"] == experiment]):
+    fig, axes = panels(f"Experiment {experiment} · {title}{suffix}\nBoxes: IQR · Points: raw scores · Teal line: mean",
+                       x_label, representations)
+    for ax, group in method_panels(axes, scores[scores["experiment"] == experiment], representations):
         levels = sorted(group["level"].unique())
         samples = [group.loc[group["level"] == level, "score"].to_numpy() for level in levels]
         positions = np.arange(len(levels))
@@ -66,11 +67,11 @@ def condition_scores(scores, experiment, directory):
     save(fig, directory, f"{experiment.lower()}_scores")
 
 
-def paired_differences(pairs, directory):
-    fig, axes = panels("Experiment C · Paired score differences\n"
+def paired_differences(pairs, directory, representations=REPRESENTATIONS, suffix=""):
+    fig, axes = panels(f"Experiment C · Paired score differences{suffix}\n"
                        "Gray lines: 30 baselines · Teal line: mean",
-                       EXPERIMENTS["C"][1])
-    for ax, group in method_panels(axes, pairs):
+                       EXPERIMENTS["C"][1], representations)
+    for ax, group in method_panels(axes, pairs, representations):
         by_pair = group.pivot(index="baseline_id", columns="level", values="delta").sort_index(axis=1)
         levels = by_pair.columns
         ax.axhline(0, color="#444444", linewidth=0.8, linestyle="--")
@@ -81,11 +82,11 @@ def paired_differences(pairs, directory):
     save(fig, directory, "c_paired_differences")
 
 
-def paired_directions(summary, directory):
-    fig, axes = panels("Experiment C · Direction of paired change\n"
+def paired_directions(summary, directory, representations=REPRESENTATIONS, suffix=""):
+    fig, axes = panels(f"Experiment C · Direction of paired change{suffix}\n"
                        "Green: decreased · Gray: tied · Orange: increased",
-                       EXPERIMENTS["C"][1])
-    for ax, group in method_panels(axes, summary):
+                       EXPERIMENTS["C"][1], representations)
+    for ax, group in method_panels(axes, summary, representations):
         group = group.sort_values("level")
         positions = np.arange(len(group))
         bottom = np.zeros(len(group))

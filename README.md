@@ -26,3 +26,13 @@ python -m diversity.pilot --output outputs/pilot-repeat
 ```sh
 python -m diversity.formal
 ```
+
+## 模型與樣本規模補充實驗
+
+補充實驗沿用正式的 300 筆子集及其既有分數，另抽樣 600 筆子集。依本頁前兩步建立環境與原始向量快取後執行下列指令。
+
+```sh
+python -m diversity.extension
+```
+
+第一次執行會取得 BGE 與 Qwen3 權重、試跑後分模型建立可續跑的向量快取。進度、結果與比較圖表在 `outputs/extension/`，模型向量快取在 `data/extension-vectors/`。設定與實測結果見[補充實驗紀錄](docs/extension.md)。
