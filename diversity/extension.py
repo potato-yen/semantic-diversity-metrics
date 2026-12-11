@@ -109,10 +109,10 @@ def verify_ledgers(ledgers, rows):
     return by_size
 
 
-def verify_scores(scores, ledgers, original):
+def verify_scores(scores, ledgers, original, representations=REPRESENTATIONS):
     expected = {
         (item["sample_size"], item["subset_id"], rep, metric)
-        for item in ledgers for rep in REPRESENTATIONS for metric in METRICS
+        for item in ledgers for rep in representations for metric in METRICS
     }
     by_id = {(item["sample_size"], item["subset_id"]): item for item in ledgers}
     keys = set()
@@ -137,22 +137,28 @@ def verify_scores(scores, ledgers, original):
     return len(keys), len(reused)
 
 
+def score_subset(item, representation, index, matrix):
+    started = perf_counter()
+    positions = [index[sample["id"]] for sample in item["samples"]]
+    values = diversity_scores(matrix[positions])
+    metadata = {key: item[key] for key in SCORE_FIELDS[:6]}
+    timing = {"sample_size": item["sample_size"], "subset_id": item["subset_id"],
+              "representation": representation, "seconds": perf_counter() - started}
+    scores = [{**metadata, "representation": representation, "metric": metric, "score": score}
+              for metric, score in values.items()]
+    return scores, timing
+
+
 def compute(ledgers, original_scores, indices, matrices):
     scores = [{"sample_size": 300, **row} for row in original_scores]
     timings = []
     for item in ledgers:
         size = item["sample_size"]
         reps = REPRESENTATIONS[2:] if size == 300 else REPRESENTATIONS
-        meta = {key: item[key] for key in SCORE_FIELDS[:6]}
-        ids = [sample["id"] for sample in item["samples"]]
         for rep in reps:
-            started = perf_counter()
-            positions = [indices[rep][sample_id] for sample_id in ids]
-            values = diversity_scores(matrices[rep][positions])
-            timings.append({"sample_size": size, "subset_id": item["subset_id"],
-                            "representation": rep, "seconds": perf_counter() - started})
-            scores.extend({**meta, "representation": rep, "metric": metric, "score": score}
-                          for metric, score in values.items())
+            subset_scores, timing = score_subset(item, rep, indices[rep], matrices[rep])
+            scores.extend(subset_scores)
+            timings.append(timing)
         if len(timings) % 120 == 0:
             print(f"Evaluated {len(timings)}/2340 new representation–subset combinations", flush=True)
     return scores, timings
@@ -184,9 +190,10 @@ def smoke_check(ledgers, indices, matrices, original_scores):
     return checks
 
 
-def validate_tables(directory):
-    expected = {"summary": 312, "spearman": 72, "cliffs_delta": 168,
-                "paired_differences": 2160, "paired_summary": 72}
+def validate_tables(directory, representations=REPRESENTATIONS):
+    count = len(representations)
+    expected = {"summary": 78 * count, "spearman": 18 * count, "cliffs_delta": 42 * count,
+                "paired_differences": 540 * count, "paired_summary": 18 * count}
     for name, count in expected.items():
         rows = read_csv(directory / f"{name}.csv")
         if len(rows) != count or {row["sample_size"] for row in rows} != {"300", "600"}:

@@ -26,7 +26,7 @@ def heatmap(ax, values, labels, rows, title):
 
 
 def rank_comparison(trends, sizes, methods, directory):
-    fig, axes = plt.subplots(3, 1, figsize=(11, 8), layout="constrained")
+    fig, axes = plt.subplots(3, 1, figsize=(3 + 2 * len(methods), 8), layout="constrained")
     fig.suptitle("Spearman rank correlation of condition means", fontweight="bold")
     order = [(n, rep) for n in sizes for rep, _ in methods]
     labels = [f"{label}\nn={n}" for n in sizes for _, label in methods]
@@ -55,8 +55,8 @@ def cliff_comparison(deltas, experiment, sizes, methods, directory):
     save(fig, directory, f"{experiment.lower()}_cliffs_delta")
 
 
-def plot_extension(output: Path, qwen_label):
-    methods = (*METHODS[:-1], ("qwen", qwen_label))
+def plot_extension(output: Path, qwen_label, *, additional_methods=()):
+    methods = (*METHODS[:-1], ("qwen", qwen_label), *additional_methods)
     directory = output / "figures"
     directory.mkdir()
     scores = pd.read_csv(output / "scores.csv")
