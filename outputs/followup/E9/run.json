@@ -1,0 +1,81 @@
+{
+  "stage": "E9 Qwen dimension prefixes on the frozen C subsets",
+  "started_utc": "2026-12-23T11:50:29.386981+00:00",
+  "git_commit": "968c6502381aa64e440d070c24826ccf59ffa2a9",
+  "command": "python -m diversity.followup.e9",
+  "seed": null,
+  "seed_note": "No random numbers are used. The frozen subsets keep their recorded seeds, 2000-2389 for n=300 and 3000-3389 for n=600.",
+  "environment": {
+    "python": "3.12.13",
+    "platform": "macOS-27.3-arm64-arm-64bit",
+    "packages": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.10.0",
+      "sentence-transformers": "5.7.0",
+      "transformers": "4.57.6",
+      "torch": "2.15.0",
+      "matplotlib": "3.11.2"
+    },
+    "logical_cpus": 8
+  },
+  "input_sha256": {
+    "data/raw/data_full.json": "36923c3705a59e08fe9c3883d8bc2dd966ef93e22cb78ac41171782a698d56e0",
+    "data/raw/domains.json": "b947b579d3b8e74b06f93b01083d8efaff2888b43a3e362533bd88a6e1211b3a",
+    "clean_corpus_jsonl": "5e5ddc10a7c706256a257ba068f8cf62038f04e01b620f8a454f57fd405a0f37",
+    "uv.lock": "eb5983f3167bfecc7fe9eb749f4a5c77eba2f7b368830418793da0fd11133383",
+    "outputs/extension-4b/SHA256SUMS": "c12f0c2ff02e4fc10293547a4b2d867f79283a4a2a240383067b01fcd85444b0",
+    "outputs/extension-4b/samples.jsonl": "17ab977ae67b4c33449b1a09430971d83b0209164713409eb611ef2dcc4abf3a",
+    "outputs/extension-4b/scores.csv": "4de2215f6a696313b47d7d1754ae7bca256fc230f89d5535bd13f08d3ac2f515",
+    "outputs/extension-4b/run.json": "f49966a11d2690944d8264c3f149334137951b3f18f802d967cdd0156f27f5c4",
+    "outputs/followup/full/run.json": "fc971e49e17364de480b2a5e307740a5ecf71cebd91119d8bcf6d7c9d86630db",
+    "outputs/followup/course/SHA256SUMS": "4e598de5d05de3393099b8167a714d71e6ff0be7b054acb9a83880c501b2dd09"
+  },
+  "vectors_sha256": {
+    "frozen": {
+      "qwen": "dd6c03c9f1a443ac9e2a160f36435f0d205773474e9bfc193d4eabfa48328e42",
+      "qwen4b": "e658de89aef3d0ab9457ea831ace43c16014168611bbd56f5b87b4f390c3712b"
+    },
+    "fp32": {
+      "qwen": "d5e249eb5c5117a9e884c9d9b279876b4ffc311d23a0fc7e882b5abf33574204",
+      "qwen4b": "50de840ef69f19cad013659e2a277811ad87c612cd5ffb13d7bc75cb198e679d"
+    }
+  },
+  "settings": {
+    "dimensions": {
+      "qwen": [
+        128,
+        256,
+        512,
+        1024
+      ],
+      "qwen4b": [
+        128,
+        256,
+        512,
+        1024,
+        2048,
+        2560
+      ]
+    },
+    "normalization": "float64 L2 after truncation",
+    "metric": "pairwise, from the squared norm of the row sum",
+    "gram_atol": 1e-10,
+    "pair_atol": 1e-10,
+    "pair_rtol": 1e-08
+  },
+  "subsets": 240,
+  "pairs_per_dimension": 180,
+  "scores": 4800,
+  "full_dimension_rows_checked": 1680,
+  "seconds": {
+    "load_and_validate": 0.3246414589812048,
+    "frozen_qwen": 0.5840125000104308,
+    "frozen_qwen4b": 1.9069875829736702,
+    "fp32_qwen": 0.6287195409531705,
+    "fp32_qwen4b": 2.1775215830421075,
+    "total": 5.9076824999647215
+  },
+  "peak_rss_bytes": 1683554304
+}

@@ -1,0 +1,1081 @@
+
+================================================================================
+SECTION 0: ENVIRONMENT AND PRE-FLIGHT CHECKS (GPU DISABLED, NO PERSONAL PATHS)
+================================================================================
+
+$ date -u +"%Y-%m-%dT%H:%M:%SZ"
+2026-12-23T12:30:39Z
+[exit_code=0]
+
+$ uname -srm && sw_vers
+Darwin 27.3.0 arm64
+ProductName:		macOS
+ProductVersion:		27.3
+BuildVersion:		26C62
+[exit_code=0]
+
+$ sysctl -n machdep.cpu.brand_string hw.physicalcpu hw.logicalcpu
+Apple M1
+8
+8
+[exit_code=0]
+
+$ git --version && uv --version
+git version 2.98.0
+uv 0.14.0 (5fa93ac02 2026-12-17 aarch64-apple-darwin)
+[exit_code=0]
+
+$ printf "CUDA_VISIBLE_DEVICES=%q\nPYTORCH_ENABLE_MPS_FALLBACK=%q\n" "$CUDA_VISIBLE_DEVICES" "$PYTORCH_ENABLE_MPS_FALLBACK"
+CUDA_VISIBLE_DEVICES=''
+PYTORCH_ENABLE_MPS_FALLBACK=0
+[exit_code=0]
+
+$ git rev-parse HEAD && git status --short
+308259e6be4fa08880e831d0977f547dedba96ae
+?? docs/ref_list.md
+?? note.md
+?? quick-pickup.md
+[exit_code=0]
+
+================================================================================
+SECTION 1: CLEAN CLONE 1 — CHECKOUT 7d19172 (SHA256SUMS, --verify, --tfidf-only)
+================================================================================
+
+$ git clone --no-local . /tmp/sdm-sim-repro/verify-7d19172
+正拓製到「/tmp/sdm-sim-repro/verify-7d19172」...
+[exit_code=0]
+
+$ git -C /tmp/sdm-sim-repro/verify-7d19172 checkout 7d19172
+註：切換至「7d19172」。
+
+您正處於「分離 HEAD」狀態。您可以檢視、進行實驗性修改並提交，
+而且您可以在切回分支時，捨棄在此狀態下所做的提交
+而不對分支造成影響。
+
+如果您想要透過建立分支來保留在此狀態下所做的提交，
+您可以現在或稍後在 switch 指令使用 -c 選項。例如：
+
+  git switch -c <新分支名稱>
+
+或者是使用下述命令復原此動作：
+
+  git switch -
+
+將組態變數 advice.detachedHead 設定為 false，即可關閉本建議
+
+HEAD 目前位於 7d19172 docs: publish E7 historical replay generated from e95f75b
+[exit_code=0]
+
+$ git -C /tmp/sdm-sim-repro/verify-7d19172 rev-parse HEAD && git -C /tmp/sdm-sim-repro/verify-7d19172 status --short
+7d191720be2e5477fa5d7391435962d524bf7500
+[exit_code=0]
+
+$ test ! -e /tmp/sdm-sim-repro/verify-7d19172/data && echo "verify-7d19172/data: absent (no vectors, no data/followup, no data/raw)"
+verify-7d19172/data: absent (no vectors, no data/followup, no data/raw)
+[exit_code=0]
+
+$ (cd /tmp/sdm-sim-repro/verify-7d19172/outputs/followup/E2 && sha256sum -c SHA256SUMS)
+bases.jsonl: OK
+expectation.csv: OK
+pairs.csv: OK
+replay.csv: OK
+run.json: OK
+simulations.csv: OK
+summary.csv: OK
+[exit_code=0]
+
+$ (cd /tmp/sdm-sim-repro/verify-7d19172/outputs/followup/E3 && sha256sum -c SHA256SUMS)
+bases.jsonl: OK
+formula_error.csv: OK
+formula_summary.csv: OK
+predictions.csv: OK
+replay.csv: OK
+run.json: OK
+selections.jsonl: OK
+simulations.csv: OK
+summary.csv: OK
+[exit_code=0]
+
+$ (cd /tmp/sdm-sim-repro/verify-7d19172/outputs/followup/E6 && sha256sum -c SHA256SUMS)
+errors.csv: OK
+predictions.csv: OK
+replay.csv: OK
+run.json: OK
+selections.jsonl: OK
+summary.csv: OK
+[exit_code=0]
+
+$ (cd /tmp/sdm-sim-repro/verify-7d19172/outputs/followup/E7 && sha256sum -c SHA256SUMS)
+bases.jsonl: OK
+confidence_intervals.csv: OK
+draws.csv: OK
+pairs.csv: OK
+prediction_intervals.csv: OK
+replay.csv: OK
+run.json: OK
+[exit_code=0]
+
+$ (cd /tmp/sdm-sim-repro/verify-7d19172 && uv run --frozen python -m diversity.followup.simulation --verify)
+Using CPython 3.12.13
+Creating virtual environment at: .venv
+Installed 42 packages in 414ms
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+
+E2 summary
+ sample_size representation  percent  identity_pairs  identity_max_abs_difference  bases  expected_drop  simulated_drop    rms_z  max_abs_z
+         300          tfidf       10              30                 2.526191e-16     30       0.000522        0.000516 0.861646   2.243277
+         300         minilm       10              30                 3.391384e-16     30       0.000333        0.000336 1.130610   2.217245
+         300            bge       10              30                 1.398079e-16     30       0.000176        0.000174 1.289213   2.725031
+         300           qwen       10              30                 1.317306e-16     30       0.000197        0.000195 0.957781   2.259655
+         300         qwen4b       10              30                 1.164433e-16     30       0.000185        0.000189 0.882771   2.059041
+         300          tfidf       30              30                 2.233456e-16     30       0.001565        0.001566 0.867144   1.971663
+         300         minilm       30              30                 2.635695e-16     30       0.001000        0.000993 1.020916   2.509422
+         300            bge       30              30                 1.474515e-16     30       0.000527        0.000524 0.838930   2.017089
+         300           qwen       30              30                 1.543904e-16     30       0.000590        0.000573 0.909905   2.942913
+         300         qwen4b       30              30                 1.886512e-16     30       0.000556        0.000562 0.859798   2.218300
+         300          tfidf       50              30                 2.471981e-16     30       0.002609        0.002611 0.609411   1.772975
+         300         minilm       50              30                 2.966377e-16     30       0.001667        0.001685 1.197463   3.053872
+         300            bge       50              30                 1.823086e-16     30       0.000878        0.000898 1.250496   3.109053
+         300           qwen       50              30                 1.249001e-16     30       0.000983        0.000977 1.057798   2.310804
+         300         qwen4b       50              30                 1.934217e-16     30       0.000927        0.000969 1.063951   2.120259
+         600          tfidf       10              30                 2.770552e-16     30       0.000261        0.000262 0.866854   2.057881
+         600         minilm       10              30                 2.389582e-16     30       0.000166        0.000162 0.800665   2.208573
+         600            bge       10              30                 8.207410e-17     30       0.000087        0.000084 0.840252   2.117903
+         600           qwen       10              30                 1.179612e-16     30       0.000098        0.000092 0.943448   2.114714
+         600         qwen4b       10              30                 1.350916e-16     30       0.000092        0.000086 1.080469   2.218237
+         600          tfidf       30              30                 2.101184e-16     30       0.000783        0.000779 0.867908   1.957856
+         600         minilm       30              30                 2.675811e-16     30       0.000499        0.000497 0.846883   1.983408
+         600            bge       30              30                 1.509209e-16     30       0.000261        0.000250 0.938523   2.107729
+         600           qwen       30              30                 1.401873e-16     30       0.000293        0.000296 0.948132   2.868880
+         600         qwen4b       30              30                 1.817123e-16     30       0.000277        0.000275 0.903568   2.088694
+         600          tfidf       50              30                 3.535041e-16     30       0.001305        0.001309 1.231640   2.603359
+         600         minilm       50              30                 2.715384e-16     30       0.000832        0.000835 1.034578   2.407840
+         600            bge       50              30                 2.259206e-16     30       0.000435        0.000442 1.099460   2.410256
+         600           qwen       50              30                 2.090342e-16     30       0.000489        0.000484 0.937466   2.163014
+         600         qwen4b       50              30                 1.504873e-16     30       0.000462        0.000462 1.136215   2.384832
+
+Verified E2: 180 replacement arrays (0 with tied Float32 keys in another order), 2 raw and 2 derived tables
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+
+E3 summary
+ sample_size representation  percent  bases  increased_percent  tied_percent  historical_percent  matches_historical
+         300          tfidf       10     30          22.383333      0.000000                  22                True
+         300         minilm       10     30          38.678333      0.000000                  39                True
+         300            bge       10     30          44.641667      0.000000                  45                True
+         300           qwen       10     30          45.613333      0.000000                  46                True
+         300         qwen4b       10     30          46.258333      0.001667                  46                True
+         300          tfidf       30     30           9.156667      0.000000                   9                True
+         300         minilm       30     30          31.606667      0.000000                  32                True
+         300            bge       30     30          41.170000      0.001667                  41                True
+         300           qwen       30     30          42.311667      0.000000                  42                True
+         300         qwen4b       30     30          43.475000      0.000000                  44               False
+         300          tfidf       50     30           4.456667      0.000000                   4                True
+         300         minilm       50     30          26.491667      0.001667                  27               False
+         300            bge       50     30          37.951667      0.000000                  38                True
+         300           qwen       50     30          40.113333      0.000000                  40                True
+         300         qwen4b       50     30          41.705000      0.000000                  42                True
+         600          tfidf       10     30          29.101667      0.001667                  29                True
+         600         minilm       10     30          42.221667      0.000000                  42                True
+         600            bge       10     30          46.346667      0.000000                  46                True
+         600           qwen       10     30          46.883333      0.000000                  47                True
+         600         qwen4b       10     30          47.533333      0.000000                  47               False
+         600          tfidf       30     30          17.281667      0.003333                  17                True
+         600         minilm       30     30          36.115000      0.000000                  36                True
+         600            bge       30     30          43.635000      0.000000                  44                True
+         600           qwen       30     30          44.203333      0.000000                  44                True
+         600         qwen4b       30     30          45.675000      0.000000                  46                True
+         600          tfidf       50     30          11.101667      0.001667                  11                True
+         600         minilm       50     30          32.363333      0.000000                  32                True
+         600            bge       50     30          41.536667      0.000000                  42                True
+         600           qwen       50     30          42.836667      0.000000                  43                True
+         600         qwen4b       50     30          44.205000      0.000000                  44                True
+
+E3 formula_error
+ sample_size representation  percent  simulated      full  calibrated  full_abs_error  calibrated_abs_error
+         300          tfidf       10  22.835833 22.774167   22.934830        0.061666              0.098997
+         300         minilm       10  39.557000 39.266129   39.245787        0.290871              0.311213
+         300            bge       10  44.861000 44.685259   44.778267        0.175741              0.082733
+         300           qwen       10  45.599333 45.474803   45.492552        0.124531              0.106781
+         300         qwen4b       10  46.431167 46.298022   46.208824        0.133145              0.222343
+         300          tfidf       30  10.136167 10.096673   10.343980        0.039494              0.207813
+         300         minilm       30  32.036833 31.879610   31.851150        0.157223              0.185684
+         300            bge       30  41.022000 40.850659   41.009535        0.171341              0.012465
+         300           qwen       30  42.340000 42.196505   42.227528        0.143495              0.112472
+         300         qwen4b       30  43.766667 43.607140   43.454808        0.159527              0.311859
+         300          tfidf       50   5.082333  5.196042    5.428965        0.113709              0.346632
+         300         minilm       50  27.447167 27.185330   27.156309        0.261837              0.290858
+         300            bge       50  38.550167 38.259801   38.462082        0.290365              0.088085
+         300           qwen       50  40.178000 39.969749   40.010144        0.208251              0.167856
+         300         qwen4b       50  42.006833 41.771439   41.577538        0.235394              0.429296
+         600          tfidf       10  29.928000 29.861935   29.934914        0.066065              0.006914
+         600         minilm       10  42.382167 42.316286   42.345244        0.065880              0.036922
+         600            bge       10  46.276000 46.210675   46.302143        0.065325              0.026143
+         600           qwen       10  46.759667 46.793192   46.809197        0.033526              0.049530
+         600         qwen4b       10  47.387333 47.384249   47.317049        0.003085              0.070284
+         600          tfidf       30  18.309500 18.131909   18.309594        0.177591              0.000094
+         600         minilm       30  36.998000 36.864108   36.914969        0.133892              0.083031
+         600            bge       30  43.517833 43.456931   43.614268        0.060902              0.096435
+         600           qwen       30  44.585667 44.457886   44.485673        0.127781              0.099994
+         600         qwen4b       30  45.544500 45.476116   45.360554        0.068384              0.183946
+         600          tfidf       50  12.209333 12.119928   12.365924        0.089405              0.156591
+         600         minilm       50  33.498000 33.259044   33.325447        0.238956              0.172553
+         600            bge       50  41.696333 41.578907   41.780631        0.117426              0.084297
+         600           qwen       50  42.992167 42.860898   42.896853        0.131269              0.095314
+         600         qwen4b       50  44.324167 44.168354   44.020231        0.155813              0.303936
+
+E3 formula_summary
+   formula  cells  mean_abs_error  max_abs_error
+      full     30        0.136730       0.290871
+calibrated     30        0.148036       0.429296
+
+Verified E3: 540 replacement arrays (0 with tied Float32 keys in another order), 2 raw and 3 derived tables
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+
+E6 summary
+representation  predictor  count  median_abs_error  p90_abs_error  historical_median  historical_p90  matches_historical
+         tfidf calibrated    180          2.137012       4.892305                2.1             4.9                True
+         tfidf   constant    180          2.330169       5.005424                2.3             5.0                True
+        minilm calibrated    180          0.893840       1.995233                0.9             2.0                True
+        minilm   constant    180          1.181780       2.838305                1.2             2.8                True
+           bge calibrated    180          0.557474       1.199279                0.6             1.2                True
+           bge   constant    180          0.539915       1.456593                0.5             1.5                True
+          qwen calibrated    180          0.415495       1.085549                0.4             1.1                True
+          qwen   constant    180          0.560000       1.224746                0.6             1.2                True
+        qwen4b calibrated    180          0.484817       1.193307                0.5             1.2                True
+        qwen4b   constant    180          0.458390       1.205695                0.5             1.2                True
+           all calibrated    900          0.662127       2.402614                0.7             2.4                True
+           all   constant    900          0.719407       2.809559                0.7             2.8                True
+
+Verified E6: 360 replacement arrays (0 with tied Float32 keys in another order), 1 raw and 2 derived tables
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+
+E7 confidence_intervals
+representation         quantity  pairs  bootstrap_draws  estimate_percent       low      high  historical_estimate  historical_low  historical_high  matches_historical
+           all         pairwise    900            10000         36.111111 32.333333 39.888889                 36.1            32.2             39.9               False
+           all qinf_minus_vendi    900            10000         37.111111 33.330556 41.111111                 37.1            33.3             41.1                True
+           bge         pairwise    180             5000         38.888889 32.777778 45.000000                 38.9            32.8             45.0                True
+           bge qinf_minus_vendi    180             5000         39.444444 33.333333 45.555556                 39.4            33.3             45.6                True
+        minilm         pairwise    180             5000         32.222222 25.555556 39.444444                 32.2            25.6             39.4                True
+        minilm qinf_minus_vendi    180             5000         31.666667 24.444444 39.444444                 31.7            24.4             39.4                True
+          qwen         pairwise    180             5000         45.555556 37.777778 53.333333                 45.6            37.8             53.3                True
+          qwen qinf_minus_vendi    180             5000         45.000000 37.222222 52.777778                 45.0            37.2             52.8                True
+        qwen4b         pairwise    180             5000         50.000000 42.222222 57.222222                 50.0            42.2             57.2                True
+        qwen4b qinf_minus_vendi    180             5000         47.222222 39.444444 55.000000                 47.2            39.4             55.0                True
+         tfidf         pairwise    180             5000         13.888889  9.444444 18.888889                 13.9             9.4             18.9                True
+         tfidf qinf_minus_vendi    180             5000         22.222222 16.652778 28.333333                 22.2            16.7             28.3                True
+
+E7 prediction_intervals
+       kind  draws  pairs  observed     mean   low    high  historical_low  historical_high  matches_historical
+fixed_bases   1000    900       325 326.6550 288.0 364.025             288              364                True
+  new_bases  10000    900       325 326.7654 289.0 365.000             289              365                True
+
+Verified E7: 180 replacement arrays (0 with tied Float32 keys in another order), 2 raw and 2 derived tables
+[exit_code=0]
+
+$ (cd /tmp/sdm-sim-repro/verify-7d19172 && uv run --frozen python -c "import platform, sys; from importlib.metadata import version; pkgs=[\"numpy\",\"pandas\",\"scipy\",\"scikit-learn\",\"sentence-transformers\",\"transformers\",\"torch\",\"matplotlib\"]; print(\"python:\", platform.python_version()); print(\"platform:\", platform.platform()); print({p: version(p) for p in pkgs})"
+python: 3.12.13
+platform: macOS-27.3-arm64-arm-64bit
+{'numpy': '2.5.5', 'pandas': '3.1.2', 'scipy': '1.18.1', 'scikit-learn': '1.10.0', 'sentence-transformers': '5.7.0', 'transformers': '4.57.6', 'torch': '2.15.0', 'matplotlib': '3.11.2'}
+[exit_code=0]
+
+$ (cd /tmp/sdm-sim-repro/verify-7d19172 && uv run --frozen python -m diversity.followup.simulation --tfidf-only)
+frozen bases: 10/60
+frozen bases: 20/60
+frozen bases: 30/60
+frozen bases: 40/60
+frozen bases: 50/60
+frozen bases: 60/60
+selections: 10/60
+selections: 20/60
+selections: 30/60
+selections: 40/60
+selections: 50/60
+selections: 60/60
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+TF-IDF pairwise and Vendi scores match the frozen C results
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+TF-IDF: 2 raw tables match outputs/followup/E2
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+TF-IDF: 2 raw tables match outputs/followup/E3
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+TF-IDF: 1 raw tables match outputs/followup/E6
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/private/tmp/sdm-sim-repro/verify-7d19172/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+TF-IDF: 2 raw tables match outputs/followup/E7
+[exit_code=0]
+
+$ git -C /tmp/sdm-sim-repro/verify-7d19172 status --short
+[exit_code=0]
+
+================================================================================
+SECTION 2: CLEAN CLONE 2 — CHECKOUT e95f75b (READ-ONLY VECTOR LINKS, diversity.data, FULL SIMULATION)
+================================================================================
+
+$ git clone --no-local . /tmp/sdm-sim-repro/repro-e95f75b
+正拓製到「/tmp/sdm-sim-repro/repro-e95f75b」...
+[exit_code=0]
+
+$ git -C /tmp/sdm-sim-repro/repro-e95f75b checkout e95f75b
+註：切換至「e95f75b」。
+
+您正處於「分離 HEAD」狀態。您可以檢視、進行實驗性修改並提交，
+而且您可以在切回分支時，捨棄在此狀態下所做的提交
+而不對分支造成影響。
+
+如果您想要透過建立分支來保留在此狀態下所做的提交，
+您可以現在或稍後在 switch 指令使用 -c 選項。例如：
+
+  git switch -c <新分支名稱>
+
+或者是使用下述命令復原此動作：
+
+  git switch -
+
+將組態變數 advice.detachedHead 設定為 false，即可關閉本建議
+
+HEAD 目前位於 e95f75b feat: replay paired replacements, calibration and reversal intervals
+[exit_code=0]
+
+$ git -C /tmp/sdm-sim-repro/repro-e95f75b rev-parse HEAD && git -C /tmp/sdm-sim-repro/repro-e95f75b status --short
+e95f75bb12a895ec3cb60b888154c8f2834271e1
+[exit_code=0]
+
+$ for pkg in E2 E3 E6 E7; do test ! -e "/tmp/sdm-sim-repro/repro-e95f75b/outputs/followup/$pkg" && echo "outputs/followup/$pkg: absent before run"; done
+outputs/followup/E2: absent before run
+outputs/followup/E3: absent before run
+outputs/followup/E6: absent before run
+outputs/followup/E7: absent before run
+[exit_code=0]
+
+$ mkdir -p /tmp/sdm-sim-repro/repro-e95f75b/data && ln -s "$ORIG_REPO/data/vectors" /tmp/sdm-sim-repro/repro-e95f75b/data/vectors && ln -s "$ORIG_REPO/data/extension-vectors" /tmp/sdm-sim-repro/repro-e95f75b/data/extension-vectors
+[exit_code=0]
+
+$ ls -1 /tmp/sdm-sim-repro/repro-e95f75b/data && test -L /tmp/sdm-sim-repro/repro-e95f75b/data/vectors && test -L /tmp/sdm-sim-repro/repro-e95f75b/data/extension-vectors && test ! -e /tmp/sdm-sim-repro/repro-e95f75b/data/raw && test ! -e /tmp/sdm-sim-repro/repro-e95f75b/data/followup && echo "verified: only vectors and extension-vectors linked; data/raw and data/followup absent"
+extension-vectors
+vectors
+verified: only vectors and extension-vectors linked; data/raw and data/followup absent
+[exit_code=0]
+
+$ (cd /tmp/sdm-sim-repro/repro-e95f75b && sha256sum data/vectors/tfidf.npz data/vectors/minilm.npy data/vectors/row_ids.json data/vectors/eligible.jsonl data/extension-vectors/bge-cpu/vectors.npy data/extension-vectors/qwen06b-mps/vectors.npy data/extension-vectors/qwen4b-cuda/vectors.npy)
+732abeebb7be1578c19d235999acab8b663f1cb7d29aa14b1d80f72f329a5a94  data/vectors/tfidf.npz
+6b4be9c12e1be0158e56db94ce4552b1816985dc296e0761ec8742eb5e75fd28  data/vectors/minilm.npy
+84728f53a30a60dec2b7c2f81c1cfc741a60832b3061ff44a165e440274f6839  data/vectors/row_ids.json
+5e5ddc10a7c706256a257ba068f8cf62038f04e01b620f8a454f57fd405a0f37  data/vectors/eligible.jsonl
+6f11d201973e2846888432feae3ff6b540b6def48a768c03dfd243024456e17c  data/extension-vectors/bge-cpu/vectors.npy
+dd6c03c9f1a443ac9e2a160f36435f0d205773474e9bfc193d4eabfa48328e42  data/extension-vectors/qwen06b-mps/vectors.npy
+e658de89aef3d0ab9457ea831ace43c16014168611bbd56f5b87b4f390c3712b  data/extension-vectors/qwen4b-cuda/vectors.npy
+[exit_code=0]
+
+$ (cd /tmp/sdm-sim-repro/repro-e95f75b && uv run --frozen python -m diversity.data)
+Using CPython 3.12.13
+Creating virtual environment at: .venv
+Installed 42 packages in 384ms
+CLINC150: 22500 in-scope rows, 22491 after cleaning
+[exit_code=0]
+
+$ (cd /tmp/sdm-sim-repro/repro-e95f75b && sha256sum data/raw/data_full.json data/raw/domains.json && test ! -e data/followup && echo "data/followup: absent")
+36923c3705a59e08fe9c3883d8bc2dd966ef93e22cb78ac41171782a698d56e0  data/raw/data_full.json
+b947b579d3b8e74b06f93b01083d8efaff2888b43a3e362533bd88a6e1211b3a  data/raw/domains.json
+data/followup: absent
+[exit_code=0]
+
+$ (cd /tmp/sdm-sim-repro/repro-e95f75b && uv run --frozen python -m diversity.followup.simulation)
+frozen bases: 10/60
+frozen bases: 20/60
+frozen bases: 30/60
+frozen bases: 40/60
+frozen bases: 50/60
+frozen bases: 60/60
+selections: 10/60
+selections: 20/60
+selections: 30/60
+selections: 40/60
+selections: 50/60
+selections: 60/60
+/private/tmp/sdm-sim-repro/repro-e95f75b/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/private/tmp/sdm-sim-repro/repro-e95f75b/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+
+E2 summary
+ sample_size representation  percent  identity_pairs  identity_max_abs_difference  bases  expected_drop  simulated_drop    rms_z  max_abs_z
+         300          tfidf       10              30                 2.526191e-16     30       0.000522        0.000516 0.861646   2.243277
+         300         minilm       10              30                 3.391384e-16     30       0.000333        0.000336 1.130610   2.217245
+         300            bge       10              30                 1.398079e-16     30       0.000176        0.000174 1.289213   2.725031
+         300           qwen       10              30                 1.317306e-16     30       0.000197        0.000195 0.957781   2.259655
+         300         qwen4b       10              30                 1.164433e-16     30       0.000185        0.000189 0.882771   2.059041
+         300          tfidf       30              30                 2.233456e-16     30       0.001565        0.001566 0.867144   1.971663
+         300         minilm       30              30                 2.635695e-16     30       0.001000        0.000993 1.020916   2.509422
+         300            bge       30              30                 1.474515e-16     30       0.000527        0.000524 0.838930   2.017089
+         300           qwen       30              30                 1.543904e-16     30       0.000590        0.000573 0.909905   2.942913
+         300         qwen4b       30              30                 1.886512e-16     30       0.000556        0.000562 0.859798   2.218300
+         300          tfidf       50              30                 2.471981e-16     30       0.002609        0.002611 0.609411   1.772975
+         300         minilm       50              30                 2.966377e-16     30       0.001667        0.001685 1.197463   3.053872
+         300            bge       50              30                 1.823086e-16     30       0.000878        0.000898 1.250496   3.109053
+         300           qwen       50              30                 1.249001e-16     30       0.000983        0.000977 1.057798   2.310804
+         300         qwen4b       50              30                 1.934217e-16     30       0.000927        0.000969 1.063951   2.120259
+         600          tfidf       10              30                 2.770552e-16     30       0.000261        0.000262 0.866854   2.057881
+         600         minilm       10              30                 2.389582e-16     30       0.000166        0.000162 0.800665   2.208573
+         600            bge       10              30                 8.207410e-17     30       0.000087        0.000084 0.840252   2.117903
+         600           qwen       10              30                 1.179612e-16     30       0.000098        0.000092 0.943448   2.114714
+         600         qwen4b       10              30                 1.350916e-16     30       0.000092        0.000086 1.080469   2.218237
+         600          tfidf       30              30                 2.101184e-16     30       0.000783        0.000779 0.867908   1.957856
+         600         minilm       30              30                 2.675811e-16     30       0.000499        0.000497 0.846883   1.983408
+         600            bge       30              30                 1.509209e-16     30       0.000261        0.000250 0.938523   2.107729
+         600           qwen       30              30                 1.401873e-16     30       0.000293        0.000296 0.948132   2.868880
+         600         qwen4b       30              30                 1.817123e-16     30       0.000277        0.000275 0.903568   2.088694
+         600          tfidf       50              30                 3.535041e-16     30       0.001305        0.001309 1.231640   2.603359
+         600         minilm       50              30                 2.715384e-16     30       0.000832        0.000835 1.034578   2.407840
+         600            bge       50              30                 2.259206e-16     30       0.000435        0.000442 1.099460   2.410256
+         600           qwen       50              30                 2.090342e-16     30       0.000489        0.000484 0.937466   2.163014
+         600         qwen4b       50              30                 1.504873e-16     30       0.000462        0.000462 1.136215   2.384832
+/private/tmp/sdm-sim-repro/repro-e95f75b/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+
+E3 summary
+ sample_size representation  percent  bases  increased_percent  tied_percent  historical_percent  matches_historical
+         300          tfidf       10     30          22.383333      0.000000                  22                True
+         300         minilm       10     30          38.678333      0.000000                  39                True
+         300            bge       10     30          44.641667      0.000000                  45                True
+         300           qwen       10     30          45.613333      0.000000                  46                True
+         300         qwen4b       10     30          46.258333      0.001667                  46                True
+         300          tfidf       30     30           9.156667      0.000000                   9                True
+         300         minilm       30     30          31.606667      0.000000                  32                True
+         300            bge       30     30          41.170000      0.001667                  41                True
+         300           qwen       30     30          42.311667      0.000000                  42                True
+         300         qwen4b       30     30          43.475000      0.000000                  44               False
+         300          tfidf       50     30           4.456667      0.000000                   4                True
+         300         minilm       50     30          26.491667      0.001667                  27               False
+         300            bge       50     30          37.951667      0.000000                  38                True
+         300           qwen       50     30          40.113333      0.000000                  40                True
+         300         qwen4b       50     30          41.705000      0.000000                  42                True
+         600          tfidf       10     30          29.101667      0.001667                  29                True
+         600         minilm       10     30          42.221667      0.000000                  42                True
+         600            bge       10     30          46.346667      0.000000                  46                True
+         600           qwen       10     30          46.883333      0.000000                  47                True
+         600         qwen4b       10     30          47.533333      0.000000                  47               False
+         600          tfidf       30     30          17.281667      0.003333                  17                True
+         600         minilm       30     30          36.115000      0.000000                  36                True
+         600            bge       30     30          43.635000      0.000000                  44                True
+         600           qwen       30     30          44.203333      0.000000                  44                True
+         600         qwen4b       30     30          45.675000      0.000000                  46                True
+         600          tfidf       50     30          11.101667      0.001667                  11                True
+         600         minilm       50     30          32.363333      0.000000                  32                True
+         600            bge       50     30          41.536667      0.000000                  42                True
+         600           qwen       50     30          42.836667      0.000000                  43                True
+         600         qwen4b       50     30          44.205000      0.000000                  44                True
+
+E3 formula_error
+ sample_size representation  percent  simulated      full  calibrated  full_abs_error  calibrated_abs_error
+         300          tfidf       10  22.835833 22.774167   22.934830        0.061666              0.098997
+         300         minilm       10  39.557000 39.266129   39.245787        0.290871              0.311213
+         300            bge       10  44.861000 44.685259   44.778267        0.175741              0.082733
+         300           qwen       10  45.599333 45.474803   45.492552        0.124531              0.106781
+         300         qwen4b       10  46.431167 46.298022   46.208824        0.133145              0.222343
+         300          tfidf       30  10.136167 10.096673   10.343980        0.039494              0.207813
+         300         minilm       30  32.036833 31.879610   31.851150        0.157223              0.185684
+         300            bge       30  41.022000 40.850659   41.009535        0.171341              0.012465
+         300           qwen       30  42.340000 42.196505   42.227528        0.143495              0.112472
+         300         qwen4b       30  43.766667 43.607140   43.454808        0.159527              0.311859
+         300          tfidf       50   5.082333  5.196042    5.428965        0.113709              0.346632
+         300         minilm       50  27.447167 27.185330   27.156309        0.261837              0.290858
+         300            bge       50  38.550167 38.259801   38.462082        0.290365              0.088085
+         300           qwen       50  40.178000 39.969749   40.010144        0.208251              0.167856
+         300         qwen4b       50  42.006833 41.771439   41.577538        0.235394              0.429296
+         600          tfidf       10  29.928000 29.861935   29.934914        0.066065              0.006914
+         600         minilm       10  42.382167 42.316286   42.345244        0.065880              0.036922
+         600            bge       10  46.276000 46.210675   46.302143        0.065325              0.026143
+         600           qwen       10  46.759667 46.793192   46.809197        0.033526              0.049530
+         600         qwen4b       10  47.387333 47.384249   47.317049        0.003085              0.070284
+         600          tfidf       30  18.309500 18.131909   18.309594        0.177591              0.000094
+         600         minilm       30  36.998000 36.864108   36.914969        0.133892              0.083031
+         600            bge       30  43.517833 43.456931   43.614268        0.060902              0.096435
+         600           qwen       30  44.585667 44.457886   44.485673        0.127781              0.099994
+         600         qwen4b       30  45.544500 45.476116   45.360554        0.068384              0.183946
+         600          tfidf       50  12.209333 12.119928   12.365924        0.089405              0.156591
+         600         minilm       50  33.498000 33.259044   33.325447        0.238956              0.172553
+         600            bge       50  41.696333 41.578907   41.780631        0.117426              0.084297
+         600           qwen       50  42.992167 42.860898   42.896853        0.131269              0.095314
+         600         qwen4b       50  44.324167 44.168354   44.020231        0.155813              0.303936
+
+E3 formula_summary
+   formula  cells  mean_abs_error  max_abs_error
+      full     30        0.136730       0.290871
+calibrated     30        0.148036       0.429296
+/private/tmp/sdm-sim-repro/repro-e95f75b/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+
+E6 summary
+representation  predictor  count  median_abs_error  p90_abs_error  historical_median  historical_p90  matches_historical
+         tfidf calibrated    180          2.137012       4.892305                2.1             4.9                True
+         tfidf   constant    180          2.330169       5.005424                2.3             5.0                True
+        minilm calibrated    180          0.893840       1.995233                0.9             2.0                True
+        minilm   constant    180          1.181780       2.838305                1.2             2.8                True
+           bge calibrated    180          0.557474       1.199279                0.6             1.2                True
+           bge   constant    180          0.539915       1.456593                0.5             1.5                True
+          qwen calibrated    180          0.415495       1.085549                0.4             1.1                True
+          qwen   constant    180          0.560000       1.224746                0.6             1.2                True
+        qwen4b calibrated    180          0.484817       1.193307                0.5             1.2                True
+        qwen4b   constant    180          0.458390       1.205695                0.5             1.2                True
+           all calibrated    900          0.662127       2.402614                0.7             2.4                True
+           all   constant    900          0.719407       2.809559                0.7             2.8                True
+/private/tmp/sdm-sim-repro/repro-e95f75b/diversity/followup/simulation.py:437: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+
+E7 confidence_intervals
+representation         quantity  pairs  bootstrap_draws  estimate_percent       low      high  historical_estimate  historical_low  historical_high  matches_historical
+           all         pairwise    900            10000         36.111111 32.333333 39.888889                 36.1            32.2             39.9               False
+           all qinf_minus_vendi    900            10000         37.111111 33.330556 41.111111                 37.1            33.3             41.1                True
+           bge         pairwise    180             5000         38.888889 32.777778 45.000000                 38.9            32.8             45.0                True
+           bge qinf_minus_vendi    180             5000         39.444444 33.333333 45.555556                 39.4            33.3             45.6                True
+        minilm         pairwise    180             5000         32.222222 25.555556 39.444444                 32.2            25.6             39.4                True
+        minilm qinf_minus_vendi    180             5000         31.666667 24.444444 39.444444                 31.7            24.4             39.4                True
+          qwen         pairwise    180             5000         45.555556 37.777778 53.333333                 45.6            37.8             53.3                True
+          qwen qinf_minus_vendi    180             5000         45.000000 37.222222 52.777778                 45.0            37.2             52.8                True
+        qwen4b         pairwise    180             5000         50.000000 42.222222 57.222222                 50.0            42.2             57.2                True
+        qwen4b qinf_minus_vendi    180             5000         47.222222 39.444444 55.000000                 47.2            39.4             55.0                True
+         tfidf         pairwise    180             5000         13.888889  9.444444 18.888889                 13.9             9.4             18.9                True
+         tfidf qinf_minus_vendi    180             5000         22.222222 16.652778 28.333333                 22.2            16.7             28.3                True
+
+E7 prediction_intervals
+       kind  draws  pairs  observed     mean   low    high  historical_low  historical_high  matches_historical
+fixed_bases   1000    900       325 326.6550 288.0 364.025             288              364                True
+  new_bases  10000    900       325 326.7654 289.0 365.000             289              365                True
+Saved E2, E3, E6, E7 to outputs/followup
+[exit_code=0]
+
+$ (cd /tmp/sdm-sim-repro/repro-e95f75b/outputs/followup/E2 && sha256sum -c SHA256SUMS)
+bases.jsonl: OK
+expectation.csv: OK
+pairs.csv: OK
+replay.csv: OK
+run.json: OK
+simulations.csv: OK
+summary.csv: OK
+[exit_code=0]
+
+$ (cd /tmp/sdm-sim-repro/repro-e95f75b/outputs/followup/E3 && sha256sum -c SHA256SUMS)
+bases.jsonl: OK
+formula_error.csv: OK
+formula_summary.csv: OK
+predictions.csv: OK
+replay.csv: OK
+run.json: OK
+selections.jsonl: OK
+simulations.csv: OK
+summary.csv: OK
+[exit_code=0]
+
+$ (cd /tmp/sdm-sim-repro/repro-e95f75b/outputs/followup/E6 && sha256sum -c SHA256SUMS)
+errors.csv: OK
+predictions.csv: OK
+replay.csv: OK
+run.json: OK
+selections.jsonl: OK
+summary.csv: OK
+[exit_code=0]
+
+$ (cd /tmp/sdm-sim-repro/repro-e95f75b/outputs/followup/E7 && sha256sum -c SHA256SUMS)
+bases.jsonl: OK
+confidence_intervals.csv: OK
+draws.csv: OK
+pairs.csv: OK
+prediction_intervals.csv: OK
+replay.csv: OK
+run.json: OK
+[exit_code=0]
+
+================================================================================
+SECTION 3: FILE-BY-FILE HASH COMPARISON (ALL CSV & JSONL) AND run.json DIFF (7d19172 vs repro-e95f75b)
+================================================================================
+
+$ /tmp/sdm-sim-repro/repro-e95f75b/.venv/bin/python - <<'PY'
+import hashlib, json
+from pathlib import Path
+
+pub_root = Path("/tmp/sdm-sim-repro/verify-7d19172/outputs/followup")
+rep_root = Path("/tmp/sdm-sim-repro/repro-e95f75b/outputs/followup")
+packages = ("E2", "E3", "E6", "E7")
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+all_ok = True
+total_checked = 0
+for pkg in packages:
+    pub_dir = pub_root / pkg
+    rep_dir = rep_root / pkg
+    pub_files = sorted(p.name for p in pub_dir.iterdir() if p.is_file())
+    rep_files = sorted(p.name for p in rep_dir.iterdir() if p.is_file())
+    print(f"=== {pkg} ===")
+    print(f"file_set_match: {pub_files == rep_files} ({len(rep_files)} files: {rep_files})")
+    if pub_files != rep_files:
+        all_ok = False
+    for name in sorted(set(pub_files) | set(rep_files)):
+        if not (name.endswith(".csv") or name.endswith(".jsonl")):
+            continue
+        total_checked += 1
+        h_pub = sha256_file(pub_dir / name) if (pub_dir / name).exists() else "MISSING"
+        h_rep = sha256_file(rep_dir / name) if (rep_dir / name).exists() else "MISSING"
+        status = "MATCH" if h_pub == h_rep else "DIFF"
+        if status != "MATCH":
+            all_ok = False
+        print(f"  {status:5s} {pkg}/{name}")
+        print(f"        7d19172:       {h_pub}")
+        print(f"        repro-e95f75b: {h_rep}")
+
+print(f"\nSUMMARY: checked={total_checked} CSV/JSONL files, all_exact_sha256_match={all_ok}")
+if not all_ok:
+    raise SystemExit(1)
+PY
+=== E2 ===
+file_set_match: True (8 files: ['SHA256SUMS', 'bases.jsonl', 'expectation.csv', 'pairs.csv', 'replay.csv', 'run.json', 'simulations.csv', 'summary.csv'])
+  MATCH E2/bases.jsonl
+        7d19172:       f9ac8431d6ef80acc7e40f2804a869e99de40b04a1d119a9a1494b54d9b59a79
+        repro-e95f75b: f9ac8431d6ef80acc7e40f2804a869e99de40b04a1d119a9a1494b54d9b59a79
+  MATCH E2/expectation.csv
+        7d19172:       666f9a2887ae755da9a739308c10dfc64947faf345aff78d1cbd0e1a02912941
+        repro-e95f75b: 666f9a2887ae755da9a739308c10dfc64947faf345aff78d1cbd0e1a02912941
+  MATCH E2/pairs.csv
+        7d19172:       739ae3c5036ad0e3182b844b818d61e8c033875d8ec12119a25711ed44fefb28
+        repro-e95f75b: 739ae3c5036ad0e3182b844b818d61e8c033875d8ec12119a25711ed44fefb28
+  MATCH E2/replay.csv
+        7d19172:       d6234fa9debbbf987aaee360a2743e53676d2c47a09d9e28b539d96776080282
+        repro-e95f75b: d6234fa9debbbf987aaee360a2743e53676d2c47a09d9e28b539d96776080282
+  MATCH E2/simulations.csv
+        7d19172:       491095dcc1a4b9fdb55f17c1acb07406496f6ae608811d0a032ca4040c0bee57
+        repro-e95f75b: 491095dcc1a4b9fdb55f17c1acb07406496f6ae608811d0a032ca4040c0bee57
+  MATCH E2/summary.csv
+        7d19172:       3d0a83d2ac25b64ea5a0ca1305c04d7a6dbf0cb63329322f521fec0386f1ba4d
+        repro-e95f75b: 3d0a83d2ac25b64ea5a0ca1305c04d7a6dbf0cb63329322f521fec0386f1ba4d
+=== E3 ===
+file_set_match: True (10 files: ['SHA256SUMS', 'bases.jsonl', 'formula_error.csv', 'formula_summary.csv', 'predictions.csv', 'replay.csv', 'run.json', 'selections.jsonl', 'simulations.csv', 'summary.csv'])
+  MATCH E3/bases.jsonl
+        7d19172:       f9ac8431d6ef80acc7e40f2804a869e99de40b04a1d119a9a1494b54d9b59a79
+        repro-e95f75b: f9ac8431d6ef80acc7e40f2804a869e99de40b04a1d119a9a1494b54d9b59a79
+  MATCH E3/formula_error.csv
+        7d19172:       ca04eb85e577272c14b1fdfebba7bd94d4b760373e00b027f35c26386a049d17
+        repro-e95f75b: ca04eb85e577272c14b1fdfebba7bd94d4b760373e00b027f35c26386a049d17
+  MATCH E3/formula_summary.csv
+        7d19172:       36e033c1adf95c1b174e56de1b7275d79ffe24334a534e57f0a50067de229150
+        repro-e95f75b: 36e033c1adf95c1b174e56de1b7275d79ffe24334a534e57f0a50067de229150
+  MATCH E3/predictions.csv
+        7d19172:       8c737d8f838aed2cc841878b593c6ff0e70cf831f5d66ca8ed6891387c248b68
+        repro-e95f75b: 8c737d8f838aed2cc841878b593c6ff0e70cf831f5d66ca8ed6891387c248b68
+  MATCH E3/replay.csv
+        7d19172:       0819b81d638aa9bb525c042e583b783383e950b23b2006a9ef2c8b9cdd74a8a5
+        repro-e95f75b: 0819b81d638aa9bb525c042e583b783383e950b23b2006a9ef2c8b9cdd74a8a5
+  MATCH E3/selections.jsonl
+        7d19172:       0382ac3177f683d0677d98491bdc39f314877bd68bba6839794658baf07e0028
+        repro-e95f75b: 0382ac3177f683d0677d98491bdc39f314877bd68bba6839794658baf07e0028
+  MATCH E3/simulations.csv
+        7d19172:       491095dcc1a4b9fdb55f17c1acb07406496f6ae608811d0a032ca4040c0bee57
+        repro-e95f75b: 491095dcc1a4b9fdb55f17c1acb07406496f6ae608811d0a032ca4040c0bee57
+  MATCH E3/summary.csv
+        7d19172:       591fd45781531d6e7bb63d81a6928ba1efbf5fa523d7245c56359220de2f7a1f
+        repro-e95f75b: 591fd45781531d6e7bb63d81a6928ba1efbf5fa523d7245c56359220de2f7a1f
+=== E6 ===
+file_set_match: True (7 files: ['SHA256SUMS', 'errors.csv', 'predictions.csv', 'replay.csv', 'run.json', 'selections.jsonl', 'summary.csv'])
+  MATCH E6/errors.csv
+        7d19172:       a9fa4643b5ee1f039419a52e029c015b6d32eee3f8f51aa61b53908e5dfd62a9
+        repro-e95f75b: a9fa4643b5ee1f039419a52e029c015b6d32eee3f8f51aa61b53908e5dfd62a9
+  MATCH E6/predictions.csv
+        7d19172:       8c737d8f838aed2cc841878b593c6ff0e70cf831f5d66ca8ed6891387c248b68
+        repro-e95f75b: 8c737d8f838aed2cc841878b593c6ff0e70cf831f5d66ca8ed6891387c248b68
+  MATCH E6/replay.csv
+        7d19172:       003269b2ebe3291656606807804bb6f649c3198ecfbf7f8ad6ec64449143319d
+        repro-e95f75b: 003269b2ebe3291656606807804bb6f649c3198ecfbf7f8ad6ec64449143319d
+  MATCH E6/selections.jsonl
+        7d19172:       0382ac3177f683d0677d98491bdc39f314877bd68bba6839794658baf07e0028
+        repro-e95f75b: 0382ac3177f683d0677d98491bdc39f314877bd68bba6839794658baf07e0028
+  MATCH E6/summary.csv
+        7d19172:       4e209d74b5c0e60abf06fe63bbbc8ea9bebaf8d37e115910dfde9f00e7f77a19
+        repro-e95f75b: 4e209d74b5c0e60abf06fe63bbbc8ea9bebaf8d37e115910dfde9f00e7f77a19
+=== E7 ===
+file_set_match: True (8 files: ['SHA256SUMS', 'bases.jsonl', 'confidence_intervals.csv', 'draws.csv', 'pairs.csv', 'prediction_intervals.csv', 'replay.csv', 'run.json'])
+  MATCH E7/bases.jsonl
+        7d19172:       f9ac8431d6ef80acc7e40f2804a869e99de40b04a1d119a9a1494b54d9b59a79
+        repro-e95f75b: f9ac8431d6ef80acc7e40f2804a869e99de40b04a1d119a9a1494b54d9b59a79
+  MATCH E7/confidence_intervals.csv
+        7d19172:       80c35bc928f53e475b314ad0363f426576ba1e7420cedc614528122f14ce1bf9
+        repro-e95f75b: 80c35bc928f53e475b314ad0363f426576ba1e7420cedc614528122f14ce1bf9
+  MATCH E7/draws.csv
+        7d19172:       04f0685d674ccbb45c8dff69072a7927bff6315a6dae532d2ea5d11cbb1949cd
+        repro-e95f75b: 04f0685d674ccbb45c8dff69072a7927bff6315a6dae532d2ea5d11cbb1949cd
+  MATCH E7/pairs.csv
+        7d19172:       739ae3c5036ad0e3182b844b818d61e8c033875d8ec12119a25711ed44fefb28
+        repro-e95f75b: 739ae3c5036ad0e3182b844b818d61e8c033875d8ec12119a25711ed44fefb28
+  MATCH E7/prediction_intervals.csv
+        7d19172:       86073d81e3f62bd382fe912877ab22366398b355263ec3e939f3808fc8f6ff60
+        repro-e95f75b: 86073d81e3f62bd382fe912877ab22366398b355263ec3e939f3808fc8f6ff60
+  MATCH E7/replay.csv
+        7d19172:       018c70119909c2046409670fc37f7ec583ba5341b1a97609c770668219c3f780
+        repro-e95f75b: 018c70119909c2046409670fc37f7ec583ba5341b1a97609c770668219c3f780
+
+SUMMARY: checked=25 CSV/JSONL files, all_exact_sha256_match=True
+[exit_code=0]
+
+$ diff -u /tmp/sdm-sim-repro/verify-7d19172/outputs/followup/E2/SHA256SUMS /tmp/sdm-sim-repro/repro-e95f75b/outputs/followup/E2/SHA256SUMS
+--- /tmp/sdm-sim-repro/verify-7d19172/outputs/followup/E2/SHA256SUMS	2026-12-23 20:30:41
++++ /tmp/sdm-sim-repro/repro-e95f75b/outputs/followup/E2/SHA256SUMS	2026-12-23 20:38:40
+@@ -2,6 +2,6 @@
+ 666f9a2887ae755da9a739308c10dfc64947faf345aff78d1cbd0e1a02912941  expectation.csv
+ 739ae3c5036ad0e3182b844b818d61e8c033875d8ec12119a25711ed44fefb28  pairs.csv
+ d6234fa9debbbf987aaee360a2743e53676d2c47a09d9e28b539d96776080282  replay.csv
+-352128b48787d125851256e88c0cfcc38d3afdf6e07fb3ef0c604c8fb64d0c4e  run.json
++bd370f29a2b62cf37d7801035d685deb7c64874f8aa2e14e893436d03befb059  run.json
+ 491095dcc1a4b9fdb55f17c1acb07406496f6ae608811d0a032ca4040c0bee57  simulations.csv
+ 3d0a83d2ac25b64ea5a0ca1305c04d7a6dbf0cb63329322f521fec0386f1ba4d  summary.csv
+[exit_code=1]
+
+$ diff -u /tmp/sdm-sim-repro/verify-7d19172/outputs/followup/E3/SHA256SUMS /tmp/sdm-sim-repro/repro-e95f75b/outputs/followup/E3/SHA256SUMS
+--- /tmp/sdm-sim-repro/verify-7d19172/outputs/followup/E3/SHA256SUMS	2026-12-23 20:30:41
++++ /tmp/sdm-sim-repro/repro-e95f75b/outputs/followup/E3/SHA256SUMS	2026-12-23 20:38:40
+@@ -3,7 +3,7 @@
+ 36e033c1adf95c1b174e56de1b7275d79ffe24334a534e57f0a50067de229150  formula_summary.csv
+ 8c737d8f838aed2cc841878b593c6ff0e70cf831f5d66ca8ed6891387c248b68  predictions.csv
+ 0819b81d638aa9bb525c042e583b783383e950b23b2006a9ef2c8b9cdd74a8a5  replay.csv
+-16d87f814d089a354c1d3aaa1e7c77a3b90a812b0bcee784f2ae24e165279289  run.json
++c371f5bbcf62d093a0f7b6c5d894ad6c9a111fa3dcbf3c42753c67e9f229ba08  run.json
+ 0382ac3177f683d0677d98491bdc39f314877bd68bba6839794658baf07e0028  selections.jsonl
+ 491095dcc1a4b9fdb55f17c1acb07406496f6ae608811d0a032ca4040c0bee57  simulations.csv
+ 591fd45781531d6e7bb63d81a6928ba1efbf5fa523d7245c56359220de2f7a1f  summary.csv
+[exit_code=1]
+
+$ diff -u /tmp/sdm-sim-repro/verify-7d19172/outputs/followup/E6/SHA256SUMS /tmp/sdm-sim-repro/repro-e95f75b/outputs/followup/E6/SHA256SUMS
+--- /tmp/sdm-sim-repro/verify-7d19172/outputs/followup/E6/SHA256SUMS	2026-12-23 20:30:41
++++ /tmp/sdm-sim-repro/repro-e95f75b/outputs/followup/E6/SHA256SUMS	2026-12-23 20:38:40
+@@ -1,6 +1,6 @@
+ a9fa4643b5ee1f039419a52e029c015b6d32eee3f8f51aa61b53908e5dfd62a9  errors.csv
+ 8c737d8f838aed2cc841878b593c6ff0e70cf831f5d66ca8ed6891387c248b68  predictions.csv
+ 003269b2ebe3291656606807804bb6f649c3198ecfbf7f8ad6ec64449143319d  replay.csv
+-66ffd845e636e8997b407e62320690e975fe30a0d94d50c1f85edc5ce93fe2b3  run.json
++fe3b5faf146793f58bbd1ed58cf9f870d497a524f52a98c8eb277511e48d9789  run.json
+ 0382ac3177f683d0677d98491bdc39f314877bd68bba6839794658baf07e0028  selections.jsonl
+ 4e209d74b5c0e60abf06fe63bbbc8ea9bebaf8d37e115910dfde9f00e7f77a19  summary.csv
+[exit_code=1]
+
+$ diff -u /tmp/sdm-sim-repro/verify-7d19172/outputs/followup/E7/SHA256SUMS /tmp/sdm-sim-repro/repro-e95f75b/outputs/followup/E7/SHA256SUMS
+--- /tmp/sdm-sim-repro/verify-7d19172/outputs/followup/E7/SHA256SUMS	2026-12-23 20:30:41
++++ /tmp/sdm-sim-repro/repro-e95f75b/outputs/followup/E7/SHA256SUMS	2026-12-23 20:38:41
+@@ -4,4 +4,4 @@
+ 739ae3c5036ad0e3182b844b818d61e8c033875d8ec12119a25711ed44fefb28  pairs.csv
+ 86073d81e3f62bd382fe912877ab22366398b355263ec3e939f3808fc8f6ff60  prediction_intervals.csv
+ 018c70119909c2046409670fc37f7ec583ba5341b1a97609c770668219c3f780  replay.csv
+-9c375e6ebdd5e69397fe485104de6a2e9cac4a1701610e1412dda71d565330d4  run.json
++7a0efd7cd79ee10436a9dcfc4f54a093faf057a9943cad836e8e4b0ef28861c4  run.json
+[exit_code=1]
+
+$ diff -u /tmp/sdm-sim-repro/verify-7d19172/outputs/followup/E2/run.json /tmp/sdm-sim-repro/repro-e95f75b/outputs/followup/E2/run.json
+--- /tmp/sdm-sim-repro/verify-7d19172/outputs/followup/E2/run.json	2026-12-23 20:30:41
++++ /tmp/sdm-sim-repro/repro-e95f75b/outputs/followup/E2/run.json	2026-12-23 20:38:40
+@@ -1,6 +1,6 @@
+ {
+   "stage": "E2 replacement identity and expected drop",
+-  "started_utc": "2026-12-23T12:21:13.691538+00:00",
++  "started_utc": "2026-12-23T12:34:27.900130+00:00",
+   "git_commit": "e95f75bb12a895ec3cb60b888154c8f2834271e1",
+   "command": "python -m diversity.followup.simulation",
+   "seed": {
+@@ -75,10 +75,10 @@
+   },
+   "shared_run": "One computation produced E2, E3, E6, and E7.",
+   "seconds": {
+-    "load_and_validate": 0.9812692499835975,
+-    "shared_compute": 258.6630340410047,
+-    "tables": 0.07786349998787045,
+-    "elapsed": 259.7227271249867
++    "load_and_validate": 0.9901607080246322,
++    "shared_compute": 251.88173699995968,
++    "tables": 0.028334875009022653,
++    "elapsed": 252.90047258301638
+   },
+-  "peak_rss_bytes": 1410072576
++  "peak_rss_bytes": 1524613120
+ }
+[exit_code=1]
+
+$ diff -u /tmp/sdm-sim-repro/verify-7d19172/outputs/followup/E3/run.json /tmp/sdm-sim-repro/repro-e95f75b/outputs/followup/E3/run.json
+--- /tmp/sdm-sim-repro/verify-7d19172/outputs/followup/E3/run.json	2026-12-23 20:30:41
++++ /tmp/sdm-sim-repro/repro-e95f75b/outputs/followup/E3/run.json	2026-12-23 20:38:40
+@@ -1,6 +1,6 @@
+ {
+   "stage": "E3 simulated reversal rates and formula error",
+-  "started_utc": "2026-12-23T12:21:13.691538+00:00",
++  "started_utc": "2026-12-23T12:34:27.900130+00:00",
+   "git_commit": "e95f75bb12a895ec3cb60b888154c8f2834271e1",
+   "command": "python -m diversity.followup.simulation",
+   "seed": {
+@@ -76,10 +76,10 @@
+   },
+   "shared_run": "One computation produced E2, E3, E6, and E7.",
+   "seconds": {
+-    "load_and_validate": 0.9812692499835975,
+-    "shared_compute": 258.6630340410047,
+-    "tables": 0.0703191669890657,
+-    "elapsed": 259.7997179579688
++    "load_and_validate": 0.9901607080246322,
++    "shared_compute": 251.88173699995968,
++    "tables": 0.02405308303423226,
++    "elapsed": 252.9283711250173
+   },
+-  "peak_rss_bytes": 1410072576
++  "peak_rss_bytes": 1524613120
+ }
+[exit_code=1]
+
+$ diff -u /tmp/sdm-sim-repro/verify-7d19172/outputs/followup/E6/run.json /tmp/sdm-sim-repro/repro-e95f75b/outputs/followup/E6/run.json
+--- /tmp/sdm-sim-repro/verify-7d19172/outputs/followup/E6/run.json	2026-12-23 20:30:41
++++ /tmp/sdm-sim-repro/repro-e95f75b/outputs/followup/E6/run.json	2026-12-23 20:38:40
+@@ -1,6 +1,6 @@
+ {
+   "stage": "E6 reversal rates predicted from 100 texts",
+-  "started_utc": "2026-12-23T12:21:13.691538+00:00",
++  "started_utc": "2026-12-23T12:34:27.900130+00:00",
+   "git_commit": "e95f75bb12a895ec3cb60b888154c8f2834271e1",
+   "command": "python -m diversity.followup.simulation",
+   "seed": {
+@@ -75,10 +75,10 @@
+   },
+   "shared_run": "One computation produced E2, E3, E6, and E7.",
+   "seconds": {
+-    "load_and_validate": 0.9812692499835975,
+-    "shared_compute": 258.6630340410047,
+-    "tables": 0.061241500021424145,
+-    "elapsed": 259.86864183295984
++    "load_and_validate": 0.9901607080246322,
++    "shared_compute": 251.88173699995968,
++    "tables": 0.02140058297663927,
++    "elapsed": 252.95268625003519
+   },
+-  "peak_rss_bytes": 1410072576
++  "peak_rss_bytes": 1524613120
+ }
+[exit_code=1]
+
+$ diff -u /tmp/sdm-sim-repro/verify-7d19172/outputs/followup/E7/run.json /tmp/sdm-sim-repro/repro-e95f75b/outputs/followup/E7/run.json
+--- /tmp/sdm-sim-repro/verify-7d19172/outputs/followup/E7/run.json	2026-12-23 20:30:41
++++ /tmp/sdm-sim-repro/repro-e95f75b/outputs/followup/E7/run.json	2026-12-23 20:38:41
+@@ -1,6 +1,6 @@
+ {
+   "stage": "E7 confidence and prediction intervals",
+-  "started_utc": "2026-12-23T12:21:13.691538+00:00",
++  "started_utc": "2026-12-23T12:34:27.900130+00:00",
+   "git_commit": "e95f75bb12a895ec3cb60b888154c8f2834271e1",
+   "command": "python -m diversity.followup.simulation",
+   "seed": {
+@@ -75,10 +75,10 @@
+   },
+   "shared_run": "One computation produced E2, E3, E6, and E7.",
+   "seconds": {
+-    "load_and_validate": 0.9812692499835975,
+-    "shared_compute": 258.6630340410047,
+-    "tables": 2.249774082971271,
+-    "elapsed": 262.12267870799406
++    "load_and_validate": 0.9901607080246322,
++    "shared_compute": 251.88173699995968,
++    "tables": 0.6190819169860333,
++    "elapsed": 253.57343916699756
+   },
+-  "peak_rss_bytes": 1410072576
++  "peak_rss_bytes": 1524613120
+ }
+[exit_code=1]
+
+$ /tmp/sdm-sim-repro/repro-e95f75b/.venv/bin/python - <<'PY'
+import json
+from pathlib import Path
+
+pub_root = Path("/tmp/sdm-sim-repro/verify-7d19172/outputs/followup")
+rep_root = Path("/tmp/sdm-sim-repro/repro-e95f75b/outputs/followup")
+
+for pkg in ("E2", "E3", "E6", "E7"):
+    pub = json.loads((pub_root / pkg / "run.json").read_text(encoding="utf-8"))
+    rep = json.loads((rep_root / pkg / "run.json").read_text(encoding="utf-8"))
+    keys = sorted(set(pub) | set(rep))
+    identical = [k for k in keys if pub.get(k) == rep.get(k)]
+    differing = [k for k in keys if pub.get(k) != rep.get(k)]
+    print(f"=== {pkg} run.json key comparison ===")
+    print(f"  identical keys ({len(identical)}): {identical}")
+    print(f"  differing keys ({len(differing)}): {differing}")
+    for k in differing:
+        print(f"    {k}:")
+        print(f"      7d19172:       {json.dumps(pub.get(k), sort_keys=True)}")
+        print(f"      repro-e95f75b: {json.dumps(rep.get(k), sort_keys=True)}")
+PY
+=== E2 run.json key comparison ===
+  identical keys (10): ['command', 'environment', 'git_commit', 'input_sha256', 'seed', 'seed_note', 'settings', 'shared_run', 'stage', 'vectors_sha256']
+  differing keys (3): ['peak_rss_bytes', 'seconds', 'started_utc']
+    peak_rss_bytes:
+      7d19172:       1410072576
+      repro-e95f75b: 1524613120
+    seconds:
+      7d19172:       {"elapsed": 259.7227271249867, "load_and_validate": 0.9812692499835975, "shared_compute": 258.6630340410047, "tables": 0.07786349998787045}
+      repro-e95f75b: {"elapsed": 252.90047258301638, "load_and_validate": 0.9901607080246322, "shared_compute": 251.88173699995968, "tables": 0.028334875009022653}
+    started_utc:
+      7d19172:       "2026-12-23T12:21:13.691538+00:00"
+      repro-e95f75b: "2026-12-23T12:34:27.900130+00:00"
+=== E3 run.json key comparison ===
+  identical keys (10): ['command', 'environment', 'git_commit', 'input_sha256', 'seed', 'seed_note', 'settings', 'shared_run', 'stage', 'vectors_sha256']
+  differing keys (3): ['peak_rss_bytes', 'seconds', 'started_utc']
+    peak_rss_bytes:
+      7d19172:       1410072576
+      repro-e95f75b: 1524613120
+    seconds:
+      7d19172:       {"elapsed": 259.7997179579688, "load_and_validate": 0.9812692499835975, "shared_compute": 258.6630340410047, "tables": 0.0703191669890657}
+      repro-e95f75b: {"elapsed": 252.9283711250173, "load_and_validate": 0.9901607080246322, "shared_compute": 251.88173699995968, "tables": 0.02405308303423226}
+    started_utc:
+      7d19172:       "2026-12-23T12:21:13.691538+00:00"
+      repro-e95f75b: "2026-12-23T12:34:27.900130+00:00"
+=== E6 run.json key comparison ===
+  identical keys (10): ['command', 'environment', 'git_commit', 'input_sha256', 'seed', 'seed_note', 'settings', 'shared_run', 'stage', 'vectors_sha256']
+  differing keys (3): ['peak_rss_bytes', 'seconds', 'started_utc']
+    peak_rss_bytes:
+      7d19172:       1410072576
+      repro-e95f75b: 1524613120
+    seconds:
+      7d19172:       {"elapsed": 259.86864183295984, "load_and_validate": 0.9812692499835975, "shared_compute": 258.6630340410047, "tables": 0.061241500021424145}
+      repro-e95f75b: {"elapsed": 252.95268625003519, "load_and_validate": 0.9901607080246322, "shared_compute": 251.88173699995968, "tables": 0.02140058297663927}
+    started_utc:
+      7d19172:       "2026-12-23T12:21:13.691538+00:00"
+      repro-e95f75b: "2026-12-23T12:34:27.900130+00:00"
+=== E7 run.json key comparison ===
+  identical keys (10): ['command', 'environment', 'git_commit', 'input_sha256', 'seed', 'seed_note', 'settings', 'shared_run', 'stage', 'vectors_sha256']
+  differing keys (3): ['peak_rss_bytes', 'seconds', 'started_utc']
+    peak_rss_bytes:
+      7d19172:       1410072576
+      repro-e95f75b: 1524613120
+    seconds:
+      7d19172:       {"elapsed": 262.12267870799406, "load_and_validate": 0.9812692499835975, "shared_compute": 258.6630340410047, "tables": 2.249774082971271}
+      repro-e95f75b: {"elapsed": 253.57343916699756, "load_and_validate": 0.9901607080246322, "shared_compute": 251.88173699995968, "tables": 0.6190819169860333}
+    started_utc:
+      7d19172:       "2026-12-23T12:21:13.691538+00:00"
+      repro-e95f75b: "2026-12-23T12:34:27.900130+00:00"
+[exit_code=0]
+
+================================================================================
+SECTION 4: POST-RUN INTEGRITY CHECKS (READ-ONLY VECTORS, NO data/followup, ORIGINAL REPO UNCHANGED)
+================================================================================
+
+$ (cd /tmp/sdm-sim-repro/repro-e95f75b && sha256sum data/vectors/tfidf.npz data/vectors/minilm.npy data/vectors/row_ids.json data/vectors/eligible.jsonl data/extension-vectors/bge-cpu/vectors.npy data/extension-vectors/qwen06b-mps/vectors.npy data/extension-vectors/qwen4b-cuda/vectors.npy)
+732abeebb7be1578c19d235999acab8b663f1cb7d29aa14b1d80f72f329a5a94  data/vectors/tfidf.npz
+6b4be9c12e1be0158e56db94ce4552b1816985dc296e0761ec8742eb5e75fd28  data/vectors/minilm.npy
+84728f53a30a60dec2b7c2f81c1cfc741a60832b3061ff44a165e440274f6839  data/vectors/row_ids.json
+5e5ddc10a7c706256a257ba068f8cf62038f04e01b620f8a454f57fd405a0f37  data/vectors/eligible.jsonl
+6f11d201973e2846888432feae3ff6b540b6def48a768c03dfd243024456e17c  data/extension-vectors/bge-cpu/vectors.npy
+dd6c03c9f1a443ac9e2a160f36435f0d205773474e9bfc193d4eabfa48328e42  data/extension-vectors/qwen06b-mps/vectors.npy
+e658de89aef3d0ab9457ea831ace43c16014168611bbd56f5b87b4f390c3712b  data/extension-vectors/qwen4b-cuda/vectors.npy
+[exit_code=0]
+
+$ test ! -e /tmp/sdm-sim-repro/verify-7d19172/data/followup && test ! -e /tmp/sdm-sim-repro/repro-e95f75b/data/followup && echo "data/followup absent in both clones"
+data/followup absent in both clones
+[exit_code=0]
+
+$ git rev-parse HEAD && git status --short && git diff --stat
+308259e6be4fa08880e831d0977f547dedba96ae
+?? docs/ref_list.md
+?? note.md
+?? quick-pickup.md
+[exit_code=0]
+
+$ date -u +"%Y-%m-%dT%H:%M:%SZ"
+2026-12-23T12:39:03Z
+[exit_code=0]

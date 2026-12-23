@@ -1,0 +1,103 @@
+{
+  "stage": "frozen 780 subsets rescored with FP32 vectors",
+  "started_utc": "2026-12-23T11:49:22.547258+00:00",
+  "git_commit": "f95ff6309a7e26fa33d99bf681294290dd6fd45a",
+  "command": "python -m diversity.followup.course",
+  "seed": null,
+  "seed_note": "No random numbers are used. The frozen subsets keep their recorded seeds, 2000-2389 for n=300 and 3000-3389 for n=600.",
+  "environment": {
+    "python": "3.12.13",
+    "platform": "macOS-27.3-arm64-arm-64bit",
+    "packages": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.10.0",
+      "sentence-transformers": "5.7.0",
+      "transformers": "4.57.6",
+      "torch": "2.15.0",
+      "matplotlib": "3.11.2"
+    },
+    "logical_cpus": 8
+  },
+  "input_sha256": {
+    "data/raw/data_full.json": "36923c3705a59e08fe9c3883d8bc2dd966ef93e22cb78ac41171782a698d56e0",
+    "data/raw/domains.json": "b947b579d3b8e74b06f93b01083d8efaff2888b43a3e362533bd88a6e1211b3a",
+    "clean_corpus_jsonl": "5e5ddc10a7c706256a257ba068f8cf62038f04e01b620f8a454f57fd405a0f37",
+    "uv.lock": "eb5983f3167bfecc7fe9eb749f4a5c77eba2f7b368830418793da0fd11133383",
+    "outputs/extension-4b/SHA256SUMS": "c12f0c2ff02e4fc10293547a4b2d867f79283a4a2a240383067b01fcd85444b0",
+    "outputs/extension-4b/samples.jsonl": "17ab977ae67b4c33449b1a09430971d83b0209164713409eb611ef2dcc4abf3a",
+    "outputs/extension-4b/scores.csv": "4de2215f6a696313b47d7d1754ae7bca256fc230f89d5535bd13f08d3ac2f515",
+    "outputs/extension-4b/run.json": "f49966a11d2690944d8264c3f149334137951b3f18f802d967cdd0156f27f5c4",
+    "outputs/followup/full/run.json": "fc971e49e17364de480b2a5e307740a5ecf71cebd91119d8bcf6d7c9d86630db"
+  },
+  "vectors": {
+    "minilm": {
+      "ids_sha256": "e98df3d93cc028a6101a6785d461bd89bbce6e71fedf50b15ab1e338e11f386d",
+      "vectors_sha256": "fbb26b2107e82410c970b9f3d643e84ee744bf99cddc4ee7fad30a922391792e"
+    },
+    "bge": {
+      "ids_sha256": "e98df3d93cc028a6101a6785d461bd89bbce6e71fedf50b15ab1e338e11f386d",
+      "vectors_sha256": "7a87857068309e55e60eacc5278fec80817d2c56e62fb10a44e1e9f0c971fcdd"
+    },
+    "qwen06b": {
+      "ids_sha256": "e98df3d93cc028a6101a6785d461bd89bbce6e71fedf50b15ab1e338e11f386d",
+      "vectors_sha256": "d5e249eb5c5117a9e884c9d9b279876b4ffc311d23a0fc7e882b5abf33574204"
+    },
+    "qwen4b": {
+      "ids_sha256": "e98df3d93cc028a6101a6785d461bd89bbce6e71fedf50b15ab1e338e11f386d",
+      "vectors_sha256": "50de840ef69f19cad013659e2a277811ad87c612cd5ffb13d7bc75cb198e679d"
+    }
+  },
+  "settings": {
+    "representations": [
+      "tfidf",
+      "minilm",
+      "bge",
+      "qwen",
+      "qwen4b"
+    ],
+    "cache_keys": {
+      "minilm": "minilm",
+      "bge": "bge",
+      "qwen": "qwen06b",
+      "qwen4b": "qwen4b"
+    },
+    "metrics": [
+      "pairwise",
+      "nearest_neighbor",
+      "vendi"
+    ],
+    "tfidf": {
+      "analyzer": "word",
+      "ngram_range": [
+        1,
+        1
+      ],
+      "lowercase": true,
+      "stop_words": null,
+      "norm": "l2",
+      "token_pattern": "(?u)\\b\\w\\w+\\b"
+    },
+    "gram_atol": 1e-10,
+    "eigenvalue_atol": 1e-10,
+    "pair_atol": 1e-10,
+    "pair_rtol": 1e-08
+  },
+  "subsets_by_size": {
+    "300": 390,
+    "600": 390
+  },
+  "scores": 11700,
+  "seconds": {
+    "load_and_validate": 0.5810679169953801,
+    "tfidf": 10.980600624985527,
+    "minilm": 10.194396707986016,
+    "bge": 11.000046750006732,
+    "qwen": 11.674252707976848,
+    "qwen4b": 14.025348249997478,
+    "write_and_summarize": 0.5206332500092685,
+    "total": 58.976518417010084
+  },
+  "peak_rss_bytes": 1474101248
+}

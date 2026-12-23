@@ -1,0 +1,200 @@
+{
+  "stage": "P2 100-sentence encoding trial",
+  "environment": {
+    "gpu": "NVIDIA L4",
+    "driver": "580.82.07",
+    "cuda": "13.2",
+    "cudnn": 92600,
+    "python": "3.12.3",
+    "packages": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.10.0",
+      "sentence-transformers": "5.7.0",
+      "transformers": "4.57.6",
+      "torch": "2.15.0",
+      "matplotlib": "3.11.2",
+      "huggingface-hub": "0.36.2",
+      "tokenizers": "0.22.2",
+      "safetensors": "0.8.0"
+    }
+  },
+  "source_commit": "8d3324d12cc1de71d9d14e6a1741ece8eadd8d13",
+  "input_sha256": {
+    "data/raw/data_full.json": "36923c3705a59e08fe9c3883d8bc2dd966ef93e22cb78ac41171782a698d56e0",
+    "data/raw/domains.json": "b947b579d3b8e74b06f93b01083d8efaff2888b43a3e362533bd88a6e1211b3a",
+    "clean_corpus_jsonl": "5e5ddc10a7c706256a257ba068f8cf62038f04e01b620f8a454f57fd405a0f37",
+    "uv.lock": "eb5983f3167bfecc7fe9eb749f4a5c77eba2f7b368830418793da0fd11133383"
+  },
+  "ids_sha256": "21edf9fb361ccf0a1c6f6d99ac3eedef4266c7f3830cd6116491f2e7d1706501",
+  "corpus_rows": 22491,
+  "tolerance": {
+    "absolute": 1e-10,
+    "relative": 1e-08,
+    "reference": "run 1"
+  },
+  "time_estimate": "linear in rows, inference only, excluding model download and load",
+  "models": {
+    "minilm": {
+      "model": "sentence-transformers/all-MiniLM-L6-v2",
+      "shape": [
+        100,
+        384
+      ],
+      "comparison": {
+        "pooled_fp32_bitwise_equal": true,
+        "bitwise_equal": true,
+        "bitwise_equal_rows": 100,
+        "within_tolerance": true,
+        "values_within_tolerance": 1.0,
+        "max_absolute_difference": 0.0,
+        "min_same_sentence_cosine": 0.9999999999999998
+      },
+      "runs": [
+        {
+          "inference_seconds": 0.08641226300005656,
+          "sentences_per_second": 1157.2431565637223,
+          "estimated_corpus_seconds": 19.43498207134272,
+          "load_and_probe_seconds": [
+            14.786661820000006
+          ],
+          "gpu_peak_allocated_bytes": 93694464,
+          "gpu_peak_reserved_bytes": 111149056,
+          "peak_rss_bytes": 1444872192
+        },
+        {
+          "inference_seconds": 0.08735743599999068,
+          "sentences_per_second": 1144.7222420769156,
+          "estimated_corpus_seconds": 19.647560930757905,
+          "load_and_probe_seconds": [
+            3.894694146000006
+          ],
+          "gpu_peak_allocated_bytes": 93694464,
+          "gpu_peak_reserved_bytes": 111149056,
+          "peak_rss_bytes": 1407713280
+        }
+      ]
+    },
+    "bge": {
+      "model": "BAAI/bge-base-en-v1.5",
+      "shape": [
+        100,
+        768
+      ],
+      "comparison": {
+        "pooled_fp32_bitwise_equal": true,
+        "bitwise_equal": true,
+        "bitwise_equal_rows": 100,
+        "within_tolerance": true,
+        "values_within_tolerance": 1.0,
+        "max_absolute_difference": 0.0,
+        "min_same_sentence_cosine": 0.9999999999999997
+      },
+      "runs": [
+        {
+          "inference_seconds": 0.14252934600000344,
+          "sentences_per_second": 701.60989863798,
+          "estimated_corpus_seconds": 32.056275208860775,
+          "load_and_probe_seconds": [
+            9.567312369999968
+          ],
+          "gpu_peak_allocated_bytes": 444606464,
+          "gpu_peak_reserved_bytes": 499122176,
+          "peak_rss_bytes": 1473957888
+        },
+        {
+          "inference_seconds": 0.12799585899995236,
+          "sentences_per_second": 781.275275476195,
+          "estimated_corpus_seconds": 28.787548647679287,
+          "load_and_probe_seconds": [
+            3.8801813680000237
+          ],
+          "gpu_peak_allocated_bytes": 444606464,
+          "gpu_peak_reserved_bytes": 499122176,
+          "peak_rss_bytes": 1452474368
+        }
+      ]
+    },
+    "qwen06b": {
+      "model": "Qwen/Qwen3-Embedding-0.6B",
+      "shape": [
+        100,
+        1024
+      ],
+      "comparison": {
+        "pooled_fp32_bitwise_equal": true,
+        "bitwise_equal": true,
+        "bitwise_equal_rows": 100,
+        "within_tolerance": true,
+        "values_within_tolerance": 1.0,
+        "max_absolute_difference": 0.0,
+        "min_same_sentence_cosine": 0.9999999999999997
+      },
+      "runs": [
+        {
+          "inference_seconds": 0.941625980000083,
+          "sentences_per_second": 106.19927882617596,
+          "estimated_corpus_seconds": 211.78109916181867,
+          "load_and_probe_seconds": [
+            17.332995595
+          ],
+          "gpu_peak_allocated_bytes": 2398514688,
+          "gpu_peak_reserved_bytes": 2413821952,
+          "peak_rss_bytes": 4612927488
+        },
+        {
+          "inference_seconds": 0.5694032940000398,
+          "sentences_per_second": 175.6224473123491,
+          "estimated_corpus_seconds": 128.06449485354892,
+          "load_and_probe_seconds": [
+            7.159463415999994
+          ],
+          "gpu_peak_allocated_bytes": 2398514688,
+          "gpu_peak_reserved_bytes": 2413821952,
+          "peak_rss_bytes": 4553363456
+        }
+      ]
+    },
+    "qwen4b": {
+      "model": "Qwen/Qwen3-Embedding-4B",
+      "shape": [
+        100,
+        2560
+      ],
+      "comparison": {
+        "pooled_fp32_bitwise_equal": true,
+        "bitwise_equal": true,
+        "bitwise_equal_rows": 100,
+        "within_tolerance": true,
+        "values_within_tolerance": 1.0,
+        "max_absolute_difference": 0.0,
+        "min_same_sentence_cosine": 0.9999999999999997
+      },
+      "runs": [
+        {
+          "inference_seconds": 1.7656946500000572,
+          "sentences_per_second": 56.63493401874257,
+          "estimated_corpus_seconds": 397.1223837315129,
+          "load_and_probe_seconds": [
+            39.759997086
+          ],
+          "gpu_peak_allocated_bytes": 16229164544,
+          "gpu_peak_reserved_bytes": 16250830848,
+          "peak_rss_bytes": 20235624448
+        },
+        {
+          "inference_seconds": 1.7590835540001422,
+          "sentences_per_second": 56.84778291093723,
+          "estimated_corpus_seconds": 395.63548213017197,
+          "load_and_probe_seconds": [
+            12.524864799999989
+          ],
+          "gpu_peak_allocated_bytes": 16229164544,
+          "gpu_peak_reserved_bytes": 16250830848,
+          "peak_rss_bytes": 20145127424
+        }
+      ]
+    }
+  }
+}

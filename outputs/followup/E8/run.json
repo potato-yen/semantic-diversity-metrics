@@ -1,0 +1,78 @@
+{
+  "stage": "E8 WOS-46985 eligibility and subdomain quota",
+  "started_utc": "2026-12-23T12:13:28.693049+00:00",
+  "git_commit": "1c733aaca7bc8bd9d19f5d6e864d79df4f2ec4e8",
+  "command": "python -m diversity.followup.wos",
+  "seed": null,
+  "seed_note": "No random numbers are used. Rows are only filtered and counted.",
+  "environment": {
+    "python": "3.12.13",
+    "platform": "macOS-27.3-arm64-arm-64bit",
+    "packages": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.10.0",
+      "sentence-transformers": "5.7.0",
+      "transformers": "4.57.6",
+      "torch": "2.15.0",
+      "matplotlib": "3.11.2",
+      "tokenizers": "0.22.2"
+    },
+    "logical_cpus": 8
+  },
+  "source": {
+    "doi": "10.17632/9rw3vkcfy4.6",
+    "paper_doi": "10.1109/ICMLA.2017.0-134",
+    "licence": "CC BY 4.0 in the licence field, MIT-style terms in the description",
+    "archive_url": "https://data.mendeley.com/public-api/zip/9rw3vkcfy4/download/6",
+    "tokenizer_url": "https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/resolve/1110a243fdf4706b3f48f1d95db1a4f5529b4d41/tokenizer.json"
+  },
+  "input_sha256": {
+    "data/followup/wos/WebOfScience.zip": "b787d484bff88b0dcdb3fa291d06ec9d2f025dc2a67ce1045d0c688cd96ccf8a",
+    "data/followup/wos/tokenizer.json": "be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037",
+    "uv.lock": "eb5983f3167bfecc7fe9eb749f4a5c77eba2f7b368830418793da0fd11133383"
+  },
+  "member_sha256": {
+    "WOS46985/X.txt": "82cc4794b57795cb548f751aeb2efb500e77b9440be705c410e7a59b42e02ce2",
+    "WOS46985/Y.txt": "627d5f638ed48707a914c7cbba9e9cc833e747b76117a559c0bbb759b7b95096",
+    "WOS46985/YL1.txt": "691872ed9eb092024956ad719b49408e095f7752cecb1d7dcd0641af61c18e6a",
+    "WOS46985/YL2.txt": "0d1e3bf61822a16d75c6caefaea4a65874a32f9791f9b0d53f488ffe5d3af152"
+  },
+  "settings": {
+    "normalization": "Python str.split(), join with one space, then str.lower()",
+    "duplicates": "keep the first row of each normalized text over the whole corpus",
+    "labels": "YL1 and YL2 must each equal the mode for their Y over all rows, smallest label on ties",
+    "tokenizer": {
+      "model": "sentence-transformers/all-MiniLM-L6-v2",
+      "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+    },
+    "max_tokens_with_special": 256,
+    "validation": 60,
+    "calibration": 10,
+    "quota": 70,
+    "subdomains_per_domain": 2
+  },
+  "summary": {
+    "rows": 46985,
+    "eligible": 20917,
+    "conflicting_rows": 170,
+    "qualifying_subdomains": 95,
+    "min_qualifying_per_domain": 9,
+    "domains_with_enough_subdomains": 7,
+    "historical": {
+      "eligible": 20917,
+      "conflicting_rows": 170,
+      "qualifying_subdomains": 95,
+      "min_qualifying_per_domain": 9
+    },
+    "matches_historical": true
+  },
+  "seconds": {
+    "fetch": 0.04350450000492856,
+    "load": 0.7814975410001352,
+    "tokenize": 4.643789249996189,
+    "total": 6.292804791999515
+  },
+  "peak_rss_bytes": 516014080
+}

@@ -1,0 +1,88 @@
+=== Environment ===
+$ sw_vers; uname -srm; git --version; uv --version
+ProductName:		macOS
+ProductVersion:		27.3
+BuildVersion:		26C62
+Darwin 27.3.0 arm64
+git version 2.98.0
+uv 0.14.0 (5fa93ac02 2026-12-17 aarch64-apple-darwin)
+[exit code: 0]
+
+=== Fresh clone (--no-local) ===
+$ git clone --no-local . /tmp/p2-repro-4a40b6c
+正拓製到「/tmp/p2-repro-4a40b6c」...
+[exit code: 0]
+
+=== Checkout target commit ===
+$ cd /tmp/p2-repro-4a40b6c && git checkout 4a40b6ce3e9f6c90502d0977741e51952da0155d && git rev-parse HEAD && git status --short
+註：切換至「4a40b6ce3e9f6c90502d0977741e51952da0155d」。
+
+您正處於「分離 HEAD」狀態。您可以檢視、進行實驗性修改並提交，
+而且您可以在切回分支時，捨棄在此狀態下所做的提交
+而不對分支造成影響。
+
+如果您想要透過建立分支來保留在此狀態下所做的提交，
+您可以現在或稍後在 switch 指令使用 -c 選項。例如：
+
+  git switch -c <新分支名稱>
+
+或者是使用下述命令復原此動作：
+
+  git switch -
+
+將組態變數 advice.detachedHead 設定為 false，即可關閉本建議
+
+HEAD 目前位於 4a40b6c docs: pin Colab pilot to verified input commit
+4a40b6ce3e9f6c90502d0977741e51952da0155d
+[exit code: 0]
+
+=== P2 CPU verify (docs/followup/p2.md) ===
+$ cd /tmp/p2-repro-4a40b6c && uv run --frozen python -m diversity.followup.p2 verify
+Using CPython 3.12.13
+Creating virtual environment at: .venv
+Installed 42 packages in 480ms
+ID list: 100 IDs match the rule and checksums
+Notebook: 6 code cells parse, pinned to 8d3324d12cc1de71d9d14e6a1741ece8eadd8d13
+[exit code: 0]
+
+=== Frozen Python environment ===
+$ cd /tmp/p2-repro-4a40b6c && uv run --frozen python -c "import platform, sys; print(sys.version); print(platform.platform())"
+3.12.13 (main, Apr 14 2026, 14:33:40) [Clang 22.1.3 ]
+macOS-27.3-arm64-arm-64bit
+[exit code: 0]
+
+=== Unit tests ===
+$ cd /tmp/p2-repro-4a40b6c && uv run --frozen python -m unittest discover -s tests
+............................
+----------------------------------------------------------------------
+Ran 28 tests in 2.038s
+
+OK
+[exit code: 0]
+
+=== P2 SHA256SUMS verification ===
+$ cd /tmp/p2-repro-4a40b6c/outputs/followup/P2 && shasum -a 256 -c SHA256SUMS
+ids.json: OK
+run.json: OK
+[exit code: 0]
+
+=== Pinned commit matches code and P2 manifest ===
+$ cd /tmp/p2-repro-4a40b6c && git rev-parse HEAD HEAD^ && git diff --name-status 8d3324d12cc1de71d9d14e6a1741ece8eadd8d13 HEAD && git diff --exit-code 8d3324d12cc1de71d9d14e6a1741ece8eadd8d13 HEAD -- src tests outputs/followup/P2 pyproject.toml uv.lock && git diff --unified=1 8d3324d12cc1de71d9d14e6a1741ece8eadd8d13 HEAD
+4a40b6ce3e9f6c90502d0977741e51952da0155d
+8d3324d12cc1de71d9d14e6a1741ece8eadd8d13
+M	docs/followup/p2.ipynb
+diff --git a/docs/followup/p2.ipynb b/docs/followup/p2.ipynb
+index fa1dda4..2c9371f 100644
+--- a/docs/followup/p2.ipynb
++++ b/docs/followup/p2.ipynb
+@@ -70,3 +70,3 @@
+     "# Commit holding the code and the fixed ID list. Set by: python -m diversity.followup.p2 pin\n",
+-    "COMMIT = \"UNPINNED\"\n",
++    "COMMIT = \"8d3324d12cc1de71d9d14e6a1741ece8eadd8d13\"\n",
+     "if len(COMMIT) != 40 or set(COMMIT) - set(\"0123456789abcdef\"):\n",
+[exit code: 0]
+
+=== Post-check git status ===
+$ cd /tmp/p2-repro-4a40b6c && git status --short
+[exit code: 0]
+

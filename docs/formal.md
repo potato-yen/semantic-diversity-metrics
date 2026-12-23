@@ -1,5 +1,7 @@
 # CLINC150 正式實驗結果
 
+> 本頁保留 [v1-fp16](https://github.com/potato-yen/semantic-diversity-metrics/tree/v1-fp16) 的歷史紀錄。主要結果請見 [FP32 重算](followup/course.md)。
+
 正式實驗依[研究企劃書](proposal.md)執行。以下整理原始結果、描述統計、數值驗證及運算成本，供後續探索性分析。
 
 ## 執行設定與保存

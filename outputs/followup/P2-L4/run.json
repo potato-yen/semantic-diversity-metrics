@@ -1,0 +1,812 @@
+{
+  "git_commit": "8d3324d12cc1de71d9d14e6a1741ece8eadd8d13",
+  "command": "python -m diversity.followup.encode run --model {model} --run {1,2} --output /content/P2",
+  "report_command": "python -m diversity.followup.encode report --output /content/P2",
+  "seed": null,
+  "seed_note": "Fixed ordered IDs, eval mode, no sampling",
+  "cli_version": "0.8.1",
+  "observed_CU_per_hour": 2.73,
+  "download_sha256": "4175e40b661786ab87dd8cadc28e84d0d216402ffb8555f963762f5270528a31",
+  "runs": {
+    "minilm": [
+      {
+        "settings": {
+          "model": "sentence-transformers/all-MiniLM-L6-v2",
+          "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+          "dimension": 384,
+          "pooling": "mean",
+          "padding_side": "right",
+          "max_length": 256,
+          "run": 1,
+          "batch_rows": 8,
+          "block_rows": 32,
+          "order": "fixed ID list order",
+          "prefix": "",
+          "inference_dtype": "float32",
+          "tf32": false,
+          "autocast": false,
+          "attention": "sdpa",
+          "normalization": "float64 L2 after float32 pooling"
+        },
+        "environment": {
+          "gpu": "NVIDIA L4",
+          "driver": "580.82.07",
+          "cuda": "13.2",
+          "cudnn": 92600,
+          "python": "3.12.3",
+          "packages": {
+            "numpy": "2.5.5",
+            "pandas": "3.1.2",
+            "scipy": "1.18.1",
+            "scikit-learn": "1.10.0",
+            "sentence-transformers": "5.7.0",
+            "transformers": "4.57.6",
+            "torch": "2.15.0",
+            "matplotlib": "3.11.2",
+            "huggingface-hub": "0.36.2",
+            "tokenizers": "0.22.2",
+            "safetensors": "0.8.0"
+          }
+        },
+        "source_commit": "8d3324d12cc1de71d9d14e6a1741ece8eadd8d13",
+        "ids_sha256": "21edf9fb361ccf0a1c6f6d99ac3eedef4266c7f3830cd6116491f2e7d1706501",
+        "input_sha256": {
+          "data/raw/data_full.json": "36923c3705a59e08fe9c3883d8bc2dd966ef93e22cb78ac41171782a698d56e0",
+          "data/raw/domains.json": "b947b579d3b8e74b06f93b01083d8efaff2888b43a3e362533bd88a6e1211b3a",
+          "clean_corpus_jsonl": "5e5ddc10a7c706256a257ba068f8cf62038f04e01b620f8a454f57fd405a0f37",
+          "uv.lock": "eb5983f3167bfecc7fe9eb749f4a5c77eba2f7b368830418793da0fd11133383"
+        },
+        "sessions": [
+          {
+            "started_utc": "2026-12-23T08:21:46.208543+00:00",
+            "pid": 1536,
+            "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+            "measured_dtypes": {
+              "parameters": {
+                "torch.float32": 103
+              },
+              "buffers": {},
+              "module_outputs": {
+                "torch.float32": 114
+              },
+              "pooled": {
+                "torch.float32": 1
+              }
+            },
+            "load_and_probe_seconds": 14.786661820000006,
+            "gpu_peak_allocated_bytes": 93694464,
+            "gpu_peak_reserved_bytes": 111149056,
+            "peak_rss_bytes": 1444872192
+          }
+        ],
+        "blocks": {
+          "block-000.npy": {
+            "rows": 32,
+            "inference_seconds": 0.031077611000000616,
+            "sha256": "824be87690960b58c6abee42fe9fc88df56cafa4c78cfb13d8322706fe54a8a9",
+            "pooled_fp32_sha256": "dbfb8193f68c5a3f3da62297bdc6f4fd2ff7d99309d9c3c1a524045d43ee0400"
+          },
+          "block-032.npy": {
+            "rows": 32,
+            "inference_seconds": 0.02365107100001751,
+            "sha256": "dca8551204eb1caacb573ff344faeb4fa0b35586e59f398aedcd1c77e9aa5ada",
+            "pooled_fp32_sha256": "d13035bad5e359a877325eccd1b60f8c067522e1c3af63c2ecdb2f6b701484e2"
+          },
+          "block-064.npy": {
+            "rows": 32,
+            "inference_seconds": 0.02507662700003266,
+            "sha256": "7fa6c7c20df0833e4ed58662e8408327a6dc8a17bba2623e76442b7d563acd37",
+            "pooled_fp32_sha256": "9f9cc2fecd2079858a19bfc47a2daea51f43ff838169442f686de02ea80102c2"
+          },
+          "block-096.npy": {
+            "rows": 4,
+            "inference_seconds": 0.006606954000005771,
+            "sha256": "c56b37b21cd329536d55786b04b821d7847ee9172cacf85ed310468292f3560c",
+            "pooled_fp32_sha256": "87c6704da7aa5ee6910d4f844a44617e45a8872afb32c54a5faad08ca49ca8f3"
+          }
+        },
+        "vectors_sha256": "3b065f454bdee8dfda5f89a626f4d812edce2d7c8bacf5ef111377b3958aa4e5"
+      },
+      {
+        "settings": {
+          "model": "sentence-transformers/all-MiniLM-L6-v2",
+          "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+          "dimension": 384,
+          "pooling": "mean",
+          "padding_side": "right",
+          "max_length": 256,
+          "run": 2,
+          "batch_rows": 8,
+          "block_rows": 32,
+          "order": "fixed ID list order",
+          "prefix": "",
+          "inference_dtype": "float32",
+          "tf32": false,
+          "autocast": false,
+          "attention": "sdpa",
+          "normalization": "float64 L2 after float32 pooling"
+        },
+        "environment": {
+          "gpu": "NVIDIA L4",
+          "driver": "580.82.07",
+          "cuda": "13.2",
+          "cudnn": 92600,
+          "python": "3.12.3",
+          "packages": {
+            "numpy": "2.5.5",
+            "pandas": "3.1.2",
+            "scipy": "1.18.1",
+            "scikit-learn": "1.10.0",
+            "sentence-transformers": "5.7.0",
+            "transformers": "4.57.6",
+            "torch": "2.15.0",
+            "matplotlib": "3.11.2",
+            "huggingface-hub": "0.36.2",
+            "tokenizers": "0.22.2",
+            "safetensors": "0.8.0"
+          }
+        },
+        "source_commit": "8d3324d12cc1de71d9d14e6a1741ece8eadd8d13",
+        "ids_sha256": "21edf9fb361ccf0a1c6f6d99ac3eedef4266c7f3830cd6116491f2e7d1706501",
+        "input_sha256": {
+          "data/raw/data_full.json": "36923c3705a59e08fe9c3883d8bc2dd966ef93e22cb78ac41171782a698d56e0",
+          "data/raw/domains.json": "b947b579d3b8e74b06f93b01083d8efaff2888b43a3e362533bd88a6e1211b3a",
+          "clean_corpus_jsonl": "5e5ddc10a7c706256a257ba068f8cf62038f04e01b620f8a454f57fd405a0f37",
+          "uv.lock": "eb5983f3167bfecc7fe9eb749f4a5c77eba2f7b368830418793da0fd11133383"
+        },
+        "sessions": [
+          {
+            "started_utc": "2026-12-23T08:22:05.384816+00:00",
+            "pid": 1722,
+            "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+            "measured_dtypes": {
+              "parameters": {
+                "torch.float32": 103
+              },
+              "buffers": {},
+              "module_outputs": {
+                "torch.float32": 114
+              },
+              "pooled": {
+                "torch.float32": 1
+              }
+            },
+            "load_and_probe_seconds": 3.894694146000006,
+            "gpu_peak_allocated_bytes": 93694464,
+            "gpu_peak_reserved_bytes": 111149056,
+            "peak_rss_bytes": 1407713280
+          }
+        ],
+        "blocks": {
+          "block-000.npy": {
+            "rows": 32,
+            "inference_seconds": 0.03178594400003476,
+            "sha256": "824be87690960b58c6abee42fe9fc88df56cafa4c78cfb13d8322706fe54a8a9",
+            "pooled_fp32_sha256": "dbfb8193f68c5a3f3da62297bdc6f4fd2ff7d99309d9c3c1a524045d43ee0400"
+          },
+          "block-032.npy": {
+            "rows": 32,
+            "inference_seconds": 0.024134173999982522,
+            "sha256": "dca8551204eb1caacb573ff344faeb4fa0b35586e59f398aedcd1c77e9aa5ada",
+            "pooled_fp32_sha256": "d13035bad5e359a877325eccd1b60f8c067522e1c3af63c2ecdb2f6b701484e2"
+          },
+          "block-064.npy": {
+            "rows": 32,
+            "inference_seconds": 0.024993983999991087,
+            "sha256": "7fa6c7c20df0833e4ed58662e8408327a6dc8a17bba2623e76442b7d563acd37",
+            "pooled_fp32_sha256": "9f9cc2fecd2079858a19bfc47a2daea51f43ff838169442f686de02ea80102c2"
+          },
+          "block-096.npy": {
+            "rows": 4,
+            "inference_seconds": 0.006443333999982315,
+            "sha256": "c56b37b21cd329536d55786b04b821d7847ee9172cacf85ed310468292f3560c",
+            "pooled_fp32_sha256": "87c6704da7aa5ee6910d4f844a44617e45a8872afb32c54a5faad08ca49ca8f3"
+          }
+        },
+        "vectors_sha256": "3b065f454bdee8dfda5f89a626f4d812edce2d7c8bacf5ef111377b3958aa4e5"
+      }
+    ],
+    "bge": [
+      {
+        "settings": {
+          "model": "BAAI/bge-base-en-v1.5",
+          "revision": "a5beb1e3e68b9ab74eb54cfd186867f64f240e1a",
+          "dimension": 768,
+          "pooling": "cls",
+          "padding_side": "right",
+          "max_length": 512,
+          "run": 1,
+          "batch_rows": 8,
+          "block_rows": 32,
+          "order": "fixed ID list order",
+          "prefix": "",
+          "inference_dtype": "float32",
+          "tf32": false,
+          "autocast": false,
+          "attention": "sdpa",
+          "normalization": "float64 L2 after float32 pooling"
+        },
+        "environment": {
+          "gpu": "NVIDIA L4",
+          "driver": "580.82.07",
+          "cuda": "13.2",
+          "cudnn": 92600,
+          "python": "3.12.3",
+          "packages": {
+            "numpy": "2.5.5",
+            "pandas": "3.1.2",
+            "scipy": "1.18.1",
+            "scikit-learn": "1.10.0",
+            "sentence-transformers": "5.7.0",
+            "transformers": "4.57.6",
+            "torch": "2.15.0",
+            "matplotlib": "3.11.2",
+            "huggingface-hub": "0.36.2",
+            "tokenizers": "0.22.2",
+            "safetensors": "0.8.0"
+          }
+        },
+        "source_commit": "8d3324d12cc1de71d9d14e6a1741ece8eadd8d13",
+        "ids_sha256": "21edf9fb361ccf0a1c6f6d99ac3eedef4266c7f3830cd6116491f2e7d1706501",
+        "input_sha256": {
+          "data/raw/data_full.json": "36923c3705a59e08fe9c3883d8bc2dd966ef93e22cb78ac41171782a698d56e0",
+          "data/raw/domains.json": "b947b579d3b8e74b06f93b01083d8efaff2888b43a3e362533bd88a6e1211b3a",
+          "clean_corpus_jsonl": "5e5ddc10a7c706256a257ba068f8cf62038f04e01b620f8a454f57fd405a0f37",
+          "uv.lock": "eb5983f3167bfecc7fe9eb749f4a5c77eba2f7b368830418793da0fd11133383"
+        },
+        "sessions": [
+          {
+            "started_utc": "2026-12-23T08:22:13.720048+00:00",
+            "pid": 1798,
+            "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+            "measured_dtypes": {
+              "parameters": {
+                "torch.float32": 199
+              },
+              "buffers": {},
+              "module_outputs": {
+                "torch.float32": 216
+              },
+              "pooled": {
+                "torch.float32": 1
+              }
+            },
+            "load_and_probe_seconds": 9.567312369999968,
+            "gpu_peak_allocated_bytes": 444606464,
+            "gpu_peak_reserved_bytes": 499122176,
+            "peak_rss_bytes": 1473957888
+          }
+        ],
+        "blocks": {
+          "block-000.npy": {
+            "rows": 32,
+            "inference_seconds": 0.05053391199999169,
+            "sha256": "05e5295b67925778f136775b0b9837b4cff13c8d326b4a0651f8f05c2f376109",
+            "pooled_fp32_sha256": "89fdc80dca93ada8fac2d3065d5e19dfedf79565b88a4e7e5a94dfbf62937bae"
+          },
+          "block-032.npy": {
+            "rows": 32,
+            "inference_seconds": 0.04262789800003475,
+            "sha256": "43df96ccbcdbfc3c4221a954a9a1893414a69ceeca7f4c563f1174fe9e429888",
+            "pooled_fp32_sha256": "3723bdf806126ca4bc7f40288a118f5032edb6e9ff5d3898da7fc8e35fb38d9b"
+          },
+          "block-064.npy": {
+            "rows": 32,
+            "inference_seconds": 0.03952771000001576,
+            "sha256": "fffc9231db12436bd1dc01d33725cb881274b96fd18d086e9f246c802469b5ed",
+            "pooled_fp32_sha256": "0d0fc7b17d3a2e55d3639f16ca811bd3ec370864e65935b7b5e5b05170cec082"
+          },
+          "block-096.npy": {
+            "rows": 4,
+            "inference_seconds": 0.00983982599996125,
+            "sha256": "588a7f3327e98d54e6b51cf1e7e6a7b1e1370ba76202994b8fe59f643e8a0019",
+            "pooled_fp32_sha256": "e36a0342fe9d1a60f70b07b9b43b783385aa5da1251b8d2044a22d6bfeb52d3d"
+          }
+        },
+        "vectors_sha256": "cb107c080c9e4d4b4f0fa82c6dad2d13af28b9544cc5c7258643d3345cb4874f"
+      },
+      {
+        "settings": {
+          "model": "BAAI/bge-base-en-v1.5",
+          "revision": "a5beb1e3e68b9ab74eb54cfd186867f64f240e1a",
+          "dimension": 768,
+          "pooling": "cls",
+          "padding_side": "right",
+          "max_length": 512,
+          "run": 2,
+          "batch_rows": 8,
+          "block_rows": 32,
+          "order": "fixed ID list order",
+          "prefix": "",
+          "inference_dtype": "float32",
+          "tf32": false,
+          "autocast": false,
+          "attention": "sdpa",
+          "normalization": "float64 L2 after float32 pooling"
+        },
+        "environment": {
+          "gpu": "NVIDIA L4",
+          "driver": "580.82.07",
+          "cuda": "13.2",
+          "cudnn": 92600,
+          "python": "3.12.3",
+          "packages": {
+            "numpy": "2.5.5",
+            "pandas": "3.1.2",
+            "scipy": "1.18.1",
+            "scikit-learn": "1.10.0",
+            "sentence-transformers": "5.7.0",
+            "transformers": "4.57.6",
+            "torch": "2.15.0",
+            "matplotlib": "3.11.2",
+            "huggingface-hub": "0.36.2",
+            "tokenizers": "0.22.2",
+            "safetensors": "0.8.0"
+          }
+        },
+        "source_commit": "8d3324d12cc1de71d9d14e6a1741ece8eadd8d13",
+        "ids_sha256": "21edf9fb361ccf0a1c6f6d99ac3eedef4266c7f3830cd6116491f2e7d1706501",
+        "input_sha256": {
+          "data/raw/data_full.json": "36923c3705a59e08fe9c3883d8bc2dd966ef93e22cb78ac41171782a698d56e0",
+          "data/raw/domains.json": "b947b579d3b8e74b06f93b01083d8efaff2888b43a3e362533bd88a6e1211b3a",
+          "clean_corpus_jsonl": "5e5ddc10a7c706256a257ba068f8cf62038f04e01b620f8a454f57fd405a0f37",
+          "uv.lock": "eb5983f3167bfecc7fe9eb749f4a5c77eba2f7b368830418793da0fd11133383"
+        },
+        "sessions": [
+          {
+            "started_utc": "2026-12-23T08:22:27.662481+00:00",
+            "pid": 1925,
+            "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+            "measured_dtypes": {
+              "parameters": {
+                "torch.float32": 199
+              },
+              "buffers": {},
+              "module_outputs": {
+                "torch.float32": 216
+              },
+              "pooled": {
+                "torch.float32": 1
+              }
+            },
+            "load_and_probe_seconds": 3.8801813680000237,
+            "gpu_peak_allocated_bytes": 444606464,
+            "gpu_peak_reserved_bytes": 499122176,
+            "peak_rss_bytes": 1452474368
+          }
+        ],
+        "blocks": {
+          "block-000.npy": {
+            "rows": 32,
+            "inference_seconds": 0.0445187039999837,
+            "sha256": "05e5295b67925778f136775b0b9837b4cff13c8d326b4a0651f8f05c2f376109",
+            "pooled_fp32_sha256": "89fdc80dca93ada8fac2d3065d5e19dfedf79565b88a4e7e5a94dfbf62937bae"
+          },
+          "block-032.npy": {
+            "rows": 32,
+            "inference_seconds": 0.03645779099997526,
+            "sha256": "43df96ccbcdbfc3c4221a954a9a1893414a69ceeca7f4c563f1174fe9e429888",
+            "pooled_fp32_sha256": "3723bdf806126ca4bc7f40288a118f5032edb6e9ff5d3898da7fc8e35fb38d9b"
+          },
+          "block-064.npy": {
+            "rows": 32,
+            "inference_seconds": 0.037725671000032435,
+            "sha256": "fffc9231db12436bd1dc01d33725cb881274b96fd18d086e9f246c802469b5ed",
+            "pooled_fp32_sha256": "0d0fc7b17d3a2e55d3639f16ca811bd3ec370864e65935b7b5e5b05170cec082"
+          },
+          "block-096.npy": {
+            "rows": 4,
+            "inference_seconds": 0.009293692999960967,
+            "sha256": "588a7f3327e98d54e6b51cf1e7e6a7b1e1370ba76202994b8fe59f643e8a0019",
+            "pooled_fp32_sha256": "e36a0342fe9d1a60f70b07b9b43b783385aa5da1251b8d2044a22d6bfeb52d3d"
+          }
+        },
+        "vectors_sha256": "cb107c080c9e4d4b4f0fa82c6dad2d13af28b9544cc5c7258643d3345cb4874f"
+      }
+    ],
+    "qwen06b": [
+      {
+        "settings": {
+          "model": "Qwen/Qwen3-Embedding-0.6B",
+          "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+          "dimension": 1024,
+          "pooling": "last",
+          "padding_side": "left",
+          "max_length": 32768,
+          "run": 1,
+          "batch_rows": 8,
+          "block_rows": 32,
+          "order": "fixed ID list order",
+          "prefix": "",
+          "inference_dtype": "float32",
+          "tf32": false,
+          "autocast": false,
+          "attention": "sdpa",
+          "normalization": "float64 L2 after float32 pooling"
+        },
+        "environment": {
+          "gpu": "NVIDIA L4",
+          "driver": "580.82.07",
+          "cuda": "13.2",
+          "cudnn": 92600,
+          "python": "3.12.3",
+          "packages": {
+            "numpy": "2.5.5",
+            "pandas": "3.1.2",
+            "scipy": "1.18.1",
+            "scikit-learn": "1.10.0",
+            "sentence-transformers": "5.7.0",
+            "transformers": "4.57.6",
+            "torch": "2.15.0",
+            "matplotlib": "3.11.2",
+            "huggingface-hub": "0.36.2",
+            "tokenizers": "0.22.2",
+            "safetensors": "0.8.0"
+          }
+        },
+        "source_commit": "8d3324d12cc1de71d9d14e6a1741ece8eadd8d13",
+        "ids_sha256": "21edf9fb361ccf0a1c6f6d99ac3eedef4266c7f3830cd6116491f2e7d1706501",
+        "input_sha256": {
+          "data/raw/data_full.json": "36923c3705a59e08fe9c3883d8bc2dd966ef93e22cb78ac41171782a698d56e0",
+          "data/raw/domains.json": "b947b579d3b8e74b06f93b01083d8efaff2888b43a3e362533bd88a6e1211b3a",
+          "clean_corpus_jsonl": "5e5ddc10a7c706256a257ba068f8cf62038f04e01b620f8a454f57fd405a0f37",
+          "uv.lock": "eb5983f3167bfecc7fe9eb749f4a5c77eba2f7b368830418793da0fd11133383"
+        },
+        "sessions": [
+          {
+            "started_utc": "2026-12-23T08:22:35.867733+00:00",
+            "pid": 2001,
+            "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+            "measured_dtypes": {
+              "parameters": {
+                "torch.float32": 310
+              },
+              "buffers": {
+                "torch.float32": 1
+              },
+              "module_outputs": {
+                "torch.float32": 425
+              },
+              "pooled": {
+                "torch.float32": 1
+              }
+            },
+            "load_and_probe_seconds": 17.332995595,
+            "gpu_peak_allocated_bytes": 2398514688,
+            "gpu_peak_reserved_bytes": 2413821952,
+            "peak_rss_bytes": 4612927488
+          }
+        ],
+        "blocks": {
+          "block-000.npy": {
+            "rows": 32,
+            "inference_seconds": 0.29485655199999883,
+            "sha256": "d42c9a51761a50ff718412c65a88c2d9cf46c20ae8818165a1ed8393f38d6799",
+            "pooled_fp32_sha256": "28e401f7b1c46acf29d4787b49b1e26c61b243cb4c92a9a510e07188b27d9727"
+          },
+          "block-032.npy": {
+            "rows": 32,
+            "inference_seconds": 0.17638169100001733,
+            "sha256": "bc71d9632a6b54f73db456afe59c876dbb3aac92c4c4bb9903e4010f2368061a",
+            "pooled_fp32_sha256": "398e6f60d7af4734a759f06cbbaba5293146893a9722bdcc6f1bd011c0f9269a"
+          },
+          "block-064.npy": {
+            "rows": 32,
+            "inference_seconds": 0.426722494000046,
+            "sha256": "722bee87792377bb131cbaebfd5bbb7e5743698504d8436d86a1855b8345eda6",
+            "pooled_fp32_sha256": "b1dbf09d36ddce06c089ea9df8fc4a64c11a7a93f03330285d57cce41750af50"
+          },
+          "block-096.npy": {
+            "rows": 4,
+            "inference_seconds": 0.04366524300002084,
+            "sha256": "cdb692d9dd76a245931292ad7bf3ff12cd75722e90a21eee67a3ece71c4d66b8",
+            "pooled_fp32_sha256": "466700377571d7cdf116d3f3748de023aa2eb698881d49764fa3d882a66bb770"
+          }
+        },
+        "vectors_sha256": "56051daab275d4738bd2ade23c97d46c97425ab5244a999d104c6c2ba9cad506"
+      },
+      {
+        "settings": {
+          "model": "Qwen/Qwen3-Embedding-0.6B",
+          "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+          "dimension": 1024,
+          "pooling": "last",
+          "padding_side": "left",
+          "max_length": 32768,
+          "run": 2,
+          "batch_rows": 8,
+          "block_rows": 32,
+          "order": "fixed ID list order",
+          "prefix": "",
+          "inference_dtype": "float32",
+          "tf32": false,
+          "autocast": false,
+          "attention": "sdpa",
+          "normalization": "float64 L2 after float32 pooling"
+        },
+        "environment": {
+          "gpu": "NVIDIA L4",
+          "driver": "580.82.07",
+          "cuda": "13.2",
+          "cudnn": 92600,
+          "python": "3.12.3",
+          "packages": {
+            "numpy": "2.5.5",
+            "pandas": "3.1.2",
+            "scipy": "1.18.1",
+            "scikit-learn": "1.10.0",
+            "sentence-transformers": "5.7.0",
+            "transformers": "4.57.6",
+            "torch": "2.15.0",
+            "matplotlib": "3.11.2",
+            "huggingface-hub": "0.36.2",
+            "tokenizers": "0.22.2",
+            "safetensors": "0.8.0"
+          }
+        },
+        "source_commit": "8d3324d12cc1de71d9d14e6a1741ece8eadd8d13",
+        "ids_sha256": "21edf9fb361ccf0a1c6f6d99ac3eedef4266c7f3830cd6116491f2e7d1706501",
+        "input_sha256": {
+          "data/raw/data_full.json": "36923c3705a59e08fe9c3883d8bc2dd966ef93e22cb78ac41171782a698d56e0",
+          "data/raw/domains.json": "b947b579d3b8e74b06f93b01083d8efaff2888b43a3e362533bd88a6e1211b3a",
+          "clean_corpus_jsonl": "5e5ddc10a7c706256a257ba068f8cf62038f04e01b620f8a454f57fd405a0f37",
+          "uv.lock": "eb5983f3167bfecc7fe9eb749f4a5c77eba2f7b368830418793da0fd11133383"
+        },
+        "sessions": [
+          {
+            "started_utc": "2026-12-23T08:22:58.445879+00:00",
+            "pid": 2196,
+            "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+            "measured_dtypes": {
+              "parameters": {
+                "torch.float32": 310
+              },
+              "buffers": {
+                "torch.float32": 1
+              },
+              "module_outputs": {
+                "torch.float32": 425
+              },
+              "pooled": {
+                "torch.float32": 1
+              }
+            },
+            "load_and_probe_seconds": 7.159463415999994,
+            "gpu_peak_allocated_bytes": 2398514688,
+            "gpu_peak_reserved_bytes": 2413821952,
+            "peak_rss_bytes": 4553363456
+          }
+        ],
+        "blocks": {
+          "block-000.npy": {
+            "rows": 32,
+            "inference_seconds": 0.17434442699999408,
+            "sha256": "d42c9a51761a50ff718412c65a88c2d9cf46c20ae8818165a1ed8393f38d6799",
+            "pooled_fp32_sha256": "28e401f7b1c46acf29d4787b49b1e26c61b243cb4c92a9a510e07188b27d9727"
+          },
+          "block-032.npy": {
+            "rows": 32,
+            "inference_seconds": 0.17401426800000763,
+            "sha256": "bc71d9632a6b54f73db456afe59c876dbb3aac92c4c4bb9903e4010f2368061a",
+            "pooled_fp32_sha256": "398e6f60d7af4734a759f06cbbaba5293146893a9722bdcc6f1bd011c0f9269a"
+          },
+          "block-064.npy": {
+            "rows": 32,
+            "inference_seconds": 0.17660496199999898,
+            "sha256": "722bee87792377bb131cbaebfd5bbb7e5743698504d8436d86a1855b8345eda6",
+            "pooled_fp32_sha256": "b1dbf09d36ddce06c089ea9df8fc4a64c11a7a93f03330285d57cce41750af50"
+          },
+          "block-096.npy": {
+            "rows": 4,
+            "inference_seconds": 0.044439637000039056,
+            "sha256": "cdb692d9dd76a245931292ad7bf3ff12cd75722e90a21eee67a3ece71c4d66b8",
+            "pooled_fp32_sha256": "466700377571d7cdf116d3f3748de023aa2eb698881d49764fa3d882a66bb770"
+          }
+        },
+        "vectors_sha256": "56051daab275d4738bd2ade23c97d46c97425ab5244a999d104c6c2ba9cad506"
+      }
+    ],
+    "qwen4b": [
+      {
+        "settings": {
+          "model": "Qwen/Qwen3-Embedding-4B",
+          "revision": "5cf2132abc99cad020ac570b19d031efec650f2b",
+          "dimension": 2560,
+          "pooling": "last",
+          "padding_side": "left",
+          "max_length": 32768,
+          "run": 1,
+          "batch_rows": 8,
+          "block_rows": 32,
+          "order": "fixed ID list order",
+          "prefix": "",
+          "inference_dtype": "float32",
+          "tf32": false,
+          "autocast": false,
+          "attention": "sdpa",
+          "normalization": "float64 L2 after float32 pooling"
+        },
+        "environment": {
+          "gpu": "NVIDIA L4",
+          "driver": "580.82.07",
+          "cuda": "13.2",
+          "cudnn": 92600,
+          "python": "3.12.3",
+          "packages": {
+            "numpy": "2.5.5",
+            "pandas": "3.1.2",
+            "scipy": "1.18.1",
+            "scikit-learn": "1.10.0",
+            "sentence-transformers": "5.7.0",
+            "transformers": "4.57.6",
+            "torch": "2.15.0",
+            "matplotlib": "3.11.2",
+            "huggingface-hub": "0.36.2",
+            "tokenizers": "0.22.2",
+            "safetensors": "0.8.0"
+          }
+        },
+        "source_commit": "8d3324d12cc1de71d9d14e6a1741ece8eadd8d13",
+        "ids_sha256": "21edf9fb361ccf0a1c6f6d99ac3eedef4266c7f3830cd6116491f2e7d1706501",
+        "input_sha256": {
+          "data/raw/data_full.json": "36923c3705a59e08fe9c3883d8bc2dd966ef93e22cb78ac41171782a698d56e0",
+          "data/raw/domains.json": "b947b579d3b8e74b06f93b01083d8efaff2888b43a3e362533bd88a6e1211b3a",
+          "clean_corpus_jsonl": "5e5ddc10a7c706256a257ba068f8cf62038f04e01b620f8a454f57fd405a0f37",
+          "uv.lock": "eb5983f3167bfecc7fe9eb749f4a5c77eba2f7b368830418793da0fd11133383"
+        },
+        "sessions": [
+          {
+            "started_utc": "2026-12-23T08:23:10.510021+00:00",
+            "pid": 2297,
+            "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+            "measured_dtypes": {
+              "parameters": {
+                "torch.float32": 398
+              },
+              "buffers": {
+                "torch.float32": 1
+              },
+              "module_outputs": {
+                "torch.float32": 545
+              },
+              "pooled": {
+                "torch.float32": 1
+              }
+            },
+            "load_and_probe_seconds": 39.759997086,
+            "gpu_peak_allocated_bytes": 16229164544,
+            "gpu_peak_reserved_bytes": 16250830848,
+            "peak_rss_bytes": 20235624448
+          }
+        ],
+        "blocks": {
+          "block-000.npy": {
+            "rows": 32,
+            "inference_seconds": 0.49355533600004264,
+            "sha256": "73844d4aa491e9924e0723232a5c0b62b8b22ed1968c3d7b0dd3965abd62b077",
+            "pooled_fp32_sha256": "ec28135ab9e07add308cbf9792dc572ad8be0563d934b4c03c6eaca6ba10bb4d"
+          },
+          "block-032.npy": {
+            "rows": 32,
+            "inference_seconds": 0.5480422610000346,
+            "sha256": "f61bf12d8ace9fc5b96d61fe063c48f526acbbc0ba01fd429684456f964d9009",
+            "pooled_fp32_sha256": "612707a828f39b71cf4ded04958bd1ac638e79d3fc64f40fc726659bb7226358"
+          },
+          "block-064.npy": {
+            "rows": 32,
+            "inference_seconds": 0.5906548979999684,
+            "sha256": "37c6d80f155cfa31803e48993377ba993b8195f4bb0ecf3fb3e76dabe341a3d5",
+            "pooled_fp32_sha256": "3a83b7f5977c3bbff4f2090aec722dbb1d75c7ae0053da61121be6c4d04bb527"
+          },
+          "block-096.npy": {
+            "rows": 4,
+            "inference_seconds": 0.13344215500001155,
+            "sha256": "783a4a38ef8a056fa32210d40554fcc65c841de55b8610d458d7dd67f2d8bc25",
+            "pooled_fp32_sha256": "f5cc26238e014ff75c44ee7d4bdd0f1c191c62f1649e533a936aa816f12d1023"
+          }
+        },
+        "vectors_sha256": "bc07caff57b6c9f471e8010593a00ce1431ca141f3146d35b856e486da17241d"
+      },
+      {
+        "settings": {
+          "model": "Qwen/Qwen3-Embedding-4B",
+          "revision": "5cf2132abc99cad020ac570b19d031efec650f2b",
+          "dimension": 2560,
+          "pooling": "last",
+          "padding_side": "left",
+          "max_length": 32768,
+          "run": 2,
+          "batch_rows": 8,
+          "block_rows": 32,
+          "order": "fixed ID list order",
+          "prefix": "",
+          "inference_dtype": "float32",
+          "tf32": false,
+          "autocast": false,
+          "attention": "sdpa",
+          "normalization": "float64 L2 after float32 pooling"
+        },
+        "environment": {
+          "gpu": "NVIDIA L4",
+          "driver": "580.82.07",
+          "cuda": "13.2",
+          "cudnn": 92600,
+          "python": "3.12.3",
+          "packages": {
+            "numpy": "2.5.5",
+            "pandas": "3.1.2",
+            "scipy": "1.18.1",
+            "scikit-learn": "1.10.0",
+            "sentence-transformers": "5.7.0",
+            "transformers": "4.57.6",
+            "torch": "2.15.0",
+            "matplotlib": "3.11.2",
+            "huggingface-hub": "0.36.2",
+            "tokenizers": "0.22.2",
+            "safetensors": "0.8.0"
+          }
+        },
+        "source_commit": "8d3324d12cc1de71d9d14e6a1741ece8eadd8d13",
+        "ids_sha256": "21edf9fb361ccf0a1c6f6d99ac3eedef4266c7f3830cd6116491f2e7d1706501",
+        "input_sha256": {
+          "data/raw/data_full.json": "36923c3705a59e08fe9c3883d8bc2dd966ef93e22cb78ac41171782a698d56e0",
+          "data/raw/domains.json": "b947b579d3b8e74b06f93b01083d8efaff2888b43a3e362533bd88a6e1211b3a",
+          "clean_corpus_jsonl": "5e5ddc10a7c706256a257ba068f8cf62038f04e01b620f8a454f57fd405a0f37",
+          "uv.lock": "eb5983f3167bfecc7fe9eb749f4a5c77eba2f7b368830418793da0fd11133383"
+        },
+        "sessions": [
+          {
+            "started_utc": "2026-12-23T08:23:56.388864+00:00",
+            "pid": 2642,
+            "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+            "measured_dtypes": {
+              "parameters": {
+                "torch.float32": 398
+              },
+              "buffers": {
+                "torch.float32": 1
+              },
+              "module_outputs": {
+                "torch.float32": 545
+              },
+              "pooled": {
+                "torch.float32": 1
+              }
+            },
+            "load_and_probe_seconds": 12.524864799999989,
+            "gpu_peak_allocated_bytes": 16229164544,
+            "gpu_peak_reserved_bytes": 16250830848,
+            "peak_rss_bytes": 20145127424
+          }
+        ],
+        "blocks": {
+          "block-000.npy": {
+            "rows": 32,
+            "inference_seconds": 0.4924397220000287,
+            "sha256": "73844d4aa491e9924e0723232a5c0b62b8b22ed1968c3d7b0dd3965abd62b077",
+            "pooled_fp32_sha256": "ec28135ab9e07add308cbf9792dc572ad8be0563d934b4c03c6eaca6ba10bb4d"
+          },
+          "block-032.npy": {
+            "rows": 32,
+            "inference_seconds": 0.5414352890000487,
+            "sha256": "f61bf12d8ace9fc5b96d61fe063c48f526acbbc0ba01fd429684456f964d9009",
+            "pooled_fp32_sha256": "612707a828f39b71cf4ded04958bd1ac638e79d3fc64f40fc726659bb7226358"
+          },
+          "block-064.npy": {
+            "rows": 32,
+            "inference_seconds": 0.5941160010000317,
+            "sha256": "37c6d80f155cfa31803e48993377ba993b8195f4bb0ecf3fb3e76dabe341a3d5",
+            "pooled_fp32_sha256": "3a83b7f5977c3bbff4f2090aec722dbb1d75c7ae0053da61121be6c4d04bb527"
+          },
+          "block-096.npy": {
+            "rows": 4,
+            "inference_seconds": 0.13109254200003306,
+            "sha256": "783a4a38ef8a056fa32210d40554fcc65c841de55b8610d458d7dd67f2d8bc25",
+            "pooled_fp32_sha256": "f5cc26238e014ff75c44ee7d4bdd0f1c191c62f1649e533a936aa816f12d1023"
+          }
+        },
+        "vectors_sha256": "bc07caff57b6c9f471e8010593a00ce1431ca141f3146d35b856e486da17241d"
+      }
+    ]
+  }
+}

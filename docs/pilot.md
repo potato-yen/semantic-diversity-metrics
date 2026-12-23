@@ -1,5 +1,7 @@
 # CLINC150 Pilot 紀錄
 
+> 本頁保留 [v1-fp16](https://github.com/potato-yen/semantic-diversity-metrics/tree/v1-fp16) 的歷史紀錄。主要結果請見 [FP32 重算](followup/course.md)。
+
 依[研究企劃書](proposal.md)執行 A、B、C 共 13 個條件，每個條件重複 3 次，共 39 個 300 筆子集及 234 筆指標分數。Pilot 使用種子 1000–1038，正式實驗預留自 2000 起的種子範圍，待研究者確認設定後才執行。
 
 ## 資料可用性

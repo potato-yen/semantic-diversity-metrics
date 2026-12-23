@@ -1,62 +1,45 @@
 # Semantic Diversity Metrics
 
-使用 CLINC150 的控制子集，比較文字表示與三種多樣性指標對意圖豐富度、領域廣度與完全重複的反應。所有實驗均已完成，研究範圍已凍結。研究條件見[企劃書](docs/proposal.md)。
+把一批句子中的部分句子換成複本，多樣性分數一定會下降嗎？在 CLINC150 的 900 組配對中，**平均成對餘弦距離有 325 組反而上升**，平均最近鄰距離則在 900 組中都下降。這裡每個來源最多額外複製一次。
 
-## 最終整合結果
+## 主要結果 · CLINC150 FP32 重算
 
-[`outputs/extension-4b/`](outputs/extension-4b/) 收錄 **TF-IDF、MiniLM、BGE、Qwen3-0.6B、Qwen3-4B** 五種文字表示在 n=300 及 n=600 的完整結果。每種規模有 13 個條件，各重複 30 次，共 780 份子集與 11,700 筆原始分數。
+研究語料含 22,491 句英文語句。沿用[原抽樣與替換紀錄](outputs/extension-4b/samples.jsonl)的 780 份子集，每份 300 或 600 句，每個條件重複 30 次。MiniLM、BGE-base、Qwen3-0.6B 和 Qwen3-4B 統一在 NVIDIA L4 上以 FP32 推論，另以 TF-IDF 作為詞彙表示。五種表示共用相同樣本，三個指標均以 Float64 計分。
 
-依企劃書完成的[原始正式實驗](docs/formal.md)包含 n=300 的 TF-IDF 與 MiniLM。後續[補充實驗](docs/extension.md)沿用這 390 份子集及其原始分數，另以獨立種子抽取 n=600 的 390 份子集，再加入 BGE 和兩個 Qwen3 版本。原始正式結果保存在 [`outputs/formal/`](outputs/formal/)。
+| 實驗 | 控制方式 | 觀察 |
+|---|---|---|
+| A · 意圖豐富度 | 固定 10 個領域，意圖從 10 增至 150 個 | 五種表示的三個指標在兩種規模下，條件平均都隨意圖數增加而上升。 |
+| B · 領域廣度 | 固定 10 個意圖，涵蓋 1、2、5 或 10 個領域 | 平均成對距離與 Vendi Score 的條件平均都隨領域數上升。最近鄰距離的趨勢依表示和規模而異。 |
+| C · 完全重複 | 同一意圖內替換 10%、30% 或 50% 的句子，維持總數和類別分布 | 各指標的 900 組配對中，平均成對距離上升 325 組，Vendi Score（q=1）上升 4 組，平均最近鄰距離上升 0 組。 |
 
-| 內容 | GitHub 檔案 |
-| --- | --- |
-| 原始分數與完整抽樣紀錄 | [scores.csv](outputs/extension-4b/scores.csv) · [samples.jsonl](outputs/extension-4b/samples.jsonl) |
-| 條件統計 | [平均值與樣本標準差](outputs/extension-4b/summary.csv) · [Spearman](outputs/extension-4b/spearman.csv) · [Cliff’s delta](outputs/extension-4b/cliffs_delta.csv) |
-| C 實驗的配對結果 | [配對差值](outputs/extension-4b/paired_differences.csv) · [配對摘要](outputs/extension-4b/paired_summary.csv) |
-| 圖表 | [完整圖表索引](docs/extension.md#表格與圖檔) · [n=300](outputs/extension-4b/figures/n300/) · [n=600](outputs/extension-4b/figures/n600/) · [Spearman 比較圖](outputs/extension-4b/figures/spearman_comparison.pdf) |
-| 執行環境與驗證 | [執行設定](outputs/extension-4b/run.json) · [Homelab 環境紀錄](outputs/extension-4b/homelab/) · [驗證報告](outputs/extension-4b/verification.json) · [獨立驗證](outputs/extension-4b/independent_verification.json) · [SHA-256 校驗清單](outputs/extension-4b/SHA256SUMS) |
+意圖數和領域數是語意多樣性的代理指標。上述結果限於這批子集、表示方法與替換規則。
 
-可從 checkout 驗證發布檔案。
+[方法與解讀](docs/followup/course.md) · [11,700 筆分數](outputs/followup/course/scores.csv) · [條件摘要](outputs/followup/course/summary.csv) · [配對結果](outputs/followup/course/paired_differences.csv) · [獨立核對](docs/followup/verification/course.md)
 
-```sh
-(cd outputs/extension-4b && shasum -a 256 -c SHA256SUMS)
-```
+## 在本機驗算
 
-## 歷史實驗重現指令
+需要 Python 3.12 和 uv。在專案根目錄執行以下指令，從已提交分數重建統計表，無需 GPU 或向量檔。
 
-以下指令供本機重現各階段。查閱或驗證上方的發布結果可直接使用 Git checkout。
-
-### 環境與 Pilot
-
-```sh
+~~~sh
 uv sync --locked
 source .venv/bin/activate
-python -m diversity.data
-python -m diversity.vectors
-python -m unittest discover -s tests -v
-python -m diversity.pilot
-```
+python -m diversity.followup.course --verify
+~~~
 
-第一次執行會下載 CLINC150 與 MiniLM。資料來源、清洗紀錄及抽樣母體分別存於 `data/raw/`、`data/processed/` 與 `data/vectors/`。Pilot 輸出位於 `outputs/pilot/`。向量快取可供重跑直接使用。
+預期核對 780 份子集、11,700 個分數及 12 張表。若要從原始 CLINC150 重建 TF-IDF 並核對 2,340 個分數，執行以下指令。首次會下載原始資料。
 
-```sh
-python -m diversity.pilot --output outputs/pilot-repeat
-```
+~~~sh
+python -m diversity.followup.course --tfidf-only
+~~~
 
-### 正式實驗
+神經向量未放入 Git。完整重跑所需的模型版本、硬體與指令見[全量編碼](docs/followup/full.md)及[子集重算](docs/followup/course.md#重新計算)。
 
-完成上述環境與向量快取後執行下列指令。正式設定為每個條件 30 次，結果、抽樣紀錄、統計表和圖表會存至 `outputs/formal/`。重跑可加上 `--output outputs/formal-repeat` 指定另一個輸出路徑。
+## 看過結果後的探索 · E1–E9
 
-```sh
-python -m diversity.formal
-```
+[E1–E8 的重現對照](docs/followup/reproduction.md)沿用舊版流程。E1–E7 使用舊向量，E8 只用舊版 MiniLM 斷詞器核對 WOS 篇數與名額，沒有建立向量或計分。[E9](docs/followup/course.md#e9-課程延伸探索) 比較新舊兩套 Qwen 向量截短後的結果。
 
-### 模型與樣本規模補充實驗
+在 CLINC150 內部，公式和直接採用其他基底平均值的絕對誤差中位數都約為 0.7 個百分點。這批探索不足以證明公式明顯優於固定平均，也尚未檢驗跨資料集預測能力。
 
-補充實驗沿用正式的 300 筆子集及其既有分數，另抽樣 600 筆子集。依上方指令完成環境、資料取得與原始向量快取後，執行下列指令。
+## 版本沿革
 
-```sh
-python -m diversity.extension
-```
-
-第一次執行會取得 BGE 與 Qwen3 權重、試跑後分模型建立可續跑的向量快取。此指令對應補充實驗初版，結果保存在本機 `outputs/extension/`。最終整合程序使用這份初版輸出與本機保存的 Homelab 4B 快取，詳見[補充實驗紀錄](docs/extension.md)。
+[舊版 v1-fp16](https://github.com/potato-yen/semantic-diversity-metrics/tree/v1-fp16) 混用不同裝置與推論精度。為減少這些差異對模型比較的影響，新版統一四個神經模型的編碼環境，保留原樣本及替換位置。這次重算沒有增加獨立樣本。

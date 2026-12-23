@@ -1,0 +1,11 @@
+kind,metric,count,decreased,tied,increased,increased_rate
+raw,pairwise,900,575,0,325,0.3611111111111111
+raw,nearest_neighbor,900,900,0,0,0.0
+raw,vendi,900,896,0,4,0.0044444444444444444
+raw,q2,900,664,0,236,0.26222222222222225
+raw,qinf,900,562,0,338,0.37555555555555553
+centered,pairwise,900,710,0,190,0.2111111111111111
+centered,nearest_neighbor,900,900,0,0,0.0
+centered,vendi,900,900,0,0,0.0
+centered,q2,900,838,0,62,0.06888888888888889
+centered,qinf,900,641,0,259,0.2877777777777778
