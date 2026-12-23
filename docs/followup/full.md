@@ -66,3 +66,5 @@ for row in rows:
     print(row)
 PY
 ```
+
+在產生全量紀錄的程式版本、尚無輸出目錄且已放置下載快取時，執行 `uv run --frozen python -m diversity.followup.full_summary` 重新核對每塊並產生摘要。
