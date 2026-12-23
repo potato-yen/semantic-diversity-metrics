@@ -1,0 +1,576 @@
+# Independent Replay Log: full, course, and E9
+Date (UTC): 2026-12-23T11:53:31Z
+Host OS/Arch: Darwin arm64
+Environment flags: CUDA_VISIBLE_DEVICES="" HF_HUB_OFFLINE=1 UV_OFFLINE=1 (CPU-only; raw CLINC150 fetched from pinned GitHub URL)
+Temp base: /tmp/sdm-replay.BxwT1M
+
+## Tool versions
+$ git --version && uv --version && shasum --version
+git version 2.98.0
+uv 0.14.0 (5fa93ac02 2026-12-17 aarch64-apple-darwin)
+6.02
+[exit 0]
+
+## Part A.1: Clean clone (--no-local) and checkout 3e175d4
+$ git clone --no-local . "$BASE/verify-3e175d4" && cd "$BASE/verify-3e175d4" && git checkout --detach 3e175d4 && git rev-parse HEAD && git status --short
+正拓製到「/tmp/sdm-replay.BxwT1M/verify-3e175d4」...
+HEAD 目前位於 3e175d4 docs: publish E9 results generated from 968c650
+3e175d42913d27699a4b06e2da66dba270c35dad
+[exit 0]
+
+## Part A.2: Verify committed outputs/followup/full/SHA256SUMS and summary.csv (per docs/followup/full.md)
+$ (cd "$BASE/verify-3e175d4/outputs/followup/full" && shasum -a 256 -c SHA256SUMS && cat summary.csv)
+run.json: OK
+summary.csv: OK
+model,rows,dimension,inference_seconds,rows_per_second,peak_GiB,vectors_sha256
+minilm,22491,384,16.601,1354.83,0.089,fbb26b2107e82410c970b9f3d643e84ee744bf99cddc4ee7fad30a922391792e
+bge,22491,768,26.885,836.57,0.417,7a87857068309e55e60eacc5278fec80817d2c56e62fb10a44e1e9f0c971fcdd
+qwen06b,22491,1024,124.366,180.85,2.240,d5e249eb5c5117a9e884c9d9b279876b4ffc311d23a0fc7e882b5abf33574204
+qwen4b,22491,2560,419.877,53.57,15.137,50de840ef69f19cad013659e2a277811ad87c612cd5ffb13d7bc75cb198e679d
+[exit 0]
+
+## Part A.3: Verify committed outputs/followup/course/SHA256SUMS
+$ (cd "$BASE/verify-3e175d4/outputs/followup/course" && shasum -a 256 -c SHA256SUMS)
+cliffs_delta.csv: OK
+cliffs_delta_comparison.csv: OK
+direction_comparison.csv: OK
+direction_summary.csv: OK
+paired_differences.csv: OK
+paired_summary.csv: OK
+paired_summary_comparison.csv: OK
+run.json: OK
+score_changes.csv: OK
+scores.csv: OK
+spearman.csv: OK
+spearman_comparison.csv: OK
+summary.csv: OK
+summary_comparison.csv: OK
+[exit 0]
+
+## Part A.4: Verify committed outputs/followup/E9/SHA256SUMS
+$ (cd "$BASE/verify-3e175d4/outputs/followup/E9" && shasum -a 256 -c SHA256SUMS)
+flow_comparison.csv: OK
+paired_differences.csv: OK
+run.json: OK
+scores.csv: OK
+summary.csv: OK
+summary_by_condition.csv: OK
+[exit 0]
+
+## Part A.5: Confirm verify-3e175d4 has no local data/ cache
+$ test ! -e "$BASE/verify-3e175d4/data" && echo "data/ absent (cache-free)"
+data/ absent (cache-free)
+[exit 0]
+
+## Part A.6: Verify published full summary.csv against full/run.json (per docs/followup/full.md, no vectors)
+$ cd "$BASE/verify-3e175d4" && uv run --frozen python - <<'PY'
+import csv, json
+from pathlib import Path
+root = Path('outputs/followup/full')
+runs = json.loads((root/'run.json').read_text())['runs']
+rows = list(csv.DictReader((root/'summary.csv').open()))
+assert [row['model'] for row in rows] == list(runs)
+for row in rows:
+    r = runs[row['model']]
+    blocks = list(r['blocks'].values())
+    n = sum(b['rows'] for b in blocks)
+    seconds = sum(b['inference_seconds'] for b in blocks)
+    peak = max(s['gpu_peak_allocated_bytes'] for s in r['sessions'])
+    assert len(blocks) == 703 and n == 22491
+    assert row['vectors_sha256'] == r['vectors_sha256']
+    assert row['inference_seconds'] == f'{seconds:.3f}'
+    assert row['rows_per_second'] == f'{n/seconds:.2f}'
+    assert row['peak_GiB'] == f'{peak/2**30:.3f}'
+    print(row)
+PY
+Using CPython 3.12.13
+Creating virtual environment at: .venv
+Installed 42 packages in 1.03s
+{'model': 'minilm', 'rows': '22491', 'dimension': '384', 'inference_seconds': '16.601', 'rows_per_second': '1354.83', 'peak_GiB': '0.089', 'vectors_sha256': 'fbb26b2107e82410c970b9f3d643e84ee744bf99cddc4ee7fad30a922391792e'}
+{'model': 'bge', 'rows': '22491', 'dimension': '768', 'inference_seconds': '26.885', 'rows_per_second': '836.57', 'peak_GiB': '0.417', 'vectors_sha256': '7a87857068309e55e60eacc5278fec80817d2c56e62fb10a44e1e9f0c971fcdd'}
+{'model': 'qwen06b', 'rows': '22491', 'dimension': '1024', 'inference_seconds': '124.366', 'rows_per_second': '180.85', 'peak_GiB': '2.240', 'vectors_sha256': 'd5e249eb5c5117a9e884c9d9b279876b4ffc311d23a0fc7e882b5abf33574204'}
+{'model': 'qwen4b', 'rows': '22491', 'dimension': '2560', 'inference_seconds': '419.877', 'rows_per_second': '53.57', 'peak_GiB': '15.137', 'vectors_sha256': '50de840ef69f19cad013659e2a277811ad87c612cd5ffb13d7bc75cb198e679d'}
+[exit 0]
+
+## Part A.7: Cache-free verify for course (per docs/followup/course.md)
+$ cd "$BASE/verify-3e175d4" && uv run --frozen python -m diversity.followup.course --verify
+Pairs with the same direction in the frozen and FP32 results
+  n=300 tfidf   pairwise         90/90, increased 7 -> 7
+  n=300 tfidf   nearest_neighbor 90/90, increased 0 -> 0
+  n=300 tfidf   vendi            90/90, increased 0 -> 0
+  n=600 tfidf   pairwise         90/90, increased 18 -> 18
+  n=600 tfidf   nearest_neighbor 90/90, increased 0 -> 0
+  n=600 tfidf   vendi            90/90, increased 0 -> 0
+  n=300 minilm  pairwise         90/90, increased 22 -> 22
+  n=300 minilm  nearest_neighbor 90/90, increased 0 -> 0
+  n=300 minilm  vendi            90/90, increased 1 -> 1
+  n=600 minilm  pairwise         90/90, increased 36 -> 36
+  n=600 minilm  nearest_neighbor 90/90, increased 0 -> 0
+  n=600 minilm  vendi            90/90, increased 0 -> 0
+  n=300 bge     pairwise         90/90, increased 32 -> 32
+  n=300 bge     nearest_neighbor 90/90, increased 0 -> 0
+  n=300 bge     vendi            90/90, increased 1 -> 1
+  n=600 bge     pairwise         90/90, increased 38 -> 38
+  n=600 bge     nearest_neighbor 90/90, increased 0 -> 0
+  n=600 bge     vendi            90/90, increased 0 -> 0
+  n=300 qwen    pairwise         90/90, increased 40 -> 40
+  n=300 qwen    nearest_neighbor 90/90, increased 0 -> 0
+  n=300 qwen    vendi            90/90, increased 0 -> 0
+  n=600 qwen    pairwise         90/90, increased 42 -> 42
+  n=600 qwen    nearest_neighbor 90/90, increased 0 -> 0
+  n=600 qwen    vendi            90/90, increased 0 -> 0
+  n=300 qwen4b  pairwise         90/90, increased 42 -> 42
+  n=300 qwen4b  nearest_neighbor 90/90, increased 0 -> 0
+  n=300 qwen4b  vendi            90/90, increased 1 -> 1
+  n=600 qwen4b  pairwise         90/90, increased 48 -> 48
+  n=600 qwen4b  nearest_neighbor 90/90, increased 0 -> 0
+  n=600 qwen4b  vendi            90/90, increased 1 -> 1
+Verified 11700 scores and 12 tables from 780 subsets
+[exit 0]
+
+## Part A.8: Cache-free verify for E9 (per docs/followup/course.md)
+$ cd "$BASE/verify-3e175d4" && uv run --frozen python -m diversity.followup.e9 --verify
+Pairs whose mean pairwise distance increased, out of 180
+  qwen     128 dimensions: frozen 83, FP32 83, same direction 180
+  qwen     256 dimensions: frozen 84, FP32 84, same direction 180
+  qwen     512 dimensions: frozen 84, FP32 84, same direction 180
+  qwen    1024 dimensions: frozen 82, FP32 82, same direction 180
+  qwen4b   128 dimensions: frozen 95, FP32 95, same direction 180
+  qwen4b   256 dimensions: frozen 89, FP32 89, same direction 180
+  qwen4b   512 dimensions: frozen 88, FP32 88, same direction 180
+  qwen4b  1024 dimensions: frozen 84, FP32 86, same direction 178
+  qwen4b  2048 dimensions: frozen 85, FP32 85, same direction 180
+  qwen4b  2560 dimensions: frozen 90, FP32 90, same direction 180
+Verified 4800 scores and 4 tables, 1680 full-dimension rows match both flows
+[exit 0]
+
+## Part A.9: Recompute TF-IDF from freshly fetched raw CLINC150 (per docs/followup/course.md)
+$ cd "$BASE/verify-3e175d4" && uv run --frozen python -m diversity.followup.course --tfidf-only && shasum -a 256 data/raw/*
+TF-IDF: 2340 scores and 5 tables match outputs/extension-4b
+TF-IDF: 2340 scores and 5 tables match outputs/followup/course
+36923c3705a59e08fe9c3883d8bc2dd966ef93e22cb78ac41171782a698d56e0  data/raw/data_full.json
+b947b579d3b8e74b06f93b01083d8efaff2888b43a3e362533bd88a6e1211b3a  data/raw/domains.json
+[exit 0]
+
+## Part A.10: Run full unittest suite at 3e175d4
+$ cd "$BASE/verify-3e175d4" && uv run --frozen python -m unittest discover -s tests -v
+test_cliffs_delta_orientation_and_ties (test_data_metrics_analysis.AnalysisTests.test_cliffs_delta_orientation_and_ties) ... ok
+test_paired_tolerance_and_proportions (test_data_metrics_analysis.AnalysisTests.test_paired_tolerance_and_proportions) ... ok
+test_spearman_monotonic_inverse_ties_and_constant (test_data_metrics_analysis.AnalysisTests.test_spearman_monotonic_inverse_ties_and_constant) ... ok
+test_cleaning_decisions_and_provenance (test_data_metrics_analysis.DataTests.test_cleaning_decisions_and_provenance) ... ok
+test_common_vector_population (test_data_metrics_analysis.DataTests.test_common_vector_population) ... ok
+test_eigenvalue_boundaries (test_data_metrics_analysis.MetricTests.test_eigenvalue_boundaries) ... ok
+test_gram_requirements_and_float64 (test_data_metrics_analysis.MetricTests.test_gram_requirements_and_float64) ... ok
+test_orthogonal_and_identical_vectors (test_data_metrics_analysis.MetricTests.test_orthogonal_and_identical_vectors) ... ok
+test_partial_duplicates_and_self_exclusion (test_data_metrics_analysis.MetricTests.test_partial_duplicates_and_self_exclusion) ... ok
+test_all_600_conditions_and_pollution (test_extension.ExtensionTests.test_all_600_conditions_and_pollution) ... ok
+test_benchmark_selection_and_bad_model_outputs (test_extension.ExtensionTests.test_benchmark_selection_and_bad_model_outputs) ... ok
+test_summary_keeps_sizes_and_duplicate_baseline_ids_separate (test_extension.ExtensionTests.test_summary_keeps_sizes_and_duplicate_baseline_ids_separate) ... ok
+test_pairwise_matches_scalar_mean_over_distinct_positions (test_followup_course.CourseTests.test_pairwise_matches_scalar_mean_over_distinct_positions) ... ok
+test_pairwise_two_unit_vectors (test_followup_course.CourseTests.test_pairwise_two_unit_vectors) ... ok
+test_positions_empty_samples (test_followup_course.CourseTests.test_positions_empty_samples) ... ok
+test_positions_preserves_sample_order_and_duplicates (test_followup_course.CourseTests.test_positions_preserves_sample_order_and_duplicates) ... ok
+test_positions_rejects_missing_id (test_followup_course.CourseTests.test_positions_rejects_missing_id) ... ok
+test_prefix_matches_scalar_normalization_without_mutating_input (test_followup_course.CourseTests.test_prefix_matches_scalar_normalization_without_mutating_input) ... ok
+test_prefix_rejects_out_of_range_dimension (test_followup_course.CourseTests.test_prefix_rejects_out_of_range_dimension) ... ok
+test_prefix_rejects_zero_or_nonfinite_truncated_row (test_followup_course.CourseTests.test_prefix_rejects_zero_or_nonfinite_truncated_row) ... ok
+test_accepts_nvidia_l4 (test_followup_encode.CheckGpuTests.test_accepts_nvidia_l4) ... ok
+test_rejects_other_device_names (test_followup_encode.CheckGpuTests.test_rejects_other_device_names) ... ok
+test_normalizes_in_float64 (test_followup_encode.NormalizeTests.test_normalizes_in_float64) ... ok
+test_rejects_invalid_inputs (test_followup_encode.NormalizeTests.test_rejects_invalid_inputs) ... ok
+test_cls_rejects_padding_at_first_position (test_followup_encode.PoolTests.test_cls_rejects_padding_at_first_position) ... ok
+test_pooling_against_scalar_reference (test_followup_encode.PoolTests.test_pooling_against_scalar_reference) ... ok
+test_rejects_empty_mask_rows (test_followup_encode.PoolTests.test_rejects_empty_mask_rows) ... ok
+test_rejects_invalid_inputs (test_followup_encode.PoolTests.test_rejects_invalid_inputs) ... ok
+test_exactly_100_rows_keeps_every_id_in_order (test_followup_encode.SelectIdsTests.test_exactly_100_rows_keeps_every_id_in_order) ... ok
+test_rejects_fewer_than_100_rows (test_followup_encode.SelectIdsTests.test_rejects_fewer_than_100_rows) ... ok
+test_selects_length_quantiles_in_order (test_followup_encode.SelectIdsTests.test_selects_length_quantiles_in_order) ... ok
+test_rejects_invalid_rows (test_followup_full.OrderedIdsTests.test_rejects_invalid_rows) ... ok
+test_sorts_by_word_count_then_character_count_then_id (test_followup_full.OrderedIdsTests.test_sorts_by_word_count_then_character_count_then_id) ... ok
+test_accepts_valid_model_and_norm_within_tolerance (test_followup_full.VerifyModelTests.test_accepts_valid_model_and_norm_within_tolerance) ... ok
+test_checks_both_hashes_against_file_bytes (test_followup_full.VerifyModelTests.test_checks_both_hashes_against_file_bytes) ... ok
+test_rejects_invalid_vectors_with_matching_hashes (test_followup_full.VerifyModelTests.test_rejects_invalid_vectors_with_matching_hashes) ... ok
+test_rejects_unexpected_id_order (test_followup_full.VerifyModelTests.test_rejects_unexpected_id_order) ... ok
+test_distributions_duplicates_and_recorded_pairs (test_sampling.SamplingTests.test_distributions_duplicates_and_recorded_pairs) ... ok
+test_formal_coverage_and_nonoverlapping_seeds (test_sampling.SamplingTests.test_formal_coverage_and_nonoverlapping_seeds) ... ok
+test_pair_validation_rejects_invalid_provenance (test_sampling.SamplingTests.test_pair_validation_rejects_invalid_provenance) ... ok
+test_population_and_condition_errors (test_sampling.SamplingTests.test_population_and_condition_errors) ... ok
+test_reproducible_distinct_seeds_and_integer_levels (test_sampling.SamplingTests.test_reproducible_distinct_seeds_and_integer_levels) ... ok
+
+----------------------------------------------------------------------
+Ran 42 tests in 1.709s
+
+OK
+[exit 0]
+
+## Part A.11: Locked runtime versions and clean working tree check (verify-3e175d4)
+$ cd "$BASE/verify-3e175d4" && uv run --frozen python -c 'import os, sys, platform; from importlib.metadata import version; pkgs = ["numpy", "scipy", "pandas", "scikit-learn", "torch", "transformers", "sentence-transformers", "huggingface-hub", "tokenizers", "safetensors", "matplotlib"]; print("python:", sys.version.split()[0]); print("platform:", platform.platform()); print("logical_cpus:", os.cpu_count()); print("packages:", ", ".join(f"{p}=={version(p)}" for p in pkgs))' && git status --short
+python: 3.12.13
+platform: macOS-27.3-arm64-arm-64bit
+logical_cpus: 8
+packages: numpy==2.5.5, scipy==1.18.1, pandas==3.1.2, scikit-learn==1.10.0, torch==2.15.0, transformers==4.57.6, sentence-transformers==5.7.0, huggingface-hub==0.36.2, tokenizers==0.22.2, safetensors==0.8.0, matplotlib==3.11.2
+[exit 0]
+
+## Part B.1: Clean clone (--no-local) and checkout ffbc7df
+$ git clone --no-local . "$BASE/replay-ffbc7df" && cd "$BASE/replay-ffbc7df" && git checkout --detach ffbc7df && git rev-parse HEAD && git status --short && ls -1 outputs/followup
+正拓製到「/tmp/sdm-replay.BxwT1M/replay-ffbc7df」...
+HEAD 目前位於 ffbc7df feat: verify downloaded L4 blocks and summarize encoding records
+ffbc7dfd8990ff28dd1157bfafb3837586e1bcd5
+P2
+P2-L4
+[exit 0]
+
+## Part B.2: Symlink read-only local vector caches only (no data/raw)
+$ mkdir -p "$BASE/replay-ffbc7df/data/followup" && ln -s "$SRC_REPO/data/followup/clinc150-fp32" "$BASE/replay-ffbc7df/data/followup/clinc150-fp32" && ln -s "$SRC_REPO/data/extension-vectors" "$BASE/replay-ffbc7df/data/extension-vectors" && ln -s "$SRC_REPO/data/vectors" "$BASE/replay-ffbc7df/data/vectors" && ls -1 "$BASE/replay-ffbc7df/data" && ls -1 "$BASE/replay-ffbc7df/data/followup" && test ! -e "$BASE/replay-ffbc7df/data/raw" && echo "data/raw absent before run"
+extension-vectors
+followup
+vectors
+clinc150-fp32
+data/raw absent before run
+[exit 0]
+
+## Part B.3: Replay full_summary at ffbc7df (fetches raw CLINC150, verifies all 703 blocks per model)
+$ cd "$BASE/replay-ffbc7df" && uv run --frozen python -m diversity.followup.full_summary && shasum -a 256 data/raw/* && (cd outputs/followup/full && shasum -a 256 -c SHA256SUMS && cat summary.csv)
+Using CPython 3.12.13
+Creating virtual environment at: .venv
+Installed 42 packages in 361ms
+36923c3705a59e08fe9c3883d8bc2dd966ef93e22cb78ac41171782a698d56e0  data/raw/data_full.json
+b947b579d3b8e74b06f93b01083d8efaff2888b43a3e362533bd88a6e1211b3a  data/raw/domains.json
+run.json: OK
+summary.csv: OK
+model,rows,dimension,inference_seconds,rows_per_second,peak_GiB,vectors_sha256
+minilm,22491,384,16.601,1354.83,0.089,fbb26b2107e82410c970b9f3d643e84ee744bf99cddc4ee7fad30a922391792e
+bge,22491,768,26.885,836.57,0.417,7a87857068309e55e60eacc5278fec80817d2c56e62fb10a44e1e9f0c971fcdd
+qwen06b,22491,1024,124.366,180.85,2.240,d5e249eb5c5117a9e884c9d9b279876b4ffc311d23a0fc7e882b5abf33574204
+qwen4b,22491,2560,419.877,53.57,15.137,50de840ef69f19cad013659e2a277811ad87c612cd5ffb13d7bc75cb198e679d
+[exit 0]
+
+## Part B.4: Verify cached FP32 vectors via docs/followup/full.md snippet
+$ cd "$BASE/replay-ffbc7df" && uv run --frozen python - <<'PY'
+from pathlib import Path
+from diversity.data import read_json
+from diversity.followup.full import MODELS, load_corpus, ordered_ids, verify_model
+ids = ordered_ids(load_corpus())
+runs = read_json(Path("outputs/followup/full/run.json"))["runs"]
+for key, config in MODELS.items():
+    directory = Path("data/followup/clinc150-fp32") / key
+    assert read_json(directory / "run.json") == runs[key]
+    values = verify_model(directory, ids, config["dimension"])
+    print(key, values.shape, runs[key]["vectors_sha256"])
+PY
+minilm (22491, 384) fbb26b2107e82410c970b9f3d643e84ee744bf99cddc4ee7fad30a922391792e
+bge (22491, 768) 7a87857068309e55e60eacc5278fec80817d2c56e62fb10a44e1e9f0c971fcdd
+qwen06b (22491, 1024) d5e249eb5c5117a9e884c9d9b279876b4ffc311d23a0fc7e882b5abf33574204
+qwen4b (22491, 2560) 50de840ef69f19cad013659e2a277811ad87c612cd5ffb13d7bc75cb198e679d
+[exit 0]
+
+## Part B.5: Replay course at ffbc7df
+$ cd "$BASE/replay-ffbc7df" && uv run --frozen python -m diversity.followup.course && (cd outputs/followup/course && shasum -a 256 -c SHA256SUMS)
+tfidf: 780 subsets, 10.8 s
+minilm: 780 subsets, 10.0 s
+bge: 780 subsets, 10.9 s
+qwen: 780 subsets, 11.3 s
+qwen4b: 780 subsets, 13.4 s
+Pairs with the same direction in the frozen and FP32 results
+  n=300 tfidf   pairwise         90/90, increased 7 -> 7
+  n=300 tfidf   nearest_neighbor 90/90, increased 0 -> 0
+  n=300 tfidf   vendi            90/90, increased 0 -> 0
+  n=600 tfidf   pairwise         90/90, increased 18 -> 18
+  n=600 tfidf   nearest_neighbor 90/90, increased 0 -> 0
+  n=600 tfidf   vendi            90/90, increased 0 -> 0
+  n=300 minilm  pairwise         90/90, increased 22 -> 22
+  n=300 minilm  nearest_neighbor 90/90, increased 0 -> 0
+  n=300 minilm  vendi            90/90, increased 1 -> 1
+  n=600 minilm  pairwise         90/90, increased 36 -> 36
+  n=600 minilm  nearest_neighbor 90/90, increased 0 -> 0
+  n=600 minilm  vendi            90/90, increased 0 -> 0
+  n=300 bge     pairwise         90/90, increased 32 -> 32
+  n=300 bge     nearest_neighbor 90/90, increased 0 -> 0
+  n=300 bge     vendi            90/90, increased 1 -> 1
+  n=600 bge     pairwise         90/90, increased 38 -> 38
+  n=600 bge     nearest_neighbor 90/90, increased 0 -> 0
+  n=600 bge     vendi            90/90, increased 0 -> 0
+  n=300 qwen    pairwise         90/90, increased 40 -> 40
+  n=300 qwen    nearest_neighbor 90/90, increased 0 -> 0
+  n=300 qwen    vendi            90/90, increased 0 -> 0
+  n=600 qwen    pairwise         90/90, increased 42 -> 42
+  n=600 qwen    nearest_neighbor 90/90, increased 0 -> 0
+  n=600 qwen    vendi            90/90, increased 0 -> 0
+  n=300 qwen4b  pairwise         90/90, increased 42 -> 42
+  n=300 qwen4b  nearest_neighbor 90/90, increased 0 -> 0
+  n=300 qwen4b  vendi            90/90, increased 1 -> 1
+  n=600 qwen4b  pairwise         90/90, increased 48 -> 48
+  n=600 qwen4b  nearest_neighbor 90/90, increased 0 -> 0
+  n=600 qwen4b  vendi            90/90, increased 1 -> 1
+Saved 11700 scores to outputs/followup/course
+cliffs_delta.csv: OK
+cliffs_delta_comparison.csv: OK
+direction_comparison.csv: OK
+direction_summary.csv: OK
+paired_differences.csv: OK
+paired_summary.csv: OK
+paired_summary_comparison.csv: OK
+run.json: OK
+score_changes.csv: OK
+scores.csv: OK
+spearman.csv: OK
+spearman_comparison.csv: OK
+summary.csv: OK
+summary_comparison.csv: OK
+[exit 0]
+
+## Part B.6: Self-verify freshly generated course at ffbc7df
+$ cd "$BASE/replay-ffbc7df" && uv run --frozen python -m diversity.followup.course --verify
+Pairs with the same direction in the frozen and FP32 results
+  n=300 tfidf   pairwise         90/90, increased 7 -> 7
+  n=300 tfidf   nearest_neighbor 90/90, increased 0 -> 0
+  n=300 tfidf   vendi            90/90, increased 0 -> 0
+  n=600 tfidf   pairwise         90/90, increased 18 -> 18
+  n=600 tfidf   nearest_neighbor 90/90, increased 0 -> 0
+  n=600 tfidf   vendi            90/90, increased 0 -> 0
+  n=300 minilm  pairwise         90/90, increased 22 -> 22
+  n=300 minilm  nearest_neighbor 90/90, increased 0 -> 0
+  n=300 minilm  vendi            90/90, increased 1 -> 1
+  n=600 minilm  pairwise         90/90, increased 36 -> 36
+  n=600 minilm  nearest_neighbor 90/90, increased 0 -> 0
+  n=600 minilm  vendi            90/90, increased 0 -> 0
+  n=300 bge     pairwise         90/90, increased 32 -> 32
+  n=300 bge     nearest_neighbor 90/90, increased 0 -> 0
+  n=300 bge     vendi            90/90, increased 1 -> 1
+  n=600 bge     pairwise         90/90, increased 38 -> 38
+  n=600 bge     nearest_neighbor 90/90, increased 0 -> 0
+  n=600 bge     vendi            90/90, increased 0 -> 0
+  n=300 qwen    pairwise         90/90, increased 40 -> 40
+  n=300 qwen    nearest_neighbor 90/90, increased 0 -> 0
+  n=300 qwen    vendi            90/90, increased 0 -> 0
+  n=600 qwen    pairwise         90/90, increased 42 -> 42
+  n=600 qwen    nearest_neighbor 90/90, increased 0 -> 0
+  n=600 qwen    vendi            90/90, increased 0 -> 0
+  n=300 qwen4b  pairwise         90/90, increased 42 -> 42
+  n=300 qwen4b  nearest_neighbor 90/90, increased 0 -> 0
+  n=300 qwen4b  vendi            90/90, increased 1 -> 1
+  n=600 qwen4b  pairwise         90/90, increased 48 -> 48
+  n=600 qwen4b  nearest_neighbor 90/90, increased 0 -> 0
+  n=600 qwen4b  vendi            90/90, increased 1 -> 1
+Verified 11700 scores and 12 tables from 780 subsets
+[exit 0]
+
+## Part B.7: Replay E9 at ffbc7df
+$ cd "$BASE/replay-ffbc7df" && uv run --frozen python -m diversity.followup.e9 && (cd outputs/followup/E9 && shasum -a 256 -c SHA256SUMS)
+frozen qwen: 240 subsets, 0.6 s
+frozen qwen4b: 240 subsets, 1.9 s
+fp32 qwen: 240 subsets, 0.6 s
+fp32 qwen4b: 240 subsets, 2.1 s
+Pairs whose mean pairwise distance increased, out of 180
+  qwen     128 dimensions: frozen 83, FP32 83, same direction 180
+  qwen     256 dimensions: frozen 84, FP32 84, same direction 180
+  qwen     512 dimensions: frozen 84, FP32 84, same direction 180
+  qwen    1024 dimensions: frozen 82, FP32 82, same direction 180
+  qwen4b   128 dimensions: frozen 95, FP32 95, same direction 180
+  qwen4b   256 dimensions: frozen 89, FP32 89, same direction 180
+  qwen4b   512 dimensions: frozen 88, FP32 88, same direction 180
+  qwen4b  1024 dimensions: frozen 84, FP32 86, same direction 178
+  qwen4b  2048 dimensions: frozen 85, FP32 85, same direction 180
+  qwen4b  2560 dimensions: frozen 90, FP32 90, same direction 180
+Saved 4800 scores to outputs/followup/E9
+flow_comparison.csv: OK
+paired_differences.csv: OK
+run.json: OK
+scores.csv: OK
+summary.csv: OK
+summary_by_condition.csv: OK
+[exit 0]
+
+## Part B.8: Self-verify freshly generated E9 at ffbc7df
+$ cd "$BASE/replay-ffbc7df" && uv run --frozen python -m diversity.followup.e9 --verify
+Pairs whose mean pairwise distance increased, out of 180
+  qwen     128 dimensions: frozen 83, FP32 83, same direction 180
+  qwen     256 dimensions: frozen 84, FP32 84, same direction 180
+  qwen     512 dimensions: frozen 84, FP32 84, same direction 180
+  qwen    1024 dimensions: frozen 82, FP32 82, same direction 180
+  qwen4b   128 dimensions: frozen 95, FP32 95, same direction 180
+  qwen4b   256 dimensions: frozen 89, FP32 89, same direction 180
+  qwen4b   512 dimensions: frozen 88, FP32 88, same direction 180
+  qwen4b  1024 dimensions: frozen 84, FP32 86, same direction 178
+  qwen4b  2048 dimensions: frozen 85, FP32 85, same direction 180
+  qwen4b  2560 dimensions: frozen 90, FP32 90, same direction 180
+Verified 4800 scores and 4 tables, 1680 full-dimension rows match both flows
+[exit 0]
+
+## Part B.9: Locked runtime versions and tracked working tree check (replay-ffbc7df)
+$ cd "$BASE/replay-ffbc7df" && uv run --frozen python -c 'import os, sys, platform; from importlib.metadata import version; pkgs = ["numpy", "scipy", "pandas", "scikit-learn", "torch", "transformers", "sentence-transformers", "huggingface-hub", "tokenizers", "safetensors", "matplotlib"]; print("python:", sys.version.split()[0]); print("platform:", platform.platform()); print("logical_cpus:", os.cpu_count()); print("packages:", ", ".join(f"{p}=={version(p)}" for p in pkgs))' && git status --short --untracked-files=no
+python: 3.12.13
+platform: macOS-27.3-arm64-arm-64bit
+logical_cpus: 8
+packages: numpy==2.5.5, scipy==1.18.1, pandas==3.1.2, scikit-learn==1.10.0, torch==2.15.0, transformers==4.57.6, sentence-transformers==5.7.0, huggingface-hub==0.36.2, tokenizers==0.22.2, safetensors==0.8.0, matplotlib==3.11.2
+[exit 0]
+
+## Part C.1: Compare every CSV, SHA256SUMS, and run.json across full, course, and E9
+$ cd "$BASE" && "$BASE/verify-3e175d4/.venv/bin/python" - <<'PY'
+import csv, hashlib, json
+from pathlib import Path
+import numpy as np
+
+ref_root = Path("verify-3e175d4/outputs/followup")
+rep_root = Path("replay-ffbc7df/outputs/followup")
+
+def sha256_file(p):
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+def flatten_diff(a, b, prefix=""):
+    diffs = []
+    if type(a) is not type(b):
+        diffs.append((prefix, a, b))
+    elif isinstance(a, dict):
+        for k in sorted(set(a) | set(b)):
+            p = f"{prefix}.{k}" if prefix else str(k)
+            if k not in a:
+                diffs.append((p, "<MISSING>", b[k]))
+            elif k not in b:
+                diffs.append((p, a[k], "<MISSING>"))
+            else:
+                diffs.extend(flatten_diff(a[k], b[k], p))
+    elif isinstance(a, list):
+        if len(a) != len(b):
+            diffs.append((prefix, f"len={len(a)}", f"len={len(b)}"))
+        else:
+            for i, (x, y) in enumerate(zip(a, b)):
+                diffs.extend(flatten_diff(x, y, f"{prefix}[{i}]"))
+    else:
+        if a != b:
+            diffs.append((prefix, a, b))
+    return diffs
+
+total_csvs = 0
+identical_csvs = 0
+
+for pkg in ("full", "course", "E9"):
+    print(f"=== Package: outputs/followup/{pkg} ===")
+    ref_dir = ref_root / pkg
+    rep_dir = rep_root / pkg
+    ref_files = sorted(p.name for p in ref_dir.iterdir() if p.is_file())
+    rep_files = sorted(p.name for p in rep_dir.iterdir() if p.is_file())
+    assert ref_files == rep_files, f"File list mismatch in {pkg}: {ref_files} vs {rep_files}"
+    print(f"File count: {len(ref_files)} (exact filename set match)")
+
+    for name in ref_files:
+        rf = ref_dir / name
+        pf = rep_dir / name
+        r_sha = sha256_file(rf)
+        p_sha = sha256_file(pf)
+        same = (rf.read_bytes() == pf.read_bytes())
+        if name.endswith(".csv"):
+            total_csvs += 1
+            if same:
+                identical_csvs += 1
+                print(f"  [CSV IDENTICAL] {name}  sha256={p_sha}")
+            else:
+                print(f"  [CSV DIFFERS]   {name}  ref={r_sha}  rep={p_sha}")
+                with rf.open() as f1, pf.open() as f2:
+                    rows1 = list(csv.DictReader(f1))
+                    rows2 = list(csv.DictReader(f2))
+                print(f"    rows: ref={len(rows1)} rep={len(rows2)}")
+                max_abs = 0.0
+                max_rel = 0.0
+                text_diffs = 0
+                num_diffs = 0
+                out_of_tol = 0
+                for idx, (row1, row2) in enumerate(zip(rows1, rows2)):
+                    for col in row1:
+                        v1, v2 = row1[col], row2[col]
+                        if v1 != v2:
+                            try:
+                                x1, x2 = float(v1), float(v2)
+                                ad = abs(x1 - x2)
+                                rd = ad / max(abs(x1), abs(x2), 1e-300)
+                                max_abs = max(max_abs, ad)
+                                max_rel = max(max_rel, rd)
+                                num_diffs += 1
+                                if not np.isclose(x2, x1, atol=1e-10, rtol=1e-8, equal_nan=True):
+                                    out_of_tol += 1
+                            except ValueError:
+                                text_diffs += 1
+                print(f"    num_diffs={num_diffs} text_diffs={text_diffs} max_abs={max_abs:.3e} max_rel={max_rel:.3e} out_of_tol={out_of_tol}")
+        else:
+            status = "IDENTICAL" if same else "DIFFERS"
+            print(f"  [META {status:9s}] {name}  ref={r_sha}  rep={p_sha}")
+
+    # Structured diff of run.json
+    r_json = json.loads((ref_dir / "run.json").read_text(encoding="utf-8"))
+    p_json = json.loads((rep_dir / "run.json").read_text(encoding="utf-8"))
+    diffs = flatten_diff(r_json, p_json)
+    print(f"  run.json structured diffs ({len(diffs)} field(s)):")
+    for k, v1, v2 in diffs:
+        print(f"    {k}: 3e175d4={v1!r} | ffbc7df={v2!r}")
+    if "environment" in r_json:
+        env_diffs = flatten_diff(r_json["environment"], p_json["environment"], "environment")
+        print(f"  environment diffs: {len(env_diffs)}")
+        for k, v1, v2 in env_diffs:
+            print(f"    {k}: 3e175d4={v1!r} | ffbc7df={v2!r}")
+    print()
+
+print(f"SUMMARY: {identical_csvs}/{total_csvs} CSV files bitwise identical across full, course, and E9")
+PY
+=== Package: outputs/followup/full ===
+File count: 3 (exact filename set match)
+  [META IDENTICAL] SHA256SUMS  ref=d2ef9ea483aa6bfd45acac3d65cdad72270220debda772e744337bfc247baacc  rep=d2ef9ea483aa6bfd45acac3d65cdad72270220debda772e744337bfc247baacc
+  [META IDENTICAL] run.json  ref=fc971e49e17364de480b2a5e307740a5ecf71cebd91119d8bcf6d7c9d86630db  rep=fc971e49e17364de480b2a5e307740a5ecf71cebd91119d8bcf6d7c9d86630db
+  [CSV IDENTICAL] summary.csv  sha256=2d00becd45e92a20626ebb248b1afc3b8ee8b02575abd7413583a2523cdbfabf
+  run.json structured diffs (0 field(s)):
+
+=== Package: outputs/followup/course ===
+File count: 15 (exact filename set match)
+  [META DIFFERS  ] SHA256SUMS  ref=4e598de5d05de3393099b8167a714d71e6ff0be7b054acb9a83880c501b2dd09  rep=e75e9ca0480429d1504eef68f35cf8ed1f3d142b4f43f050569031542e1530dd
+  [CSV IDENTICAL] cliffs_delta.csv  sha256=2c3941c63e01caa027e97ffff5c35201336088d11d9c23494dff67927f6aaebc
+  [CSV IDENTICAL] cliffs_delta_comparison.csv  sha256=b50aff6b67ce018d53391a34f712c58a8d6bcf6a97fc883193d7879624f80876
+  [CSV IDENTICAL] direction_comparison.csv  sha256=f664a5381785d0abaad5628d5d54265406d68e4654fc9e4b98ef4861030f3a71
+  [CSV IDENTICAL] direction_summary.csv  sha256=c2a8c154a30541b843328cb35efbf4196ab69de5d92ea4aeecaa16ae26c5b2fb
+  [CSV IDENTICAL] paired_differences.csv  sha256=09f29ce78a9206042a742f4ea000e15171a5dfade57bf3f4a2e8b97e8d7b6863
+  [CSV IDENTICAL] paired_summary.csv  sha256=3815b8797476722700f7ddb160142e1ec1fab18c51ce7c25207a14b7bb515a39
+  [CSV IDENTICAL] paired_summary_comparison.csv  sha256=5a5c3cbac429994dab5b29409e0af84e5221b89c78ccf1bac665479827a8a990
+  [META DIFFERS  ] run.json  ref=0241f0cb377d0749b35c4d5e86e3e47895b0ff94f32dde3ddb78df266b6a2fc2  rep=295efa14e92515274e91529cab763014ff42978eef08f504fbb3e0ed879c27a2
+  [CSV IDENTICAL] score_changes.csv  sha256=1bdc634ed6510bc1e58ade336b936688407ea927bb3c0336a59cab65aff6aed2
+  [CSV IDENTICAL] scores.csv  sha256=9be6438eac26833cb7e70017b20b78adbdbd7b6ce08db76260f58ab7e5b922f5
+  [CSV IDENTICAL] spearman.csv  sha256=83de6ad79c3738281565b4c12689e5e0cd862f5fcb7c9be7c84b34a7c61948de
+  [CSV IDENTICAL] spearman_comparison.csv  sha256=17b2b6dffe3058c92e898750c38cd7f145b49a360308d9fe63bc36daf9589f2e
+  [CSV IDENTICAL] summary.csv  sha256=a8aaf7ebcc0cfdc08a08576b79a5e528aaa5958d33cb499edeb4f7ab420c7b23
+  [CSV IDENTICAL] summary_comparison.csv  sha256=3de627f96df699e9db8dd36fb5d070938ace555ea0c1d6bcb5533d4a6157c5ca
+  run.json structured diffs (11 field(s)):
+    git_commit: 3e175d4='f95ff6309a7e26fa33d99bf681294290dd6fd45a' | ffbc7df='ffbc7dfd8990ff28dd1157bfafb3837586e1bcd5'
+    peak_rss_bytes: 3e175d4=1474101248 | ffbc7df=2117746688
+    seconds.bge: 3e175d4=11.000046750006732 | ffbc7df=10.922998208960053
+    seconds.load_and_validate: 3e175d4=0.5810679169953801 | ffbc7df=0.5299996670219116
+    seconds.minilm: 3e175d4=10.194396707986016 | ffbc7df=10.027010249963496
+    seconds.qwen: 3e175d4=11.674252707976848 | ffbc7df=11.344674499996472
+    seconds.qwen4b: 3e175d4=14.025348249997478 | ffbc7df=13.377120084012859
+    seconds.tfidf: 3e175d4=10.980600624985527 | ffbc7df=10.796275499975309
+    seconds.total: 3e175d4=58.976518417010084 | ffbc7df=57.509613250033
+    seconds.write_and_summarize: 3e175d4=0.5206332500092685 | ffbc7df=0.5111815000418574
+    started_utc: 3e175d4='2026-12-23T11:49:22.547258+00:00' | ffbc7df='2026-12-23T11:54:26.174920+00:00'
+  environment diffs: 0
+
+=== Package: outputs/followup/E9 ===
+File count: 7 (exact filename set match)
+  [META DIFFERS  ] SHA256SUMS  ref=da788c33226e2a9cb6e5d7770007e7ba58b97c81f79ec86e7af0f0ec2bb82636  rep=d9f8812c4a14bcdd5a47c91af1b214a94f3e547f972e5c8e6779f59cc60d9a26
+  [CSV IDENTICAL] flow_comparison.csv  sha256=f70a963031a091290ae116b351bfeffd21843b19344b0a5defb250aeb4a82ce0
+  [CSV IDENTICAL] paired_differences.csv  sha256=a2799d6c5f45aee83b5018e3027fe44597bc12ce5a15e4032fbb4a193515c3d0
+  [META DIFFERS  ] run.json  ref=8b47480fb88017f6605bed1832c48967ffa013b32c710766cedc723cf47aeec1  rep=a74c1cfe3d94aac05078682839c9d61735c82588ac9757406daec93132e3fbda
+  [CSV IDENTICAL] scores.csv  sha256=71bd8c99045ec2d599d02da2763ac52e0848ed6d1375c8fae7da9862ac6ccbd3
+  [CSV IDENTICAL] summary.csv  sha256=8992fbfcd727cde86cca6b544aca01ce81730018fe09ab0bdd4937520f8a67ec
+  [CSV IDENTICAL] summary_by_condition.csv  sha256=262452d7fb4f5a2781bfe8a36c6a4a00bbe08e56d91242f74ee4affeb5b1952b
+  run.json structured diffs (10 field(s)):
+    git_commit: 3e175d4='968c6502381aa64e440d070c24826ccf59ffa2a9' | ffbc7df='ffbc7dfd8990ff28dd1157bfafb3837586e1bcd5'
+    input_sha256.outputs/followup/course/SHA256SUMS: 3e175d4='4e598de5d05de3393099b8167a714d71e6ff0be7b054acb9a83880c501b2dd09' | ffbc7df='e75e9ca0480429d1504eef68f35cf8ed1f3d142b4f43f050569031542e1530dd'
+    peak_rss_bytes: 3e175d4=1683554304 | ffbc7df=1827635200
+    seconds.fp32_qwen: 3e175d4=0.6287195409531705 | ffbc7df=0.6227522089611739
+    seconds.fp32_qwen4b: 3e175d4=2.1775215830421075 | ffbc7df=2.0873892920208164
+    seconds.frozen_qwen: 3e175d4=0.5840125000104308 | ffbc7df=0.5860580420121551
+    seconds.frozen_qwen4b: 3e175d4=1.9069875829736702 | ffbc7df=1.893445875030011
+    seconds.load_and_validate: 3e175d4=0.3246414589812048 | ffbc7df=0.3252122910344042
+    seconds.total: 3e175d4=5.9076824999647215 | ffbc7df=5.821661166031845
+    started_utc: 3e175d4='2026-12-23T11:50:29.386981+00:00' | ffbc7df='2026-12-23T11:55:26.183214+00:00'
+  environment diffs: 0
+
+SUMMARY: 19/19 CSV files bitwise identical across full, course, and E9
+[exit 0]
+
