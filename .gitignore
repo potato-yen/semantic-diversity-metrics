@@ -90,3 +90,12 @@ docs/tmp/
 !/outputs/followup/E9/scores.csv
 !/outputs/followup/E9/summary.csv
 !/outputs/followup/E9/summary_by_condition.csv
+
+!/outputs/followup/E8/
+/outputs/followup/E8/*
+!/outputs/followup/E8/rows.csv
+!/outputs/followup/E8/exclusions.csv
+!/outputs/followup/E8/subdomains.csv
+!/outputs/followup/E8/domains.csv
+!/outputs/followup/E8/run.json
+!/outputs/followup/E8/SHA256SUMS
