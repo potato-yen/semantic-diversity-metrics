@@ -85,3 +85,11 @@ WOS-46985 取 [Mendeley v6](https://doi.org/10.17632/9rw3vkcfy4.6)，WebOfScienc
 只編碼與凍結版逐位元相符的 22,491 筆清洗語料。四個模型各一次，使用上述 L4、FP32 與 P2-L4 的同一環境、版本及 pooling。依空白詞數、字元數、ID 遞增排序全部語句，固定 batch 8，每 32 句一塊，最後一塊保留餘數。四者共用同一份有序 ID。無抽樣或亂數種子。Colab 只編碼與驗證快取，本機依 ID 對齊。每塊檢查雜湊、維度、Float64、有限與單位長度，續跑不得混合設定或輸入。保留每模型向量與執行紀錄，向量僅存本機。只供既有 780 份清單與 E9 使用，未啟動步驟 1、2。
 
 CPU 測試介面 diversity.followup.full.ordered_ids(rows) 接受含 id、text 的字典序列，回傳依上述順序的 ID list，空集合、重複 ID、空白 ID 或文字拋 ValueError。此純函式可測小樣本，正式入口另檢查筆數與語料雜湊。verify_model(directory, ids, dimension) 核對目錄內的 row_ids.json（有序 ID list）與 vectors.npy（Float64 二維單位向量）及 run.json 的 vectors_sha256、ids_sha256（檔案位元組），錯誤拋 ValueError。容差為絕對 1e−10。
+
+## 凍結 780 份子集重算與 E9
+
+全量快取通過驗證後，沿用凍結整合版的全部 780 筆清單與 ID 順序，以 (sample_size, subset_id) 為鍵。逐條重播 C 的位置、移除及來源 ID。TF-IDF 從固定 CLINC150 原始檔清洗後依 diversity.vectors.TFIDF 重建，另四種表示按全量 ID 取向量。沿用原三分數、配對方向、平均與樣本標準差、Spearman、Cliff’s delta，按原分組報告，不產生新基底。逐組比較新舊方向及各規模趨勢，舊新差異只解釋為編碼流程差異。
+
+E9 使用相同清單，分別使用凍結與全量 Qwen 快取，維度如步驟 0。每個維度各自重做列 L2，按 C 配對統計上升數及比例。完整維度須與各自流程的平均成對分數及方向一致。兩項均保存逐組分數與配對結果供無 GPU 者重算。
+
+CPU 測試介面 diversity.followup.course.positions(samples, index) 依每筆字典的 id 取索引，回傳 list，保留順序與複本，缺 ID 拋 ValueError。diversity.followup.e9.prefix(vectors, d) 回傳前 d 維重新正規化的 Float64 二維陣列，不改輸入，非正或超過原維度、截短後零向量或非有限值拋 ValueError。pairwise(vectors) 對單位向量回傳平均成對餘弦距離。
