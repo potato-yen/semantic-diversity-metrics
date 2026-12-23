@@ -7,7 +7,7 @@
 - 執行程式版本為 `e6aae93ba75d9364c6e8833e78ead90f2efc90d3`，當時 Git 工作區乾淨。CLINC150 版本為 `828f8093932c8fe6ca7936c3d2e52903b1c523de`。MiniLM 版本為 `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`。
 - 使用 Pilot 審查通過的同一份共同抽樣母體及向量快取。清洗規則、向量快取檔案雜湊、模型、抽樣條件及數值容差均與 Pilot 設定相符。正式實驗種子為 2000–2389，Pilot 種子為 1000–1038。
 - 執行環境為 Apple M1、16 GiB 記憶體、macOS arm64、Python 3.12.13。鎖檔雜湊、完整套件版本、資料及向量雜湊與設定可在 [run.json](../outputs/formal/run.json) 查閱。
-- 原始 Pilot 輸出仍在 `outputs/pilot/`。另已將完整 Pilot 輸出、企劃書、Pilot 報告與環境鎖檔存入[封存檔](../outputs/archive/pilot-cde8fc4.tar.gz)，並以 [SHA-256](../outputs/archive/pilot-cde8fc4.tar.gz.sha256) 校驗。封存內的八個 Pilot 結果檔均與原始檔逐位元一致。
+- 原始 Pilot 輸出保存在本機 `outputs/pilot/`，並以該資料夾的 `SHA256SUMS` 校驗。當時的企劃書、Pilot 報告與環境鎖檔見 commit `cde8fc4`。
 
 | 實驗 | 條件數 | 子集數 | 原始分數 |
 | --- | ---: | ---: | ---: |
