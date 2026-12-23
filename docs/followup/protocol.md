@@ -79,3 +79,9 @@ WOS-46985 取 [Mendeley v6](https://doi.org/10.17632/9rw3vkcfy4.6)，WebOfScienc
 - [ ] **A. WOS 的 TF-IDF 擬合範圍。** 建議用排除矛盾標籤、≤256 token 後的可用語料（約 20,917 篇），與其他表示的母體一致。也可以用全部 46,985 篇。
 - [ ] **B. 向量檔要不要公開。** 向量太大，不進 git。只公開雜湊值與重建程式已可重跑；若想讓沒有 GPU 的人也能驗證，可另放 Zenodo 或 Hugging Face。
 - [ ] **C. 是否啟動步驟 1。** 步驟 0 完成、規格進版控、100 句試跑回報後再決定。確認前不執行任何正式實驗。
+
+## CLINC150 課程延伸全量編碼（2026-12-23 核准）
+
+只編碼與凍結版逐位元相符的 22,491 筆清洗語料。四個模型各一次，使用上述 L4、FP32 與 P2-L4 的同一環境、版本及 pooling。依空白詞數、字元數、ID 遞增排序全部語句，固定 batch 8，每 32 句一塊，最後一塊保留餘數。四者共用同一份有序 ID。無抽樣或亂數種子。Colab 只編碼與驗證快取，本機依 ID 對齊。每塊檢查雜湊、維度、Float64、有限與單位長度，續跑不得混合設定或輸入。保留每模型向量與執行紀錄，向量僅存本機。只供既有 780 份清單與 E9 使用，未啟動步驟 1、2。
+
+CPU 測試介面 diversity.followup.full.ordered_ids(rows) 接受含 id、text 的字典序列，回傳依上述順序的 ID list，空集合、重複 ID、空白 ID 或文字拋 ValueError。此純函式可測小樣本，正式入口另檢查筆數與語料雜湊。verify_model(directory, ids, dimension) 核對目錄內的 row_ids.json（有序 ID list）與 vectors.npy（Float64 二維單位向量）及 run.json 的 vectors_sha256、ids_sha256（檔案位元組），錯誤拋 ValueError。容差為絕對 1e−10。
