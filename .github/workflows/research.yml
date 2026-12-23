@@ -16,7 +16,7 @@ jobs:
           git ls-files -z '*SHA256SUMS' | while IFS= read -r -d '' file; do
             (cd "$(dirname "$file")" && sha256sum --check SHA256SUMS)
           done
-      - name: Unit tests and offline statistics
+      - name: Unit tests and vector-free checks
         run: |
           uv sync --frozen
           source .venv/bin/activate
@@ -24,3 +24,7 @@ jobs:
           python -m diversity.followup.course --verify
           python -m diversity.followup.e9 --verify
           python -m diversity.followup.wos --verify
+          for e in E1 E4 E5; do
+            python -m diversity.followup.explore "$e" --verify
+          done
+          python -m diversity.followup.simulation --verify
