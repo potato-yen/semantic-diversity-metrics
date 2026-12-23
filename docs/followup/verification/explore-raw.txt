@@ -1,0 +1,685 @@
+# Independent Replay Log: E1, E4, E5 (Frozen v1-fp16 Exploration)
+Date (UTC): 2026-12-23T12:29:30Z
+Host OS/Arch: Darwin arm64
+Environment flags: CUDA_VISIBLE_DEVICES="" (CPU-only; data/followup forbidden and absent)
+Temp base: /tmp/sdm-explore-replay.IR5lrQ
+
+## Tool versions
+$ git --version && uv --version && shasum --version
+git version 2.98.0
+uv 0.14.0 (5fa93ac02 2026-12-17 aarch64-apple-darwin)
+6.02
+[exit 0]
+
+## Part A.1: Clean clone (--no-local) and checkout 7d19172
+$ (git clone --no-local . "$BASE/verify-7d19172" && cd "$BASE/verify-7d19172" && git -c advice.detachedHead=false checkout --detach 7d19172 && git rev-parse HEAD && git status --short)
+正拓製到「/tmp/sdm-explore-replay.IR5lrQ/verify-7d19172」...
+HEAD 目前位於 7d19172 docs: publish E7 historical replay generated from e95f75b
+7d191720be2e5477fa5d7391435962d524bf7500
+[exit 0]
+
+## Part A.2: Confirm verify-7d19172 has no local data/ cache
+$ test ! -e "$BASE/verify-7d19172/data" && echo "data/ absent (cache-free)"
+data/ absent (cache-free)
+[exit 0]
+
+## Part A.3: Verify committed SHA256SUMS for E1, E4, E5 at 7d19172
+$ for e in E1 E4 E5; do echo "=== $e ==="; (cd "$BASE/verify-7d19172/outputs/followup/$e" && shasum -a 256 -c SHA256SUMS) || exit $?; done
+=== E1 ===
+paired_differences.csv: OK
+run.json: OK
+scores.csv: OK
+summary.csv: OK
+summary_by_condition.csv: OK
+totals.csv: OK
+=== E4 ===
+agreement.csv: OK
+pairs.csv: OK
+ratio.csv: OK
+run.json: OK
+scores.csv: OK
+=== E5 ===
+concentration.jsonl: OK
+concentration_by_size.csv: OK
+concentration_pairs.csv: OK
+concentration_summary.csv: OK
+concentration_totals.csv: OK
+run.json: OK
+scores.csv: OK
+selection.csv: OK
+selection.jsonl: OK
+selection_summary.csv: OK
+[exit 0]
+
+## Part A.4: Cache-free --verify for E1, E4, E5 at 7d19172 (per docs/followup/explore.md)
+$ (cd "$BASE/verify-7d19172" && for e in E1 E4 E5; do echo "=== $e --verify ==="; uv run --frozen python -m diversity.followup.explore $e --verify || exit $?; done)
+=== E1 --verify ===
+Using CPython 3.12.13
+Creating virtual environment at: .venv
+Installed 42 packages in 1.04s
+  raw      pairwise         increased 325/900
+  raw      nearest_neighbor increased 0/900
+  raw      vendi            increased 4/900
+  raw      q2               increased 236/900
+  raw      qinf             increased 338/900
+  centered pairwise         increased 190/900
+  centered nearest_neighbor increased 0/900
+  centered vendi            increased 0/900
+  centered q2               increased 62/900
+  centered qinf             increased 259/900
+Verified 2400 score rows and 4 tables in outputs/followup/E1
+=== E4 --verify ===
+  raw      tfidf   agreement 0.850 [0.794, 0.900], kappa 0.499, rho 0.783
+  centered tfidf   agreement 0.761 [0.694, 0.822], kappa 0.190, rho 0.540
+  raw      minilm  agreement 0.900 [0.856, 0.939], kappa 0.771, rho 0.885
+  centered minilm  agreement 0.678 [0.617, 0.733], kappa 0.188, rho 0.359
+  raw      bge     agreement 0.978 [0.956, 0.994], kappa 0.953, rho 0.995
+  centered bge     agreement 0.689 [0.628, 0.750], kappa 0.219, rho 0.411
+  raw      qwen    agreement 0.972 [0.944, 0.994], kappa 0.944, rho 0.994
+  centered qwen    agreement 0.733 [0.667, 0.800], kappa 0.302, rho 0.498
+  raw      qwen4b  agreement 0.972 [0.950, 0.994], kappa 0.944, rho 0.990
+  centered qwen4b  agreement 0.644 [0.578, 0.711], kappa 0.150, rho 0.301
+  raw      all     agreement 0.934 [0.919, 0.950], kappa 0.859, rho nan
+  centered all     agreement 0.701 [0.670, 0.731], kappa 0.208, rho nan
+Verified 7800 score rows and 3 tables in outputs/followup/E4
+=== E5 --verify ===
+  one source above even copies, pairwise         71/300
+  one source above even copies, nearest_neighbor 300/300
+  one source above even copies, vendi            0/300
+  one source above even copies, q2               45/300
+  one source above even copies, qinf             77/300
+  random   none    mean extra copies 1.05
+  raw      tfidf   mean extra copies 0.00
+  raw      minilm  mean extra copies 3.93
+  raw      bge     mean extra copies 8.00
+  raw      qwen    mean extra copies 8.07
+  raw      qwen4b  mean extra copies 8.42
+  centered tfidf   mean extra copies 0.00
+  centered minilm  mean extra copies 1.53
+  centered bge     mean extra copies 1.53
+  centered qwen    mean extra copies 1.63
+  centered qwen4b  mean extra copies 1.27
+Verified 1200 score rows and 6 tables in outputs/followup/E5
+[exit 0]
+
+## Part A.5: Confirm verify-7d19172 still has no data/ after --verify
+$ test ! -e "$BASE/verify-7d19172/data" && echo "data/ still absent after --verify"
+data/ still absent after --verify
+[exit 0]
+
+## Part A.6: Recompute TF-IDF via --tfidf-only for E1, E4, E5 at 7d19172 (per docs/followup/explore.md)
+$ (cd "$BASE/verify-7d19172" && for e in E1 E4 E5; do echo "=== $e --tfidf-only ==="; uv run --frozen python -m diversity.followup.explore $e --tfidf-only || exit $?; done)
+=== E1 --tfidf-only ===
+tfidf: 240 subsets, 17.8 s
+TF-IDF: 480 score rows and 3 tables match outputs/followup/E1
+=== E4 --tfidf-only ===
+tfidf: 780 subsets, 59.9 s
+TF-IDF: 1560 score rows and 3 tables match outputs/followup/E4
+=== E5 --tfidf-only ===
+tfidf: 60 bases and 60 pools, 10.3 s
+TF-IDF: 240 score rows and 5 tables match outputs/followup/E5
+[exit 0]
+
+## Part A.7: Confirm verify-7d19172 data/ only has raw/ (no vectors, extension-vectors, or followup) and verify raw SHA-256
+$ (cd "$BASE/verify-7d19172" && ls -1 data && test ! -e data/vectors && test ! -e data/extension-vectors && test ! -e data/followup && shasum -a 256 data/raw/data_full.json data/raw/domains.json)
+raw
+36923c3705a59e08fe9c3883d8bc2dd966ef93e22cb78ac41171782a698d56e0  data/raw/data_full.json
+b947b579d3b8e74b06f93b01083d8efaff2888b43a3e362533bd88a6e1211b3a  data/raw/domains.json
+[exit 0]
+
+## Part A.8: Run full unittest suite at 7d19172
+$ (cd "$BASE/verify-7d19172" && uv run --frozen python -m unittest discover -s tests -v)
+test_cliffs_delta_orientation_and_ties (test_data_metrics_analysis.AnalysisTests.test_cliffs_delta_orientation_and_ties) ... ok
+test_paired_tolerance_and_proportions (test_data_metrics_analysis.AnalysisTests.test_paired_tolerance_and_proportions) ... ok
+test_spearman_monotonic_inverse_ties_and_constant (test_data_metrics_analysis.AnalysisTests.test_spearman_monotonic_inverse_ties_and_constant) ... ok
+test_cleaning_decisions_and_provenance (test_data_metrics_analysis.DataTests.test_cleaning_decisions_and_provenance) ... ok
+test_common_vector_population (test_data_metrics_analysis.DataTests.test_common_vector_population) ... ok
+test_eigenvalue_boundaries (test_data_metrics_analysis.MetricTests.test_eigenvalue_boundaries) ... ok
+test_gram_requirements_and_float64 (test_data_metrics_analysis.MetricTests.test_gram_requirements_and_float64) ... ok
+test_orthogonal_and_identical_vectors (test_data_metrics_analysis.MetricTests.test_orthogonal_and_identical_vectors) ... ok
+test_partial_duplicates_and_self_exclusion (test_data_metrics_analysis.MetricTests.test_partial_duplicates_and_self_exclusion) ... ok
+test_center_uses_supplied_mean_and_rejects_zero_row (test_explore.ExploreTests.test_center_uses_supplied_mean_and_rejects_zero_row) ... ok
+test_e1_scores_on_raw_and_centered_rows (test_explore.ExploreTests.test_e1_scores_on_raw_and_centered_rows) ... ok
+test_e1_unequal_spectrum_distinguishes_vendi_orders (test_explore.ExploreTests.test_e1_unequal_spectrum_distinguishes_vendi_orders) ... ok
+test_e4_common_direction_rayleigh_ratio (test_explore.ExploreTests.test_e4_common_direction_rayleigh_ratio) ... ok
+test_e4_direction_agreement_and_kappa (test_explore.ExploreTests.test_e4_direction_agreement_and_kappa) ... ok
+test_e5_p2_replacement_controls_and_concentration (test_explore.ExploreTests.test_e5_p2_replacement_controls_and_concentration) ... ok
+test_all_600_conditions_and_pollution (test_extension.ExtensionTests.test_all_600_conditions_and_pollution) ... ok
+test_benchmark_selection_and_bad_model_outputs (test_extension.ExtensionTests.test_benchmark_selection_and_bad_model_outputs) ... ok
+test_summary_keeps_sizes_and_duplicate_baseline_ids_separate (test_extension.ExtensionTests.test_summary_keeps_sizes_and_duplicate_baseline_ids_separate) ... ok
+test_pairwise_matches_scalar_mean_over_distinct_positions (test_followup_course.CourseTests.test_pairwise_matches_scalar_mean_over_distinct_positions) ... ok
+test_pairwise_two_unit_vectors (test_followup_course.CourseTests.test_pairwise_two_unit_vectors) ... ok
+test_positions_empty_samples (test_followup_course.CourseTests.test_positions_empty_samples) ... ok
+test_positions_preserves_sample_order_and_duplicates (test_followup_course.CourseTests.test_positions_preserves_sample_order_and_duplicates) ... ok
+test_positions_rejects_missing_id (test_followup_course.CourseTests.test_positions_rejects_missing_id) ... ok
+test_prefix_matches_scalar_normalization_without_mutating_input (test_followup_course.CourseTests.test_prefix_matches_scalar_normalization_without_mutating_input) ... ok
+test_prefix_rejects_out_of_range_dimension (test_followup_course.CourseTests.test_prefix_rejects_out_of_range_dimension) ... ok
+test_prefix_rejects_zero_or_nonfinite_truncated_row (test_followup_course.CourseTests.test_prefix_rejects_zero_or_nonfinite_truncated_row) ... ok
+test_accepts_nvidia_l4 (test_followup_encode.CheckGpuTests.test_accepts_nvidia_l4) ... ok
+test_rejects_other_device_names (test_followup_encode.CheckGpuTests.test_rejects_other_device_names) ... ok
+test_normalizes_in_float64 (test_followup_encode.NormalizeTests.test_normalizes_in_float64) ... ok
+test_rejects_invalid_inputs (test_followup_encode.NormalizeTests.test_rejects_invalid_inputs) ... ok
+test_cls_rejects_padding_at_first_position (test_followup_encode.PoolTests.test_cls_rejects_padding_at_first_position) ... ok
+test_pooling_against_scalar_reference (test_followup_encode.PoolTests.test_pooling_against_scalar_reference) ... ok
+test_rejects_empty_mask_rows (test_followup_encode.PoolTests.test_rejects_empty_mask_rows) ... ok
+test_rejects_invalid_inputs (test_followup_encode.PoolTests.test_rejects_invalid_inputs) ... ok
+test_exactly_100_rows_keeps_every_id_in_order (test_followup_encode.SelectIdsTests.test_exactly_100_rows_keeps_every_id_in_order) ... ok
+test_rejects_fewer_than_100_rows (test_followup_encode.SelectIdsTests.test_rejects_fewer_than_100_rows) ... ok
+test_selects_length_quantiles_in_order (test_followup_encode.SelectIdsTests.test_selects_length_quantiles_in_order) ... ok
+test_rejects_invalid_rows (test_followup_full.OrderedIdsTests.test_rejects_invalid_rows) ... ok
+test_sorts_by_word_count_then_character_count_then_id (test_followup_full.OrderedIdsTests.test_sorts_by_word_count_then_character_count_then_id) ... ok
+test_accepts_valid_model_and_norm_within_tolerance (test_followup_full.VerifyModelTests.test_accepts_valid_model_and_norm_within_tolerance) ... ok
+test_checks_both_hashes_against_file_bytes (test_followup_full.VerifyModelTests.test_checks_both_hashes_against_file_bytes) ... ok
+test_rejects_invalid_vectors_with_matching_hashes (test_followup_full.VerifyModelTests.test_rejects_invalid_vectors_with_matching_hashes) ... ok
+test_rejects_unexpected_id_order (test_followup_full.VerifyModelTests.test_rejects_unexpected_id_order) ... ok
+test_distributions_duplicates_and_recorded_pairs (test_sampling.SamplingTests.test_distributions_duplicates_and_recorded_pairs) ... ok
+test_formal_coverage_and_nonoverlapping_seeds (test_sampling.SamplingTests.test_formal_coverage_and_nonoverlapping_seeds) ... ok
+test_pair_validation_rejects_invalid_provenance (test_sampling.SamplingTests.test_pair_validation_rejects_invalid_provenance) ... ok
+test_population_and_condition_errors (test_sampling.SamplingTests.test_population_and_condition_errors) ... ok
+test_reproducible_distinct_seeds_and_integer_levels (test_sampling.SamplingTests.test_reproducible_distinct_seeds_and_integer_levels) ... ok
+test_e2_exhaustive_identity_expectation_and_linear_variance (test_simulation.SimulationTests.test_e2_exhaustive_identity_expectation_and_linear_variance) ... ok
+test_e3_e6_historical_and_formal_denominators (test_simulation.SimulationTests.test_e3_e6_historical_and_formal_denominators) ... ok
+test_e7_stratified_base_and_shared_simulation_columns (test_simulation.SimulationTests.test_e7_stratified_base_and_shared_simulation_columns) ... ok
+test_e8_quota_counts_after_filtering (test_wos.WosTests.test_e8_quota_counts_after_filtering) ... ok
+test_ineligible_first_occurrence_blocks_later_cross_label_duplicate (test_wos.WosTests.test_ineligible_first_occurrence_blocks_later_cross_label_duplicate) ... ok
+test_modes_use_all_rows_and_break_ties_independently (test_wos.WosTests.test_modes_use_all_rows_and_break_ties_independently) ... ok
+test_normalization_first_occurrence_and_token_boundary (test_wos.WosTests.test_normalization_first_occurrence_and_token_boundary) ... ok
+
+----------------------------------------------------------------------
+Ran 55 tests in 1.829s
+
+OK
+[exit 0]
+
+## Part A.9: Locked runtime versions and clean working tree check (verify-7d19172)
+$ (cd "$BASE/verify-7d19172" && uv run --frozen python -c 'import os, sys, platform; from importlib.metadata import version; pkgs = ["numpy", "pandas", "scipy", "scikit-learn", "sentence-transformers", "transformers", "torch", "matplotlib", "tokenizers"]; print("python:", sys.version.split()[0]); print("platform:", platform.platform()); print("logical_cpus:", os.cpu_count()); print("packages:", ", ".join(f"{p}=={version(p)}" for p in pkgs))' && git status --short)
+python: 3.12.13
+platform: macOS-27.3-arm64-arm-64bit
+logical_cpus: 8
+packages: numpy==2.5.5, pandas==3.1.2, scipy==1.18.1, scikit-learn==1.10.0, sentence-transformers==5.7.0, transformers==4.57.6, torch==2.15.0, matplotlib==3.11.2, tokenizers==0.22.2
+[exit 0]
+
+## Part B.1: Clean clone (--no-local) and checkout e95f75b
+$ (git clone --no-local . "$BASE/replay-e95f75b" && cd "$BASE/replay-e95f75b" && git -c advice.detachedHead=false checkout --detach e95f75b && git rev-parse HEAD && git status --short)
+正拓製到「/tmp/sdm-explore-replay.IR5lrQ/replay-e95f75b」...
+HEAD 目前位於 e95f75b feat: replay paired replacements, calibration and reversal intervals
+e95f75bb12a895ec3cb60b888154c8f2834271e1
+[exit 0]
+
+## Part B.2: Confirm replay-e95f75b has no data/ or outputs/followup/{E1,E4,E5} before setup
+$ (cd "$BASE/replay-e95f75b" && test ! -e data && test ! -e outputs/followup/E1 && test ! -e outputs/followup/E4 && test ! -e outputs/followup/E5 && echo "data/ and outputs/followup/{E1,E4,E5} absent before setup")
+data/ and outputs/followup/{E1,E4,E5} absent before setup
+[exit 0]
+
+## Part B.3: Confirm code/docs/lock parity between e95f75b and 7d19172
+$ (cd "$BASE/verify-7d19172" && git diff --stat e95f75b 7d19172 && echo "--- code/docs/lock diff ---" && git diff --stat e95f75b 7d19172 -- diversity tests docs pyproject.toml uv.lock)
+ outputs/followup/E1/SHA256SUMS                |     6 +
+ outputs/followup/E1/paired_differences.csv    |  9001 ++++
+ outputs/followup/E1/run.json                  |    87 +
+ outputs/followup/E1/scores.csv                |  2401 +
+ outputs/followup/E1/summary.csv               |    51 +
+ outputs/followup/E1/summary_by_condition.csv  |   301 +
+ outputs/followup/E1/totals.csv                |    11 +
+ outputs/followup/E2/SHA256SUMS                |     7 +
+ outputs/followup/E2/bases.jsonl               |    60 +
+ outputs/followup/E2/expectation.csv           |   901 +
+ outputs/followup/E2/pairs.csv                 |   901 +
+ outputs/followup/E2/replay.csv                |   181 +
+ outputs/followup/E2/run.json                  |    84 +
+ outputs/followup/E2/simulations.csv           |   901 +
+ outputs/followup/E2/summary.csv               |    31 +
+ outputs/followup/E3/SHA256SUMS                |     9 +
+ outputs/followup/E3/bases.jsonl               |    60 +
+ outputs/followup/E3/formula_error.csv         |    31 +
+ outputs/followup/E3/formula_summary.csv       |     3 +
+ outputs/followup/E3/predictions.csv           |  1801 +
+ outputs/followup/E3/replay.csv                |   541 +
+ outputs/followup/E3/run.json                  |    85 +
+ outputs/followup/E3/selections.jsonl          |    60 +
+ outputs/followup/E3/simulations.csv           |   901 +
+ outputs/followup/E3/summary.csv               |    31 +
+ outputs/followup/E4/SHA256SUMS                |     5 +
+ outputs/followup/E4/agreement.csv             |    13 +
+ outputs/followup/E4/pairs.csv                 |  1801 +
+ outputs/followup/E4/ratio.csv                 |    11 +
+ outputs/followup/E4/run.json                  |    86 +
+ outputs/followup/E4/scores.csv                |  7801 +++
+ outputs/followup/E5/SHA256SUMS                |    10 +
+ outputs/followup/E5/concentration.jsonl       |    60 +
+ outputs/followup/E5/concentration_by_size.csv |   251 +
+ outputs/followup/E5/concentration_pairs.csv   |  7501 +++
+ outputs/followup/E5/concentration_summary.csv |   126 +
+ outputs/followup/E5/concentration_totals.csv  |    26 +
+ outputs/followup/E5/run.json                  |    92 +
+ outputs/followup/E5/scores.csv                |  1201 +
+ outputs/followup/E5/selection.csv             |   661 +
+ outputs/followup/E5/selection.jsonl           |    60 +
+ outputs/followup/E5/selection_summary.csv     |    12 +
+ outputs/followup/E6/SHA256SUMS                |     6 +
+ outputs/followup/E6/errors.csv                |   901 +
+ outputs/followup/E6/predictions.csv           |  1801 +
+ outputs/followup/E6/replay.csv                |   361 +
+ outputs/followup/E6/run.json                  |    84 +
+ outputs/followup/E6/selections.jsonl          |    60 +
+ outputs/followup/E6/summary.csv               |    13 +
+ outputs/followup/E7/SHA256SUMS                |     7 +
+ outputs/followup/E7/bases.jsonl               |    60 +
+ outputs/followup/E7/confidence_intervals.csv  |    13 +
+ outputs/followup/E7/draws.csv                 | 60001 ++++++++++++++++++++++++
+ outputs/followup/E7/pairs.csv                 |   901 +
+ outputs/followup/E7/prediction_intervals.csv  |     3 +
+ outputs/followup/E7/replay.csv                |   181 +
+ outputs/followup/E7/run.json                  |    84 +
+ 57 files changed, 102639 insertions(+)
+--- code/docs/lock diff ---
+[exit 0]
+
+## Part B.4: Read-only link ONLY original repo data/vectors and data/extension-vectors (no data/raw, no data/followup)
+$ (mkdir -p "$BASE/replay-e95f75b/data" && ln -s "$SRC_REPO/data/vectors" "$BASE/replay-e95f75b/data/vectors" && ln -s "$SRC_REPO/data/extension-vectors" "$BASE/replay-e95f75b/data/extension-vectors" && cd "$BASE/replay-e95f75b" && test -L data/vectors && test -L data/extension-vectors && test ! -e data/raw && test ! -e data/followup && ls -1 data && shasum -a 256 data/vectors/tfidf.npz data/vectors/minilm.npy data/vectors/row_ids.json data/vectors/eligible.jsonl data/extension-vectors/bge-cpu/vectors.npy data/extension-vectors/qwen06b-mps/vectors.npy data/extension-vectors/qwen4b-cuda/vectors.npy)
+extension-vectors
+vectors
+732abeebb7be1578c19d235999acab8b663f1cb7d29aa14b1d80f72f329a5a94  data/vectors/tfidf.npz
+6b4be9c12e1be0158e56db94ce4552b1816985dc296e0761ec8742eb5e75fd28  data/vectors/minilm.npy
+84728f53a30a60dec2b7c2f81c1cfc741a60832b3061ff44a165e440274f6839  data/vectors/row_ids.json
+5e5ddc10a7c706256a257ba068f8cf62038f04e01b620f8a454f57fd405a0f37  data/vectors/eligible.jsonl
+6f11d201973e2846888432feae3ff6b540b6def48a768c03dfd243024456e17c  data/extension-vectors/bge-cpu/vectors.npy
+dd6c03c9f1a443ac9e2a160f36435f0d205773474e9bfc193d4eabfa48328e42  data/extension-vectors/qwen06b-mps/vectors.npy
+e658de89aef3d0ab9457ea831ace43c16014168611bbd56f5b87b4f390c3712b  data/extension-vectors/qwen4b-cuda/vectors.npy
+[exit 0]
+
+## Part B.5: Fetch and clean CLINC150 via diversity.data (since data/raw is absent)
+$ (cd "$BASE/replay-e95f75b" && test ! -e data/raw && uv run --frozen python -m diversity.data && shasum -a 256 data/raw/data_full.json data/raw/domains.json && test ! -e data/followup && echo "data/followup absent")
+Using CPython 3.12.13
+Creating virtual environment at: .venv
+Installed 42 packages in 427ms
+CLINC150: 22500 in-scope rows, 22491 after cleaning
+36923c3705a59e08fe9c3883d8bc2dd966ef93e22cb78ac41171782a698d56e0  data/raw/data_full.json
+b947b579d3b8e74b06f93b01083d8efaff2888b43a3e362533bd88a6e1211b3a  data/raw/domains.json
+data/followup absent
+[exit 0]
+
+## Part B.6: Replay E1, E4, E5 at e95f75b (per docs/followup/explore.md)
+$ (cd "$BASE/replay-e95f75b" && for e in E1 E4 E5; do echo "=== $e ==="; uv run --frozen python -m diversity.followup.explore $e || exit $?; done)
+=== E1 ===
+tfidf: 240 subsets, 18.5 s
+minilm: 240 subsets, 12.4 s
+bge: 240 subsets, 12.6 s
+qwen: 240 subsets, 13.3 s
+qwen4b: 240 subsets, 15.1 s
+  raw      pairwise         increased 325/900
+  raw      nearest_neighbor increased 0/900
+  raw      vendi            increased 4/900
+  raw      q2               increased 236/900
+  raw      qinf             increased 338/900
+  centered pairwise         increased 190/900
+  centered nearest_neighbor increased 0/900
+  centered vendi            increased 0/900
+  centered q2               increased 62/900
+  centered qinf             increased 259/900
+Saved 2400 score rows and 4 tables to outputs/followup/E1
+=== E4 ===
+tfidf: 780 subsets, 59.6 s
+minilm: 780 subsets, 52.8 s
+bge: 780 subsets, 46.1 s
+qwen: 780 subsets, 44.3 s
+qwen4b: 780 subsets, 50.5 s
+  raw      tfidf   agreement 0.850 [0.794, 0.900], kappa 0.499, rho 0.783
+  centered tfidf   agreement 0.761 [0.694, 0.822], kappa 0.190, rho 0.540
+  raw      minilm  agreement 0.900 [0.856, 0.939], kappa 0.771, rho 0.885
+  centered minilm  agreement 0.678 [0.617, 0.733], kappa 0.188, rho 0.359
+  raw      bge     agreement 0.978 [0.956, 0.994], kappa 0.953, rho 0.995
+  centered bge     agreement 0.689 [0.628, 0.750], kappa 0.219, rho 0.411
+  raw      qwen    agreement 0.972 [0.944, 0.994], kappa 0.944, rho 0.994
+  centered qwen    agreement 0.733 [0.667, 0.800], kappa 0.302, rho 0.498
+  raw      qwen4b  agreement 0.972 [0.950, 0.994], kappa 0.944, rho 0.990
+  centered qwen4b  agreement 0.644 [0.578, 0.711], kappa 0.150, rho 0.301
+  raw      all     agreement 0.934 [0.919, 0.950], kappa 0.859, rho nan
+  centered all     agreement 0.701 [0.670, 0.731], kappa 0.208, rho nan
+Saved 7800 score rows and 3 tables to outputs/followup/E4
+=== E5 ===
+tfidf: 60 bases and 60 pools, 9.7 s
+minilm: 60 bases and 60 pools, 6.4 s
+bge: 60 bases and 60 pools, 6.7 s
+qwen: 60 bases and 60 pools, 7.1 s
+qwen4b: 60 bases and 60 pools, 8.0 s
+  one source above even copies, pairwise         71/300
+  one source above even copies, nearest_neighbor 300/300
+  one source above even copies, vendi            0/300
+  one source above even copies, q2               45/300
+  one source above even copies, qinf             77/300
+  random   none    mean extra copies 1.05
+  raw      tfidf   mean extra copies 0.00
+  raw      minilm  mean extra copies 3.93
+  raw      bge     mean extra copies 8.00
+  raw      qwen    mean extra copies 8.07
+  raw      qwen4b  mean extra copies 8.42
+  centered tfidf   mean extra copies 0.00
+  centered minilm  mean extra copies 1.53
+  centered bge     mean extra copies 1.53
+  centered qwen    mean extra copies 1.63
+  centered qwen4b  mean extra copies 1.27
+Saved 1200 score rows and 6 tables to outputs/followup/E5
+[exit 0]
+
+## Part B.7: Verify freshly generated SHA256SUMS for E1, E4, E5 at e95f75b
+$ for e in E1 E4 E5; do echo "=== $e ==="; (cd "$BASE/replay-e95f75b/outputs/followup/$e" && shasum -a 256 -c SHA256SUMS) || exit $?; done
+=== E1 ===
+paired_differences.csv: OK
+run.json: OK
+scores.csv: OK
+summary.csv: OK
+summary_by_condition.csv: OK
+totals.csv: OK
+=== E4 ===
+agreement.csv: OK
+pairs.csv: OK
+ratio.csv: OK
+run.json: OK
+scores.csv: OK
+=== E5 ===
+concentration.jsonl: OK
+concentration_by_size.csv: OK
+concentration_pairs.csv: OK
+concentration_summary.csv: OK
+concentration_totals.csv: OK
+run.json: OK
+scores.csv: OK
+selection.csv: OK
+selection.jsonl: OK
+selection_summary.csv: OK
+[exit 0]
+
+## Part B.8: Self-verify freshly generated E1, E4, E5 via --verify and check data/ & git status
+$ (cd "$BASE/replay-e95f75b" && for e in E1 E4 E5; do echo "=== $e --verify ==="; uv run --frozen python -m diversity.followup.explore $e --verify || exit $?; done && test ! -e data/followup && ls -1 data && git status --short)
+=== E1 --verify ===
+  raw      pairwise         increased 325/900
+  raw      nearest_neighbor increased 0/900
+  raw      vendi            increased 4/900
+  raw      q2               increased 236/900
+  raw      qinf             increased 338/900
+  centered pairwise         increased 190/900
+  centered nearest_neighbor increased 0/900
+  centered vendi            increased 0/900
+  centered q2               increased 62/900
+  centered qinf             increased 259/900
+Verified 2400 score rows and 4 tables in outputs/followup/E1
+=== E4 --verify ===
+  raw      tfidf   agreement 0.850 [0.794, 0.900], kappa 0.499, rho 0.783
+  centered tfidf   agreement 0.761 [0.694, 0.822], kappa 0.190, rho 0.540
+  raw      minilm  agreement 0.900 [0.856, 0.939], kappa 0.771, rho 0.885
+  centered minilm  agreement 0.678 [0.617, 0.733], kappa 0.188, rho 0.359
+  raw      bge     agreement 0.978 [0.956, 0.994], kappa 0.953, rho 0.995
+  centered bge     agreement 0.689 [0.628, 0.750], kappa 0.219, rho 0.411
+  raw      qwen    agreement 0.972 [0.944, 0.994], kappa 0.944, rho 0.994
+  centered qwen    agreement 0.733 [0.667, 0.800], kappa 0.302, rho 0.498
+  raw      qwen4b  agreement 0.972 [0.950, 0.994], kappa 0.944, rho 0.990
+  centered qwen4b  agreement 0.644 [0.578, 0.711], kappa 0.150, rho 0.301
+  raw      all     agreement 0.934 [0.919, 0.950], kappa 0.859, rho nan
+  centered all     agreement 0.701 [0.670, 0.731], kappa 0.208, rho nan
+Verified 7800 score rows and 3 tables in outputs/followup/E4
+=== E5 --verify ===
+  one source above even copies, pairwise         71/300
+  one source above even copies, nearest_neighbor 300/300
+  one source above even copies, vendi            0/300
+  one source above even copies, q2               45/300
+  one source above even copies, qinf             77/300
+  random   none    mean extra copies 1.05
+  raw      tfidf   mean extra copies 0.00
+  raw      minilm  mean extra copies 3.93
+  raw      bge     mean extra copies 8.00
+  raw      qwen    mean extra copies 8.07
+  raw      qwen4b  mean extra copies 8.42
+  centered tfidf   mean extra copies 0.00
+  centered minilm  mean extra copies 1.53
+  centered bge     mean extra copies 1.53
+  centered qwen    mean extra copies 1.63
+  centered qwen4b  mean extra copies 1.27
+Verified 1200 score rows and 6 tables in outputs/followup/E5
+extension-vectors
+processed
+raw
+vectors
+?? outputs/followup/E1/
+?? outputs/followup/E4/
+?? outputs/followup/E5/
+[exit 0]
+
+## Part B.9: Locked runtime versions (replay-e95f75b)
+$ (cd "$BASE/replay-e95f75b" && uv run --frozen python -c 'import os, sys, platform; from importlib.metadata import version; pkgs = ["numpy", "pandas", "scipy", "scikit-learn", "sentence-transformers", "transformers", "torch", "matplotlib", "tokenizers"]; print("python:", sys.version.split()[0]); print("platform:", platform.platform()); print("logical_cpus:", os.cpu_count()); print("packages:", ", ".join(f"{p}=={version(p)}" for p in pkgs))')
+python: 3.12.13
+platform: macOS-27.3-arm64-arm-64bit
+logical_cpus: 8
+packages: numpy==2.5.5, pandas==3.1.2, scipy==1.18.1, scikit-learn==1.10.0, sentence-transformers==5.7.0, transformers==4.57.6, torch==2.15.0, matplotlib==3.11.2, tokenizers==0.22.2
+[exit 0]
+
+## Part C.1: Compare all CSVs, JSONLs, SHA256SUMS, inputs, environment, and run.json for E1, E4, E5 (7d19172 vs e95f75b)
+$ cd "$BASE/verify-7d19172" && uv run --frozen python - "$BASE/verify-7d19172" "$BASE/replay-e95f75b" <<'PY'
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+ref_root = Path(sys.argv[1])
+rep_root = Path(sys.argv[2])
+
+
+def sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def walk_diff(a, b, prefix=""):
+    diffs = []
+    if type(a) is not type(b):
+        return [(prefix, a, b)]
+    if isinstance(a, dict):
+        for k in sorted(set(a) | set(b)):
+            p = f"{prefix}.{k}" if prefix else k
+            if k not in a:
+                diffs.append((p, "<MISSING>", b[k]))
+            elif k not in b:
+                diffs.append((p, a[k], "<MISSING>"))
+            else:
+                diffs.extend(walk_diff(a[k], b[k], p))
+    elif isinstance(a, list):
+        if len(a) != len(b):
+            diffs.append((prefix, a, b))
+        else:
+            for i, (x, y) in enumerate(zip(a, b)):
+                diffs.extend(walk_diff(x, y, f"{prefix}[{i}]"))
+    elif a != b:
+        diffs.append((prefix, a, b))
+    return diffs
+
+
+def parse_sums(p: Path):
+    out = {}
+    for line in p.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            h, fname = line.split("  ", 1)
+            out[fname] = h
+    return out
+
+
+grand_csv_total = 0
+grand_csv_identical = 0
+grand_jsonl_total = 0
+grand_jsonl_identical = 0
+grand_env_diffs = 0
+grand_input_mismatches = 0
+
+for pkg in ("E1", "E4", "E5"):
+    ref_dir = ref_root / "outputs/followup" / pkg
+    rep_dir = rep_root / "outputs/followup" / pkg
+    ref_files = sorted(p.name for p in ref_dir.iterdir() if p.is_file())
+    rep_files = sorted(p.name for p in rep_dir.iterdir() if p.is_file())
+    assert ref_files == rep_files, f"{pkg} file set mismatch: {ref_files} vs {rep_files}"
+
+    print(f"=== Package: outputs/followup/{pkg} ===")
+    print(f"File count: {len(ref_files)} (exact filename set match)")
+
+    csv_total = csv_identical = 0
+    jsonl_total = jsonl_identical = 0
+
+    for name in ref_files:
+        rf, pf = ref_dir / name, rep_dir / name
+        rh, ph = sha(rf), sha(pf)
+        same = (rf.read_bytes() == pf.read_bytes())
+        if name.endswith(".csv"):
+            csv_total += 1
+            if same:
+                csv_identical += 1
+                print(f"  [CSV   IDENTICAL] {name}  sha256={rh}  bytes={rf.stat().st_size}")
+            else:
+                print(f"  [CSV   DIFFERS  ] {name}  ref={rh}  rep={ph}")
+        elif name.endswith(".jsonl"):
+            jsonl_total += 1
+            if same:
+                jsonl_identical += 1
+                print(f"  [JSONL IDENTICAL] {name}  sha256={rh}  bytes={rf.stat().st_size}")
+            else:
+                print(f"  [JSONL DIFFERS  ] {name}  ref={rh}  rep={ph}")
+        else:
+            tag = "META  IDENTICAL" if same else "META  DIFFERS  "
+            if same:
+                print(f"  [{tag}] {name}  sha256={rh}")
+            else:
+                print(f"  [{tag}] {name}  ref={rh}  rep={ph}")
+
+    grand_csv_total += csv_total
+    grand_csv_identical += csv_identical
+    grand_jsonl_total += jsonl_total
+    grand_jsonl_identical += jsonl_identical
+
+    ref_sums = parse_sums(ref_dir / "SHA256SUMS")
+    rep_sums = parse_sums(rep_dir / "SHA256SUMS")
+    sum_diffs = [
+        (k, ref_sums.get(k), rep_sums.get(k))
+        for k in sorted(set(ref_sums) | set(rep_sums))
+        if ref_sums.get(k) != rep_sums.get(k)
+    ]
+    print(f"SHA256SUMS entry diffs ({len(sum_diffs)}):")
+    for k, rv, pv in sum_diffs:
+        print(f"  {k}: 7d19172={rv} | e95f75b={pv}")
+
+    ref_j = json.loads((ref_dir / "run.json").read_text(encoding="utf-8"))
+    rep_j = json.loads((rep_dir / "run.json").read_text(encoding="utf-8"))
+
+    # Verify all file-based input_sha256 entries against live files in replay-e95f75b
+    live_mismatches = []
+    file_entries = 0
+    for key, expected in sorted(ref_j["input_sha256"].items()):
+        if rep_j["input_sha256"].get(key) != expected:
+            live_mismatches.append((key, expected, rep_j["input_sha256"].get(key)))
+        if key != "clean_corpus_jsonl":
+            file_entries += 1
+            live_hash = sha(rep_root / key)
+            if live_hash != expected:
+                live_mismatches.append((f"live:{key}", expected, live_hash))
+    grand_input_mismatches += len(live_mismatches)
+    if live_mismatches:
+        print(f"input_sha256 MISMATCHES: {live_mismatches}")
+    else:
+        print(
+            f"input_sha256 check: live ({file_entries} files) == 7d19172 == e95f75b "
+            f"({len(ref_j['input_sha256'])}/{len(ref_j['input_sha256'])} exact match)"
+        )
+
+    env_diffs = walk_diff(ref_j["environment"], rep_j["environment"], "environment")
+    grand_env_diffs += len(env_diffs)
+    print(f"environment diffs: {len(env_diffs)}")
+    for p, rv, pv in env_diffs:
+        print(f"  {p}: 7d19172={rv!r} | e95f75b={pv!r}")
+
+    all_diffs = walk_diff(ref_j, rep_j)
+    print(f"run.json structured diffs ({len(all_diffs)} field(s)):")
+    for p, rv, pv in all_diffs:
+        print(f"  {p}: 7d19172={rv!r} | e95f75b={pv!r}")
+    print()
+
+print(
+    f"OVERALL SUMMARY: {grand_csv_identical}/{grand_csv_total} CSV files bitwise identical; "
+    f"{grand_jsonl_identical}/{grand_jsonl_total} JSONL files bitwise identical; "
+    f"input_sha256 mismatches={grand_input_mismatches}; environment diffs={grand_env_diffs}"
+)
+PY
+=== Package: outputs/followup/E1 ===
+File count: 7 (exact filename set match)
+  [META  DIFFERS  ] SHA256SUMS  ref=1b6a0e587f7a92e6aca9490fdc73a1b225bb2a758e3625115b85dd687d143058  rep=bc10d00e8976cbe45b0700f35a7a76fa5aaaf88f2c8d50c0d0d1c25178ac87a3
+  [CSV   IDENTICAL] paired_differences.csv  sha256=76409e2202e951af6d299016174c342388ce95f74f085ac4013afe64538b1bcd  bytes=985942
+  [META  DIFFERS  ] run.json  ref=926c95236996fda643a461196eea0e96cc0a412c09921c98b29f8b2b871d0293  rep=f25bf6f518e9edb408f2b185e6f24110c85cbc224e25ab81bf9cc3d7c5daa31a
+  [CSV   IDENTICAL] scores.csv  sha256=63f256c9514519d1bf88bd463e8c453f4a8d0f8913a84f04042b637536e98825  bytes=406706
+  [CSV   IDENTICAL] summary.csv  sha256=a42b25592e3ba1056d8a9406677c4c7076ed67cfb754c54ada30edee28b59f47  bytes=4363
+  [CSV   IDENTICAL] summary_by_condition.csv  sha256=bba79cc631499aeca18e2780621f9484ac1aec6865226fec820685eaecf92826  bytes=26322
+  [CSV   IDENTICAL] totals.csv  sha256=ccc51b4e7aaa34536226fc1f26111b33958ad78275238d21e6223855ca506a8d  bytes=485
+SHA256SUMS entry diffs (1):
+  run.json: 7d19172=926c95236996fda643a461196eea0e96cc0a412c09921c98b29f8b2b871d0293 | e95f75b=f25bf6f518e9edb408f2b185e6f24110c85cbc224e25ab81bf9cc3d7c5daa31a
+input_sha256 check: live (15 files) == 7d19172 == e95f75b (16/16 exact match)
+environment diffs: 0
+run.json structured diffs (6 field(s)):
+  peak_rss_bytes: 7d19172=1355366400 | e95f75b=1295941632
+  seconds.check_and_summarize: 7d19172=0.7324354170123115 | e95f75b=0.37394050002330914
+  seconds.load_and_validate: 7d19172=0.9003776660538279 | e95f75b=0.9057770409854129
+  seconds.measure: 7d19172=94.71032454102533 | e95f75b=71.88468366704183
+  seconds.total: 7d19172=96.34314075001748 | e95f75b=73.16440362494905
+  started_utc: 7d19172='2026-12-23T12:21:08.965360+00:00' | e95f75b='2026-12-23T12:32:14.524623+00:00'
+
+=== Package: outputs/followup/E4 ===
+File count: 6 (exact filename set match)
+  [META  DIFFERS  ] SHA256SUMS  ref=a3354059f4605bef54906c92ad8e5785f84a676d27bc4c9a0bdbff6d4972aee7  rep=514d8a71aefd1c756cd63c8bff3ed57476c3ae72d8b4b6b97e775b7d50fea52f
+  [CSV   IDENTICAL] agreement.csv  sha256=1b0d26edb36e71a0dd7974e33958c553724fd318a8c3a10393691c2d3330be86  bytes=1776
+  [CSV   IDENTICAL] pairs.csv  sha256=9c61890a24e5649d556ec01583aeeea432008b2074391b5c2f306173338980ab  bytes=262633
+  [CSV   IDENTICAL] ratio.csv  sha256=e5b98aa93a7898f6078f774e95ce65bcb57bd7465d864cc746efd12e47acbe15  bytes=780
+  [META  DIFFERS  ] run.json  ref=16df52f4234211cfce1d0577bcc188972da4743e8680a3a30d4323397c9f5dac  rep=edfcac29a970cfef6573de67fe8332f79e093fafb8803e0501487c7fb18b54a3
+  [CSV   IDENTICAL] scores.csv  sha256=d20c6656186f2eb3bb8d275ddb9e4cab2d7b0b66b68b01998882d6185d460c05  bytes=1288514
+SHA256SUMS entry diffs (1):
+  run.json: 7d19172=16df52f4234211cfce1d0577bcc188972da4743e8680a3a30d4323397c9f5dac | e95f75b=edfcac29a970cfef6573de67fe8332f79e093fafb8803e0501487c7fb18b54a3
+input_sha256 check: live (15 files) == 7d19172 == e95f75b (16/16 exact match)
+environment diffs: 0
+run.json structured diffs (6 field(s)):
+  peak_rss_bytes: 7d19172=1356660736 | e95f75b=1356988416
+  seconds.check_and_summarize: 7d19172=0.4975695420289412 | e95f75b=0.6474215839989483
+  seconds.load_and_validate: 7d19172=0.8718853340251371 | e95f75b=0.829860582947731
+  seconds.measure: 7d19172=241.21230804099469 | e95f75b=253.44267858297098
+  seconds.total: 7d19172=242.58176929201 | e95f75b=254.91997120797168
+  started_utc: 7d19172='2026-12-23T12:22:46.575192+00:00' | e95f75b='2026-12-23T12:33:28.869363+00:00'
+
+=== Package: outputs/followup/E5 ===
+File count: 11 (exact filename set match)
+  [META  DIFFERS  ] SHA256SUMS  ref=91f194fbdea2294d2de4cf61d17a9bfa9f2abe0ea61196e5ce670b601b864ec9  rep=857973e5e87e7ee46c946fe6a5c47dc3a99c1ed0ceaaf1d5d84675017459ed17
+  [JSONL IDENTICAL] concentration.jsonl  sha256=1189e7bfe03b6efaacbe2e82b3e7a34502da8cc20cd910852848404c62ceb439  bytes=889973
+  [CSV   IDENTICAL] concentration_by_size.csv  sha256=64125553834ed9523b2181f5fe1f0ece93ed79a9e6fb2e07a58bdb09e1990e0d  bytes=22323
+  [CSV   IDENTICAL] concentration_pairs.csv  sha256=fb76e49f98af8e2d2faf3a1b8473b9a91f1f4c9eb8db411257e378f81d5637e5  bytes=771984
+  [CSV   IDENTICAL] concentration_summary.csv  sha256=20f757918710cfb8360256207789e7b20d8cc39828f6d6a252e7287c82a7cd36  bytes=10847
+  [CSV   IDENTICAL] concentration_totals.csv  sha256=c4c35e335ae24b5611b1949dd35b9385af10436109871656aeae5c32ca15c147  bytes=1119
+  [META  DIFFERS  ] run.json  ref=26b1b85252b0f8a0f719b808c9ad0729b021c78811f885db8bafbced14f9d71a  rep=3fd362e4c753805fd379a8ae2b773979e0075ea8609ac81d2af17c3dd9793191
+  [CSV   IDENTICAL] scores.csv  sha256=a16f64aeca4bd3d69541012f845c3864a610ed2d93d344c95ffa712eb41c7eab  bytes=138911
+  [CSV   IDENTICAL] selection.csv  sha256=efc072aad9b00f2cb7977977cbbfd7e435159c20acf85d702b34ea3f08817376  bytes=11382
+  [JSONL IDENTICAL] selection.jsonl  sha256=a91f008e57f931e289c179771490c60001f8864c2d7ce0b0a6d62da2deb2e3d3  bytes=726510
+  [CSV   IDENTICAL] selection_summary.csv  sha256=9e951dc8c3247f340c6a4c3abc71dfa2264dade92686b22d9d62149f6ded31c3  bytes=583
+SHA256SUMS entry diffs (1):
+  run.json: 7d19172=26b1b85252b0f8a0f719b808c9ad0729b021c78811f885db8bafbced14f9d71a | e95f75b=3fd362e4c753805fd379a8ae2b773979e0075ea8609ac81d2af17c3dd9793191
+input_sha256 check: live (15 files) == 7d19172 == e95f75b (16/16 exact match)
+environment diffs: 0
+run.json structured diffs (6 field(s)):
+  peak_rss_bytes: 7d19172=1436385280 | e95f75b=1400963072
+  seconds.check_and_summarize: 7d19172=0.32100516598438844 | e95f75b=0.335194917046465
+  seconds.load_and_validate: 7d19172=0.8159982500365004 | e95f75b=0.8956330840010196
+  seconds.measure: 7d19172=37.11349862499628 | e95f75b=37.868215541995596
+  seconds.total: 7d19172=38.25050433300203 | e95f75b=39.09904662502231
+  started_utc: 7d19172='2026-12-23T12:26:50.224078+00:00' | e95f75b='2026-12-23T12:37:45.087868+00:00'
+
+OVERALL SUMMARY: 16/16 CSV files bitwise identical; 2/2 JSONL files bitwise identical; input_sha256 mismatches=0; environment diffs=0
+[exit 0]
+
+## Part C.2: Post-run read-only audit of linked vector caches and original repo state
+$ (cd "$BASE/replay-e95f75b" && test ! -e data/followup && shasum -a 256 data/vectors/tfidf.npz data/vectors/minilm.npy data/vectors/row_ids.json data/vectors/eligible.jsonl data/extension-vectors/bge-cpu/vectors.npy data/extension-vectors/qwen06b-mps/vectors.npy data/extension-vectors/qwen4b-cuda/vectors.npy) && (cd "$SRC_REPO" && git rev-parse HEAD && git status --short --untracked-files=no && echo "original repo tracked files clean")
+732abeebb7be1578c19d235999acab8b663f1cb7d29aa14b1d80f72f329a5a94  data/vectors/tfidf.npz
+6b4be9c12e1be0158e56db94ce4552b1816985dc296e0761ec8742eb5e75fd28  data/vectors/minilm.npy
+84728f53a30a60dec2b7c2f81c1cfc741a60832b3061ff44a165e440274f6839  data/vectors/row_ids.json
+5e5ddc10a7c706256a257ba068f8cf62038f04e01b620f8a454f57fd405a0f37  data/vectors/eligible.jsonl
+6f11d201973e2846888432feae3ff6b540b6def48a768c03dfd243024456e17c  data/extension-vectors/bge-cpu/vectors.npy
+dd6c03c9f1a443ac9e2a160f36435f0d205773474e9bfc193d4eabfa48328e42  data/extension-vectors/qwen06b-mps/vectors.npy
+e658de89aef3d0ab9457ea831ace43c16014168611bbd56f5b87b4f390c3712b  data/extension-vectors/qwen4b-cuda/vectors.npy
+308259e6be4fa08880e831d0977f547dedba96ae
+original repo tracked files clean
+[exit 0]
