@@ -1,0 +1,361 @@
+# Independent Replay Log: E8 (WOS-46985)
+Date (UTC): 2026-12-23T12:17:11Z
+Host OS/Arch: Darwin arm64
+Environment flags: CUDA_VISIBLE_DEVICES="" (CPU-only; no local data borrowed; official Mendeley v6 & pinned HF tokenizer downloaded fresh)
+Temp base: /tmp/sdm-e8-replay.ZHArOD
+
+## Tool versions
+$ git --version && uv --version && shasum --version
+git version 2.98.0
+uv 0.14.0 (5fa93ac02 2026-12-17 aarch64-apple-darwin)
+6.02
+[exit 0]
+
+## Part A.1: Clean clone (--no-local) and checkout 123bfd6
+$ (git clone --no-local . "$BASE/verify-123bfd6" && cd "$BASE/verify-123bfd6" && git -c advice.detachedHead=false checkout --detach 123bfd6 && git rev-parse HEAD && git status --short)
+正拓製到「/tmp/sdm-e8-replay.ZHArOD/verify-123bfd6」...
+HEAD 目前位於 123bfd6 docs: publish E8 official WOS quota results generated from 1c733aa
+123bfd6b6757831baaec16734f455179e6745aa4
+[exit 0]
+
+## Part A.2: Confirm verify-123bfd6 has no local data/ cache
+$ test ! -e "$BASE/verify-123bfd6/data" && echo "data/ absent (cache-free)"
+data/ absent (cache-free)
+[exit 0]
+
+## Part A.3: Verify committed outputs/followup/E8/SHA256SUMS at 123bfd6
+$ (cd "$BASE/verify-123bfd6/outputs/followup/E8" && shasum -a 256 -c SHA256SUMS)
+domains.csv: OK
+exclusions.csv: OK
+rows.csv: OK
+run.json: OK
+subdomains.csv: OK
+[exit 0]
+
+## Part A.4: Cache-free verify for E8 at 123bfd6 (per docs/followup/wos.md)
+$ (cd "$BASE/verify-123bfd6" && uv run --frozen python -m diversity.followup.wos --verify)
+Using CPython 3.12.13
+Creating virtual environment at: .venv
+Installed 42 packages in 388ms
+Rows: 46985
+  duplicate        0 matching,      0 removed,  46985 remaining
+  conflicting    170 matching,    170 removed,  46815 remaining
+  too_long     26027 matching,  25898 removed,  20917 remaining
+Subdomains with at least 70 eligible texts: 95
+  domain 0: 15 of 17 subdomains, 4118 eligible texts
+  domain 1: 14 of 16 subdomains, 4058 eligible texts
+  domain 2: 19 of 19 subdomains, 3546 eligible texts
+  domain 3: 9 of 9 subdomains, 1892 eligible texts
+  domain 4: 11 of 11 subdomains, 2267 eligible texts
+  domain 5: 18 of 53 subdomains, 3502 eligible texts
+  domain 6: 9 of 9 subdomains, 1534 eligible texts
+Counts match the exploratory ones
+Verified 46985 text-free rows and 3 tables
+[exit 0]
+
+## Part A.5: Run full unittest suite at 123bfd6 (including tests/test_wos.py)
+$ (cd "$BASE/verify-123bfd6" && uv run --frozen python -m unittest discover -s tests -v)
+test_cliffs_delta_orientation_and_ties (test_data_metrics_analysis.AnalysisTests.test_cliffs_delta_orientation_and_ties) ... ok
+test_paired_tolerance_and_proportions (test_data_metrics_analysis.AnalysisTests.test_paired_tolerance_and_proportions) ... ok
+test_spearman_monotonic_inverse_ties_and_constant (test_data_metrics_analysis.AnalysisTests.test_spearman_monotonic_inverse_ties_and_constant) ... ok
+test_cleaning_decisions_and_provenance (test_data_metrics_analysis.DataTests.test_cleaning_decisions_and_provenance) ... ok
+test_common_vector_population (test_data_metrics_analysis.DataTests.test_common_vector_population) ... ok
+test_eigenvalue_boundaries (test_data_metrics_analysis.MetricTests.test_eigenvalue_boundaries) ... ok
+test_gram_requirements_and_float64 (test_data_metrics_analysis.MetricTests.test_gram_requirements_and_float64) ... ok
+test_orthogonal_and_identical_vectors (test_data_metrics_analysis.MetricTests.test_orthogonal_and_identical_vectors) ... ok
+test_partial_duplicates_and_self_exclusion (test_data_metrics_analysis.MetricTests.test_partial_duplicates_and_self_exclusion) ... ok
+test_all_600_conditions_and_pollution (test_extension.ExtensionTests.test_all_600_conditions_and_pollution) ... ok
+test_benchmark_selection_and_bad_model_outputs (test_extension.ExtensionTests.test_benchmark_selection_and_bad_model_outputs) ... ok
+test_summary_keeps_sizes_and_duplicate_baseline_ids_separate (test_extension.ExtensionTests.test_summary_keeps_sizes_and_duplicate_baseline_ids_separate) ... ok
+test_pairwise_matches_scalar_mean_over_distinct_positions (test_followup_course.CourseTests.test_pairwise_matches_scalar_mean_over_distinct_positions) ... ok
+test_pairwise_two_unit_vectors (test_followup_course.CourseTests.test_pairwise_two_unit_vectors) ... ok
+test_positions_empty_samples (test_followup_course.CourseTests.test_positions_empty_samples) ... ok
+test_positions_preserves_sample_order_and_duplicates (test_followup_course.CourseTests.test_positions_preserves_sample_order_and_duplicates) ... ok
+test_positions_rejects_missing_id (test_followup_course.CourseTests.test_positions_rejects_missing_id) ... ok
+test_prefix_matches_scalar_normalization_without_mutating_input (test_followup_course.CourseTests.test_prefix_matches_scalar_normalization_without_mutating_input) ... ok
+test_prefix_rejects_out_of_range_dimension (test_followup_course.CourseTests.test_prefix_rejects_out_of_range_dimension) ... ok
+test_prefix_rejects_zero_or_nonfinite_truncated_row (test_followup_course.CourseTests.test_prefix_rejects_zero_or_nonfinite_truncated_row) ... ok
+test_accepts_nvidia_l4 (test_followup_encode.CheckGpuTests.test_accepts_nvidia_l4) ... ok
+test_rejects_other_device_names (test_followup_encode.CheckGpuTests.test_rejects_other_device_names) ... ok
+test_normalizes_in_float64 (test_followup_encode.NormalizeTests.test_normalizes_in_float64) ... ok
+test_rejects_invalid_inputs (test_followup_encode.NormalizeTests.test_rejects_invalid_inputs) ... ok
+test_cls_rejects_padding_at_first_position (test_followup_encode.PoolTests.test_cls_rejects_padding_at_first_position) ... ok
+test_pooling_against_scalar_reference (test_followup_encode.PoolTests.test_pooling_against_scalar_reference) ... ok
+test_rejects_empty_mask_rows (test_followup_encode.PoolTests.test_rejects_empty_mask_rows) ... ok
+test_rejects_invalid_inputs (test_followup_encode.PoolTests.test_rejects_invalid_inputs) ... ok
+test_exactly_100_rows_keeps_every_id_in_order (test_followup_encode.SelectIdsTests.test_exactly_100_rows_keeps_every_id_in_order) ... ok
+test_rejects_fewer_than_100_rows (test_followup_encode.SelectIdsTests.test_rejects_fewer_than_100_rows) ... ok
+test_selects_length_quantiles_in_order (test_followup_encode.SelectIdsTests.test_selects_length_quantiles_in_order) ... ok
+test_rejects_invalid_rows (test_followup_full.OrderedIdsTests.test_rejects_invalid_rows) ... ok
+test_sorts_by_word_count_then_character_count_then_id (test_followup_full.OrderedIdsTests.test_sorts_by_word_count_then_character_count_then_id) ... ok
+test_accepts_valid_model_and_norm_within_tolerance (test_followup_full.VerifyModelTests.test_accepts_valid_model_and_norm_within_tolerance) ... ok
+test_checks_both_hashes_against_file_bytes (test_followup_full.VerifyModelTests.test_checks_both_hashes_against_file_bytes) ... ok
+test_rejects_invalid_vectors_with_matching_hashes (test_followup_full.VerifyModelTests.test_rejects_invalid_vectors_with_matching_hashes) ... ok
+test_rejects_unexpected_id_order (test_followup_full.VerifyModelTests.test_rejects_unexpected_id_order) ... ok
+test_distributions_duplicates_and_recorded_pairs (test_sampling.SamplingTests.test_distributions_duplicates_and_recorded_pairs) ... ok
+test_formal_coverage_and_nonoverlapping_seeds (test_sampling.SamplingTests.test_formal_coverage_and_nonoverlapping_seeds) ... ok
+test_pair_validation_rejects_invalid_provenance (test_sampling.SamplingTests.test_pair_validation_rejects_invalid_provenance) ... ok
+test_population_and_condition_errors (test_sampling.SamplingTests.test_population_and_condition_errors) ... ok
+test_reproducible_distinct_seeds_and_integer_levels (test_sampling.SamplingTests.test_reproducible_distinct_seeds_and_integer_levels) ... ok
+test_e8_quota_counts_after_filtering (test_wos.WosTests.test_e8_quota_counts_after_filtering) ... ok
+test_ineligible_first_occurrence_blocks_later_cross_label_duplicate (test_wos.WosTests.test_ineligible_first_occurrence_blocks_later_cross_label_duplicate) ... ok
+test_modes_use_all_rows_and_break_ties_independently (test_wos.WosTests.test_modes_use_all_rows_and_break_ties_independently) ... ok
+test_normalization_first_occurrence_and_token_boundary (test_wos.WosTests.test_normalization_first_occurrence_and_token_boundary) ... ok
+
+----------------------------------------------------------------------
+Ran 46 tests in 2.013s
+
+OK
+[exit 0]
+
+## Part A.6: Locked runtime versions and clean working tree check (verify-123bfd6)
+$ (cd "$BASE/verify-123bfd6" && uv run --frozen python -c 'import os, sys, platform; from importlib.metadata import version; pkgs = ["numpy", "pandas", "scipy", "scikit-learn", "sentence-transformers", "transformers", "torch", "matplotlib", "tokenizers"]; print("python:", sys.version.split()[0]); print("platform:", platform.platform()); print("logical_cpus:", os.cpu_count()); print("packages:", ", ".join(f"{p}=={version(p)}" for p in pkgs))' && git status --short)
+python: 3.12.13
+platform: macOS-27.3-arm64-arm-64bit
+logical_cpus: 8
+packages: numpy==2.5.5, pandas==3.1.2, scipy==1.18.1, scikit-learn==1.10.0, sentence-transformers==5.7.0, transformers==4.57.6, torch==2.15.0, matplotlib==3.11.2, tokenizers==0.22.2
+[exit 0]
+
+## Part B.1: Clean clone (--no-local) and checkout 1c733aa
+$ (git clone --no-local . "$BASE/replay-1c733aa" && cd "$BASE/replay-1c733aa" && git -c advice.detachedHead=false checkout --detach 1c733aa && git rev-parse HEAD && git status --short)
+正拓製到「/tmp/sdm-e8-replay.ZHArOD/replay-1c733aa」...
+HEAD 目前位於 1c733aa feat: count WOS quotas from the pinned Mendeley v6 archive
+1c733aaca7bc8bd9d19f5d6e864d79df4f2ec4e8
+[exit 0]
+
+## Part B.2: Confirm replay-1c733aa has no local data/ or outputs/followup/E8/ before run
+$ test ! -e "$BASE/replay-1c733aa/data" && test ! -e "$BASE/replay-1c733aa/outputs/followup/E8" && echo "data/ and outputs/followup/E8/ absent before run (fresh official download)"
+data/ and outputs/followup/E8/ absent before run (fresh official download)
+[exit 0]
+
+## Part B.3: Confirm code/docs/lock parity between 1c733aa and 123bfd6
+$ (cd "$BASE/verify-123bfd6" && git diff --stat 1c733aa 123bfd6 && echo "--- code/docs/lock diff ---" && git diff --stat 1c733aa 123bfd6 -- diversity tests docs pyproject.toml uv.lock)
+ outputs/followup/E8/SHA256SUMS     |     5 +
+ outputs/followup/E8/domains.csv    |     8 +
+ outputs/followup/E8/exclusions.csv |     4 +
+ outputs/followup/E8/rows.csv       | 46986 +++++++++++++++++++++++++++++++++++
+ outputs/followup/E8/run.json       |    78 +
+ outputs/followup/E8/subdomains.csv |   135 +
+ 6 files changed, 47216 insertions(+)
+--- code/docs/lock diff ---
+[exit 0]
+
+## Part B.4: Replay E8 at 1c733aa from official Mendeley v6 & pinned HF tokenizer
+$ (cd "$BASE/replay-1c733aa" && uv run --frozen python -m diversity.followup.wos)
+Using CPython 3.12.13
+Creating virtual environment at: .venv
+Installed 42 packages in 424ms
+Downloading https://data.mendeley.com/public-api/zip/9rw3vkcfy4/download/6
+Downloading https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/resolve/1110a243fdf4706b3f48f1d95db1a4f5529b4d41/tokenizer.json
+Rows: 46985
+  duplicate        0 matching,      0 removed,  46985 remaining
+  conflicting    170 matching,    170 removed,  46815 remaining
+  too_long     26027 matching,  25898 removed,  20917 remaining
+Subdomains with at least 70 eligible texts: 95
+  domain 0: 15 of 17 subdomains, 4118 eligible texts
+  domain 1: 14 of 16 subdomains, 4058 eligible texts
+  domain 2: 19 of 19 subdomains, 3546 eligible texts
+  domain 3: 9 of 9 subdomains, 1892 eligible texts
+  domain 4: 11 of 11 subdomains, 2267 eligible texts
+  domain 5: 18 of 53 subdomains, 3502 eligible texts
+  domain 6: 9 of 9 subdomains, 1534 eligible texts
+Counts match the exploratory ones
+Saved 46985 text-free rows and 3 tables to outputs/followup/E8
+[exit 0]
+
+## Part B.5: Verify freshly generated outputs/followup/E8/SHA256SUMS at 1c733aa
+$ (cd "$BASE/replay-1c733aa/outputs/followup/E8" && shasum -a 256 -c SHA256SUMS)
+domains.csv: OK
+exclusions.csv: OK
+rows.csv: OK
+run.json: OK
+subdomains.csv: OK
+[exit 0]
+
+## Part B.6: Self-verify freshly generated E8 via --verify at 1c733aa
+$ (cd "$BASE/replay-1c733aa" && uv run --frozen python -m diversity.followup.wos --verify)
+Rows: 46985
+  duplicate        0 matching,      0 removed,  46985 remaining
+  conflicting    170 matching,    170 removed,  46815 remaining
+  too_long     26027 matching,  25898 removed,  20917 remaining
+Subdomains with at least 70 eligible texts: 95
+  domain 0: 15 of 17 subdomains, 4118 eligible texts
+  domain 1: 14 of 16 subdomains, 4058 eligible texts
+  domain 2: 19 of 19 subdomains, 3546 eligible texts
+  domain 3: 9 of 9 subdomains, 1892 eligible texts
+  domain 4: 11 of 11 subdomains, 2267 eligible texts
+  domain 5: 18 of 53 subdomains, 3502 eligible texts
+  domain 6: 9 of 9 subdomains, 1534 eligible texts
+Counts match the exploratory ones
+Verified 46985 text-free rows and 3 tables
+[exit 0]
+
+## Part B.7: Independently hash downloaded inputs, archive members (no raw text), and check git status
+$ (cd "$BASE/replay-1c733aa" && shasum -a 256 data/followup/wos/WebOfScience.zip data/followup/wos/tokenizer.json uv.lock && uv run --frozen python -c 'import hashlib, zipfile; z=zipfile.ZipFile("data/followup/wos/WebOfScience.zip"); [print(f"{hashlib.sha256(z.read(m)).hexdigest()}  {m}  bytes={len(z.read(m))}") for m in ("WOS46985/X.txt", "WOS46985/Y.txt", "WOS46985/YL1.txt", "WOS46985/YL2.txt")]' && git status --short)
+b787d484bff88b0dcdb3fa291d06ec9d2f025dc2a67ce1045d0c688cd96ccf8a  data/followup/wos/WebOfScience.zip
+be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037  data/followup/wos/tokenizer.json
+eb5983f3167bfecc7fe9eb749f4a5c77eba2f7b368830418793da0fd11133383  uv.lock
+82cc4794b57795cb548f751aeb2efb500e77b9440be705c410e7a59b42e02ce2  WOS46985/X.txt  bytes=64766930
+627d5f638ed48707a914c7cbba9e9cc833e747b76117a559c0bbb759b7b95096  WOS46985/Y.txt  bytes=195893
+691872ed9eb092024956ad719b49408e095f7752cecb1d7dcd0641af61c18e6a  WOS46985/YL1.txt  bytes=140953
+0d1e3bf61822a16d75c6caefaea4a65874a32f9791f9b0d53f488ffe5d3af152  WOS46985/YL2.txt  bytes=160685
+?? outputs/followup/E8/
+[exit 0]
+
+## Part B.8: Locked runtime versions (replay-1c733aa)
+$ (cd "$BASE/replay-1c733aa" && uv run --frozen python -c 'import os, sys, platform; from importlib.metadata import version; pkgs = ["numpy", "pandas", "scipy", "scikit-learn", "sentence-transformers", "transformers", "torch", "matplotlib", "tokenizers"]; print("python:", sys.version.split()[0]); print("platform:", platform.platform()); print("logical_cpus:", os.cpu_count()); print("packages:", ", ".join(f"{p}=={version(p)}" for p in pkgs))')
+python: 3.12.13
+platform: macOS-27.3-arm64-arm-64bit
+logical_cpus: 8
+packages: numpy==2.5.5, pandas==3.1.2, scipy==1.18.1, scikit-learn==1.10.0, sentence-transformers==5.7.0, transformers==4.57.6, torch==2.15.0, matplotlib==3.11.2, tokenizers==0.22.2
+[exit 0]
+
+
+## Part C.1: Compare CSVs, inputs, hashes, environment, and run.json between 123bfd6 and 1c733aa
+$ cd "$BASE/verify-123bfd6" && uv run --frozen python - "$BASE/verify-123bfd6" "$BASE/replay-1c733aa" <<'PY'
+import csv, hashlib, json, sys, zipfile
+from pathlib import Path
+
+ref_root = Path(sys.argv[1])
+rep_root = Path(sys.argv[2])
+ref_dir = ref_root / "outputs/followup/E8"
+rep_dir = rep_root / "outputs/followup/E8"
+
+def sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+def walk_diff(a, b, prefix=""):
+    diffs = []
+    if type(a) is not type(b):
+        return [(prefix, a, b)]
+    if isinstance(a, dict):
+        for k in sorted(set(a) | set(b)):
+            p = f"{prefix}.{k}" if prefix else k
+            if k not in a:
+                diffs.append((p, "<MISSING>", b[k]))
+            elif k not in b:
+                diffs.append((p, a[k], "<MISSING>"))
+            else:
+                diffs.extend(walk_diff(a[k], b[k], p))
+    elif isinstance(a, list):
+        if len(a) != len(b):
+            diffs.append((prefix, a, b))
+        else:
+            for i, (x, y) in enumerate(zip(a, b)):
+                diffs.extend(walk_diff(x, y, f"{prefix}[{i}]"))
+    elif a != b:
+        diffs.append((prefix, a, b))
+    return diffs
+
+ref_files = sorted(p.name for p in ref_dir.iterdir() if p.is_file())
+rep_files = sorted(p.name for p in rep_dir.iterdir() if p.is_file())
+assert ref_files == rep_files, f"File set mismatch: {ref_files} vs {rep_files}"
+print(f"=== Package: outputs/followup/E8 ===")
+print(f"File count: {len(ref_files)} (exact filename set match)")
+
+csv_total = 0
+csv_identical = 0
+for name in ref_files:
+    rf, pf = ref_dir / name, rep_dir / name
+    rh, ph = sha(rf), sha(pf)
+    if name.endswith(".csv"):
+        csv_total += 1
+        same = (rf.read_bytes() == pf.read_bytes())
+        if same:
+            csv_identical += 1
+            print(f"  [CSV IDENTICAL] {name}  sha256={rh}  bytes={rf.stat().st_size}")
+        else:
+            print(f"  [CSV DIFFERS  ] {name}  ref={rh}  rep={ph}")
+    else:
+        tag = "META IDENTICAL" if rh == ph else "META DIFFERS  "
+        if rh == ph:
+            print(f"  [{tag}] {name}  sha256={rh}")
+        else:
+            print(f"  [{tag}] {name}  ref={rh}  rep={ph}")
+
+# Verify rows.csv is strictly text-free integers
+with (rep_dir / "rows.csv").open(newline="") as f:
+    reader = csv.reader(f)
+    header = next(reader)
+    assert header == ["row", "y", "yl1", "yl2", "tokens", "first_row"], f"Unexpected header: {header}"
+    n_rows = 0
+    for row in reader:
+        assert len(row) == 6
+        for cell in row:
+            int(cell)
+        n_rows += 1
+print(f"rows.csv schema check: header={header}, data_rows={n_rows}, all_cells_integer=True")
+
+# Compare SHA256SUMS entries
+def parse_sums(p: Path):
+    out = {}
+    for line in p.read_text().splitlines():
+        if line.strip():
+            h, fname = line.split("  ", 1)
+            out[fname] = h
+    return out
+
+ref_sums = parse_sums(ref_dir / "SHA256SUMS")
+rep_sums = parse_sums(rep_dir / "SHA256SUMS")
+sum_diffs = [(k, ref_sums.get(k), rep_sums.get(k)) for k in sorted(set(ref_sums) | set(rep_sums)) if ref_sums.get(k) != rep_sums.get(k)]
+print(f"SHA256SUMS entry diffs ({len(sum_diffs)}):")
+for k, rv, pv in sum_diffs:
+    print(f"  {k}: 123bfd6={rv} | 1c733aa={pv}")
+
+# Compare run.json
+ref_j = json.loads((ref_dir / "run.json").read_text())
+rep_j = json.loads((rep_dir / "run.json").read_text())
+
+# Verify live downloaded inputs and members against both run.json
+live_inputs = {
+    "data/followup/wos/WebOfScience.zip": sha(rep_root / "data/followup/wos/WebOfScience.zip"),
+    "data/followup/wos/tokenizer.json": sha(rep_root / "data/followup/wos/tokenizer.json"),
+    "uv.lock": sha(rep_root / "uv.lock"),
+}
+with zipfile.ZipFile(rep_root / "data/followup/wos/WebOfScience.zip") as zf:
+    live_members = {
+        m: hashlib.sha256(zf.read(m)).hexdigest()
+        for m in ("WOS46985/X.txt", "WOS46985/Y.txt", "WOS46985/YL1.txt", "WOS46985/YL2.txt")
+    }
+
+assert live_inputs == ref_j["input_sha256"] == rep_j["input_sha256"], "input_sha256 mismatch!"
+assert live_members == ref_j["member_sha256"] == rep_j["member_sha256"], "member_sha256 mismatch!"
+print("input_sha256 check: live == 123bfd6 == 1c733aa (3/3 exact match)")
+print("member_sha256 check: live == 123bfd6 == 1c733aa (4/4 exact match)")
+
+env_diffs = walk_diff(ref_j["environment"], rep_j["environment"], "environment")
+print(f"environment diffs: {len(env_diffs)}")
+for p, rv, pv in env_diffs:
+    print(f"  {p}: 123bfd6={rv!r} | 1c733aa={pv!r}")
+
+all_diffs = walk_diff(ref_j, rep_j)
+print(f"run.json structured diffs ({len(all_diffs)} field(s)):")
+for p, rv, pv in all_diffs:
+    print(f"  {p}: 123bfd6={rv!r} | 1c733aa={pv!r}")
+
+print(f"\nSUMMARY: {csv_identical}/{csv_total} CSV files bitwise identical; inputs 3/3 match; members 4/4 match; environment diffs={len(env_diffs)}")
+PY
+=== Package: outputs/followup/E8 ===
+File count: 6 (exact filename set match)
+  [META DIFFERS  ] SHA256SUMS  ref=3c56e940d7c50bf7b4e382e3893f420cde54fb2bfd7f38d4602ecab1b79664f7  rep=8fdd4113db9955aa03c15fde2bdebba72b8baebabd7ccd97b4ec3bf563f4c8bb
+  [CSV IDENTICAL] domains.csv  sha256=8b28d3dc1ecd24eaad0e13c02532ce6457b64f2a1c6aa21406d85242ad3f6ee6  bytes=244
+  [CSV IDENTICAL] exclusions.csv  sha256=a77a6f6828b408130571afc2c225c1b6739f55868fbb7b72744e3954025ef4fd  bytes=105
+  [CSV IDENTICAL] rows.csv  sha256=6733546bb7944ea9c69a759f646fba8f1360e4f77b8db67bb42ca74aeca12db3  bytes=1085151
+  [META DIFFERS  ] run.json  ref=463ef5423d3fdb8c4aead3e63ae7fddc454dcadfbad58cbe286384849acc6619  rep=8c6cfdefd78851c475e6624a087a7de7de8f9c27df0b99ab5e590b39f0a3de72
+  [CSV IDENTICAL] subdomains.csv  sha256=1f1c072e727ab46e096def28e1781b5a6d4b7fc45d2213abf4505aa259502b55  bytes=3865
+rows.csv schema check: header=['row', 'y', 'yl1', 'yl2', 'tokens', 'first_row'], data_rows=46985, all_cells_integer=True
+SHA256SUMS entry diffs (1):
+  run.json: 123bfd6=463ef5423d3fdb8c4aead3e63ae7fddc454dcadfbad58cbe286384849acc6619 | 1c733aa=8c6cfdefd78851c475e6624a087a7de7de8f9c27df0b99ab5e590b39f0a3de72
+input_sha256 check: live == 123bfd6 == 1c733aa (3/3 exact match)
+member_sha256 check: live == 123bfd6 == 1c733aa (4/4 exact match)
+environment diffs: 0
+run.json structured diffs (6 field(s)):
+  peak_rss_bytes: 123bfd6=516014080 | 1c733aa=724025344
+  seconds.fetch: 123bfd6=0.04350450000492856 | 1c733aa=26.71345325000584
+  seconds.load: 123bfd6=0.7814975410001352 | 1c733aa=0.7917707500164397
+  seconds.tokenize: 123bfd6=4.643789249996189 | 1c733aa=4.705361167027149
+  seconds.total: 123bfd6=6.292804791999515 | 1c733aa=33.0291556250304
+  started_utc: 123bfd6='2026-12-23T12:13:28.693049+00:00' | 1c733aa='2026-12-23T12:17:53.619428+00:00'
+
+SUMMARY: 4/4 CSV files bitwise identical; inputs 3/3 match; members 4/4 match; environment diffs=0
+[exit 0]
