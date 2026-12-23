@@ -93,3 +93,12 @@ CPU 測試介面 diversity.followup.full.ordered_ids(rows) 接受含 id、text �
 E9 使用相同清單，分別使用凍結與全量 Qwen 快取，維度如步驟 0。每個維度各自重做列 L2，按 C 配對統計上升數及比例。完整維度須與各自流程的平均成對分數及方向一致。兩項均保存逐組分數與配對結果供無 GPU 者重算。
 
 CPU 測試介面 diversity.followup.course.positions(samples, index) 依每筆字典的 id 取索引，回傳 list，保留順序與複本，缺 ID 拋 ValueError。diversity.followup.e9.prefix(vectors, d) 回傳前 d 維重新正規化的 Float64 二維陣列，不改輸入，非正或超過原維度、截短後零向量或非有限值拋 ValueError。pairwise(vectors) 對單位向量回傳平均成對餘弦距離。
+
+### 步驟 0 的核對介面與重播紀錄
+
+E1–E7 只使用 v1-fp16 的五種快取，禁止取用後續全量向量。E2 期望檢查共用 E3 的 [7,t] 模擬。E4 一致率區間按 n 分層、以乾淨基底重抽 10,000 次，原始一致率區間亂數流未留存，新增檢查固定種子 180000，標為統計重算。大量模擬以有序 ID、亂數流、抽取順序與替換陣列雜湊記錄重播依據。
+
+以下函式均在 diversity.followup 下，供獨立測試使用。輸入距離矩陣 D 為等大類別連續排列的方陣，b 為每類筆數。變化量 e 為一維陣列，率 r 介於 0 和 0.5。
+- explore.scores(X) 接受密集單位向量，回傳字典，鍵為 pairwise、nearest_neighbor、vendi、q2、qinf。explore.center(X, mu) 減去給定語料平均後逐列正規化，零列拋 ValueError。explore.copies(perm, m, k) 接受單類的零起始位置排列，回傳按原位置排列的來源索引陣列，前 m 個排列位置由接續 k 個位置循環補入。
+- simulation.params(D,b) 回傳 (d_w,s⁻)，simulation.drop(D,e) 回傳替換恆等式降幅，simulation.predict(dw,sw,n,r) 回傳歷史近似機率，sw=0 拋 ValueError。
+- wos.eligible(texts,y,l1,l2,lengths) 接受等長清單，回傳保留的零起始列號 list。依原順序正規化去重後只留兩個標籤各自符合全體各 Y 眾數且長度 ≤256 的首次出現列，眾數同票取小。
