@@ -1,0 +1,25 @@
+name: Research checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.14.0"
+      - name: Verify published files
+        shell: bash
+        run: |
+          git ls-files -z '*SHA256SUMS' | while IFS= read -r -d '' file; do
+            (cd "$(dirname "$file")" && sha256sum --check SHA256SUMS)
+          done
+      - name: Unit tests and offline statistics
+        run: |
+          uv sync --frozen
+          source .venv/bin/activate
+          python -m unittest discover -s tests
+          python -m diversity.followup.course --verify
+          python -m diversity.followup.e9 --verify
