@@ -1,20 +1,32 @@
-# 凍結 780 份子集重算與 E9
+# CLINC150 控制實驗 · FP32 重算
 
-依[研究規格](protocol.md)的「凍結 780 份子集重算與 E9」，用全量 FP32 向量重算凍結整合版的分數，並比較兩個編碼流程。兩項都不抽樣，不使用新的亂數種子。
+主要結果採用[統一編碼流程](full.md)產生的四種神經向量與從清洗語料重建的 TF-IDF。每種樣本規模各有 13 個條件，每個條件 30 份子集，五種表示與三個指標合計 11,700 筆分數。標籤用於控制抽樣和核對結果，計分只用向量。
 
-| 項目 | 指令模組 | 結果資料夾 |
-| --- | --- | --- |
-| 780 份子集重算 | `diversity.followup.course` | `outputs/followup/course/` |
-| E9 截取 Qwen 前綴維度 | `diversity.followup.e9` | `outputs/followup/E9/` |
+## 如何讀 A、B、C
 
-## 新舊結果
+**A · 意圖豐富度。** 固定 10 個領域，依序涵蓋 10、30、50、100、150 個意圖。30 組「表示 × 指標 × 規模」的條件平均與意圖數之間，Spearman ρ 都是 1。這描述平均值的排序，單次抽樣的分數仍可能重疊。固定總句數時，每個意圖的句數也隨之減少。
 
-同一批 CLINC150 子集上，課程版的主要觀察維持。11,700 個分數中，8,032 個新舊差值超過既有容差，不能把兩份分數逐值互換。以下比較以趨勢、效果量及配對方向為準。
+**B · 領域廣度。** 固定 10 個意圖，比較 1、2、5、10 個領域。平均成對距離及 Vendi q=1 的 ρ 都是 1。平均最近鄰距離的方向會改變，例如 MiniLM 在 300 句時為 −0.80，在 600 句時為 +0.40。兩種規模使用不同樣本，無法把差異單獨歸因於句數。
 
-- A 的 30 組趨勢仍全為正完全等級相關。B 的平均成對距離和 Vendi 仍為正完全等級相關，最近鄰的趨勢仍依表示與規模而異。A、B、C 合計 [90 個 Spearman 係數](../../outputs/followup/course/spearman_comparison.csv)均未改變。A、B 的 [210 個相鄰 Cliff’s delta](../../outputs/followup/course/cliffs_delta_comparison.csv) 有 9 個變動，最大絕對差 0.00223 以內，沒有變號。
-- C 的 [2,700 個方向](../../outputs/followup/course/direction_comparison.csv)逐對一致。平均成對距離上升 325/900，Vendi q=1 上升 4/900，平均最近鄰距離 900/900 下降，無持平。這裡每個來源至多額外複製一次。
+**C · 完全重複。** 每種規模有 30 個乾淨基底，每個基底含 10 個領域、各一個意圖。從同一基底獨立產生 10%、30%、50% 三個版本。每個來源最多額外複製一次。每個指標有 2 × 30 × 3 × 5 = 900 組配對。同一基底衍生的比較彼此相關。
 
-### E9 課程延伸探索
+| 指標 | 下降 | 持平 | 上升 |
+|---|---:|---:|---:|
+| 平均成對餘弦距離 | 575 | 0 | 325 |
+| 平均最近鄰距離 | 900 | 0 | 0 |
+| Vendi Score（q=1） | 896 | 0 | 4 |
+
+同一句出現兩次時，這兩筆都能找到距離為零的最近鄰。平均成對距離還計入它們與其他句子的距離，因此可能上升。這些觀察不能直接推廣到大量複本集中在少數句子的情形。
+
+[條件平均與樣本標準差](../../outputs/followup/course/summary.csv) · [Spearman](../../outputs/followup/course/spearman.csv) · [相鄰條件 Cliff’s delta](../../outputs/followup/course/cliffs_delta.csv) · [C 配對摘要](../../outputs/followup/course/paired_summary.csv)
+
+## 與舊版的關係
+
+為統一原先混用的裝置與精度，四模型改用同一型號 L4 與 FP32。相較 [v1-fp16](https://github.com/potato-yen/semantic-diversity-metrics/tree/v1-fp16)，8,032 個原始分數差異超過容差，但 90 個 Spearman 係數和 2,700 組配對方向一致。210 個相鄰 Cliff’s delta 有 9 個變動，最大絕對差約 0.00222，沒有變號。
+
+## E9 課程延伸探索
+
+這是看過結果後的探索，使用兩套向量，與 A、B、C 的完整維度結果分開報告。
 
 表中為平均成對距離上升的組數，每格分母 180。只有發生差異的格子用「凍結版 → FP32」表示。凍結版各格換算至小數一位百分率，均符合歷史探索表。
 
@@ -66,9 +78,10 @@ uv run --frozen python -m diversity.followup.course --tfidf-only
 - 已提交的 `outputs/followup/full/run.json`，`runs` 之下以上述四個名稱保存各模型原始的 `run.json`。
 - E9 另需凍結快取 `data/extension-vectors/qwen06b-mps`、`data/extension-vectors/qwen4b-cuda`，以及 `data/vectors/eligible.jsonl`。
 
-程式須先提交，已追蹤的檔案不得有未提交的變更。結果資料夾已存在時會停止，不覆寫。E9 須在重算完成後執行。
+請另取乾淨 clone，放置上述快取後切到已有全量紀錄、尚未產生課程分數的版本。只重算 A、B、C 時執行至 course 即可。已有結果目錄時程式會停止。
 
 ```sh
+git checkout --detach f95ff63
 uv run --frozen python -m diversity.followup.course
 uv run --frozen python -m diversity.followup.e9
 ```
