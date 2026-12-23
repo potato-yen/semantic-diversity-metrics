@@ -39,3 +39,12 @@ docs/tmp/
 !/outputs/extension-4b/homelab/gpu.csv
 !/outputs/extension-4b/homelab/source-commit.txt
 !/outputs/extension-4b/homelab/verification.json
+
+# Only publish the P2 input ledger and provenance.
+!/outputs/followup/
+/outputs/followup/*
+!/outputs/followup/P2/
+/outputs/followup/P2/*
+!/outputs/followup/P2/ids.json
+!/outputs/followup/P2/run.json
+!/outputs/followup/P2/SHA256SUMS
