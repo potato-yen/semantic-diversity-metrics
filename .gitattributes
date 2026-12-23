@@ -3,3 +3,5 @@ outputs/formal/** -text
 outputs/formal/scores.csv whitespace=cr-at-eol
 outputs/extension-4b/** -text
 outputs/extension-4b/scores.csv whitespace=cr-at-eol
+outputs/followup/** -text
+outputs/followup/**/*.csv whitespace=cr-at-eol

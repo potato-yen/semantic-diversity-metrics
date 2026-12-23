@@ -55,3 +55,10 @@ docs/tmp/
 !/outputs/followup/P2-L4/run.json
 !/outputs/followup/P2-L4/report.json
 !/outputs/followup/P2-L4/SHA256SUMS
+
+# Full CLINC150 L4 provenance, no vector files.
+!/outputs/followup/full/
+/outputs/followup/full/*
+!/outputs/followup/full/run.json
+!/outputs/followup/full/summary.csv
+!/outputs/followup/full/SHA256SUMS
