@@ -1,0 +1,27 @@
+{
+  "git_commit": "3168400ce6d3213f9109d437f1917e8909945077",
+  "command": "python -m diversity.followup.course_figures",
+  "seed": null,
+  "input_sha256": {
+    "outputs/followup/course/scores.csv": "9be6438eac26833cb7e70017b20b78adbdbd7b6ce08db76260f58ab7e5b922f5",
+    "outputs/followup/course/paired_differences.csv": "09f29ce78a9206042a742f4ea000e15171a5dfade57bf3f4a2e8b97e8d7b6863",
+    "outputs/followup/course/paired_summary.csv": "3815b8797476722700f7ddb160142e1ec1fab18c51ce7c25207a14b7bb515a39",
+    "outputs/followup/course/spearman.csv": "83de6ad79c3738281565b4c12689e5e0cd862f5fcb7c9be7c84b34a7c61948de",
+    "outputs/followup/course/cliffs_delta.csv": "2c3941c63e01caa027e97ffff5c35201336088d11d9c23494dff67927f6aaebc"
+  },
+  "software": {
+    "python": "3.12.13",
+    "platform": "macOS-27.3-arm64-arm-64bit",
+    "packages": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.10.0",
+      "sentence-transformers": "5.7.0",
+      "transformers": "4.57.6",
+      "torch": "2.15.0",
+      "matplotlib": "3.11.2"
+    }
+  },
+  "seconds": 12.167833999963477
+}
