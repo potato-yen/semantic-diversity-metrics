@@ -1,0 +1,176 @@
+# P2-L4 Independent Offline CPU Replay Log
+Date (UTC): 2026-12-23T08:27:33Z
+Host OS/Arch: Darwin arm64
+Environment flags: CUDA_VISIBLE_DEVICES="" UV_OFFLINE=1 HF_HUB_OFFLINE=1 (CPU-only, offline)
+Temp base: /tmp/p2-l4-replay.hwtYJB
+
+## Tool versions
+$ git --version && uv --version && shasum --version
+git version 2.98.0
+uv 0.14.0 (5fa93ac02 2026-12-17 aarch64-apple-darwin)
+6.02
+[exit 0]
+
+## Clean clone (--no-local) and checkout 5f73321
+$ git clone --no-local . "$BASE/repo" && cd "$BASE/repo" && git checkout 5f73321 && git rev-parse HEAD && git status --short
+Cloning into '/tmp/p2-l4-replay.hwtYJB/repo'...
+Note: switching to '5f73321'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 5f73321 docs: document L4 measurement replay and compute-unit estimate
+5f7332179dc397660643e1b67b4417f228759647
+[exit 0]
+
+## Copy local P2.tar.gz to parent of clean clone
+$ cp outputs/p2-cli-8d3324d/P2.tar.gz "$BASE/P2.tar.gz" && printf "bytes: %s\n" "$(wc -c < "$BASE/P2.tar.gz" | tr -d " ")"
+bytes: 14534967
+[exit 0]
+
+## Verify committed outputs/followup/P2-L4/SHA256SUMS
+$ cd "$BASE/repo/outputs/followup/P2-L4" && shasum -a 256 -c SHA256SUMS
+report.json: OK
+run.json: OK
+[exit 0]
+
+## Verify archive SHA-256 against committed outputs/followup/P2-L4/run.json (download_sha256)
+$ cd "$BASE/repo" && shasum -a 256 ../P2.tar.gz && python3 -c "import hashlib, json; expected = json.load(open(\"outputs/followup/P2-L4/run.json\"))[\"download_sha256\"]; actual = hashlib.sha256(open(\"../P2.tar.gz\", \"rb\").read()).hexdigest(); print(f\"expected={expected}\"); print(f\"actual  ={actual}\"); assert expected == actual, \"mismatch\"; print(\"MATCH: OK\")"
+4175e40b661786ab87dd8cadc28e84d0d216402ffb8555f963762f5270528a31  ../P2.tar.gz
+expected=4175e40b661786ab87dd8cadc28e84d0d216402ffb8555f963762f5270528a31
+actual  =4175e40b661786ab87dd8cadc28e84d0d216402ffb8555f963762f5270528a31
+MATCH: OK
+[exit 0]
+
+## Extract P2.tar.gz and verify internal SHA256SUMS (49 files)
+$ cd "$BASE/repo" && tar -xzf ../P2.tar.gz -C "$WORK" && (cd "$WORK/P2" && wc -l SHA256SUMS && shasum -a 256 -c SHA256SUMS) && cp "$WORK/P2/SHA256SUMS" "$BASE/SHA256SUMS.orig"
+      49 SHA256SUMS
+bge/run-1/block-000.npy: OK
+bge/run-1/block-032.npy: OK
+bge/run-1/block-064.npy: OK
+bge/run-1/block-096.npy: OK
+bge/run-1/run.json: OK
+bge/run-1/vectors.npy: OK
+bge/run-2/block-000.npy: OK
+bge/run-2/block-032.npy: OK
+bge/run-2/block-064.npy: OK
+bge/run-2/block-096.npy: OK
+bge/run-2/run.json: OK
+bge/run-2/vectors.npy: OK
+minilm/run-1/block-000.npy: OK
+minilm/run-1/block-032.npy: OK
+minilm/run-1/block-064.npy: OK
+minilm/run-1/block-096.npy: OK
+minilm/run-1/run.json: OK
+minilm/run-1/vectors.npy: OK
+minilm/run-2/block-000.npy: OK
+minilm/run-2/block-032.npy: OK
+minilm/run-2/block-064.npy: OK
+minilm/run-2/block-096.npy: OK
+minilm/run-2/run.json: OK
+minilm/run-2/vectors.npy: OK
+qwen06b/run-1/block-000.npy: OK
+qwen06b/run-1/block-032.npy: OK
+qwen06b/run-1/block-064.npy: OK
+qwen06b/run-1/block-096.npy: OK
+qwen06b/run-1/run.json: OK
+qwen06b/run-1/vectors.npy: OK
+qwen06b/run-2/block-000.npy: OK
+qwen06b/run-2/block-032.npy: OK
+qwen06b/run-2/block-064.npy: OK
+qwen06b/run-2/block-096.npy: OK
+qwen06b/run-2/run.json: OK
+qwen06b/run-2/vectors.npy: OK
+qwen4b/run-1/block-000.npy: OK
+qwen4b/run-1/block-032.npy: OK
+qwen4b/run-1/block-064.npy: OK
+qwen4b/run-1/block-096.npy: OK
+qwen4b/run-1/run.json: OK
+qwen4b/run-1/vectors.npy: OK
+qwen4b/run-2/block-000.npy: OK
+qwen4b/run-2/block-032.npy: OK
+qwen4b/run-2/block-064.npy: OK
+qwen4b/run-2/block-096.npy: OK
+qwen4b/run-2/run.json: OK
+qwen4b/run-2/vectors.npy: OK
+report.json: OK
+[exit 0]
+
+## Verify committed outputs/followup/P2-L4/run.json matches archive per-run run.json files
+$ cd "$BASE/repo" && python3 -c "import json; from pathlib import Path; committed = json.load(open(\"outputs/followup/P2-L4/run.json\"))[\"runs\"]; work = Path(\"$WORK/P2\"); models = list(committed.keys()); assert models == [\"minilm\", \"bge\", \"qwen06b\", \"qwen4b\"]; checked = 0
+for m in models:
+    assert len(committed[m]) == 2
+    for i, rec in enumerate(committed[m], 1):
+        arch = json.load(open(work / m / f\"run-{i}\" / \"run.json\"))
+        assert rec == arch, f\"mismatch in {m} run-{i}\"
+        checked += 1
+print(f\"Verified {checked}/8 per-run run.json records identical to outputs/followup/P2-L4/run.json\")"
+Verified 8/8 per-run run.json records identical to outputs/followup/P2-L4/run.json
+[exit 0]
+
+## Offline CPU replay per docs/followup/p2.md (exact report + cmp command)
+$ cd "$BASE/repo" && uv run --frozen python -m diversity.followup.encode report --output "$WORK/P2" && cmp outputs/followup/P2-L4/report.json "$WORK/P2/report.json" && cmp "$BASE/SHA256SUMS.orig" "$WORK/P2/SHA256SUMS" && shasum -a 256 outputs/followup/P2-L4/report.json "$WORK/P2/report.json"
+Using CPython 3.12.13
+Creating virtual environment at: .venv
+Installed 42 packages in 394ms
+minilm: bitwise equal True, within tolerance True, max difference 0
+  run 1: 1157.2 sentences/s, peak 0.09 GiB, 22491 sentences in about 0.3 min
+  run 2: 1144.7 sentences/s, peak 0.09 GiB, 22491 sentences in about 0.3 min
+bge: bitwise equal True, within tolerance True, max difference 0
+  run 1: 701.6 sentences/s, peak 0.41 GiB, 22491 sentences in about 0.5 min
+  run 2: 781.3 sentences/s, peak 0.41 GiB, 22491 sentences in about 0.5 min
+qwen06b: bitwise equal True, within tolerance True, max difference 0
+  run 1: 106.2 sentences/s, peak 2.23 GiB, 22491 sentences in about 3.5 min
+  run 2: 175.6 sentences/s, peak 2.23 GiB, 22491 sentences in about 2.1 min
+qwen4b: bitwise equal True, within tolerance True, max difference 0
+  run 1: 56.6 sentences/s, peak 15.11 GiB, 22491 sentences in about 6.6 min
+  run 2: 56.8 sentences/s, peak 15.11 GiB, 22491 sentences in about 6.6 min
+Saved /tmp/p2-l4-replay.hwtYJB/work/P2/report.json
+66af366fd47318ef45927df046f43aa3f5ca06547f9d816f8f8836e4dd3201c2  outputs/followup/P2-L4/report.json
+66af366fd47318ef45927df046f43aa3f5ca06547f9d816f8f8836e4dd3201c2  /tmp/p2-l4-replay.hwtYJB/work/P2/report.json
+[exit 0]
+
+## Freshness check: remove report.json and SHA256SUMS, recompute from vectors/run.json, re-verify cmp and SHA256SUMS
+$ cd "$BASE/repo" && rm "$WORK/P2/report.json" "$WORK/P2/SHA256SUMS" && uv run --frozen python -m diversity.followup.encode report --output "$WORK/P2" && cmp outputs/followup/P2-L4/report.json "$WORK/P2/report.json" && cmp "$BASE/SHA256SUMS.orig" "$WORK/P2/SHA256SUMS" && (cd "$WORK/P2" && shasum -a 256 -c SHA256SUMS | tail -n 5)
+minilm: bitwise equal True, within tolerance True, max difference 0
+  run 1: 1157.2 sentences/s, peak 0.09 GiB, 22491 sentences in about 0.3 min
+  run 2: 1144.7 sentences/s, peak 0.09 GiB, 22491 sentences in about 0.3 min
+bge: bitwise equal True, within tolerance True, max difference 0
+  run 1: 701.6 sentences/s, peak 0.41 GiB, 22491 sentences in about 0.5 min
+  run 2: 781.3 sentences/s, peak 0.41 GiB, 22491 sentences in about 0.5 min
+qwen06b: bitwise equal True, within tolerance True, max difference 0
+  run 1: 106.2 sentences/s, peak 2.23 GiB, 22491 sentences in about 3.5 min
+  run 2: 175.6 sentences/s, peak 2.23 GiB, 22491 sentences in about 2.1 min
+qwen4b: bitwise equal True, within tolerance True, max difference 0
+  run 1: 56.6 sentences/s, peak 15.11 GiB, 22491 sentences in about 6.6 min
+  run 2: 56.8 sentences/s, peak 15.11 GiB, 22491 sentences in about 6.6 min
+Saved /tmp/p2-l4-replay.hwtYJB/work/P2/report.json
+qwen4b/run-2/block-064.npy: OK
+qwen4b/run-2/block-096.npy: OK
+qwen4b/run-2/run.json: OK
+qwen4b/run-2/vectors.npy: OK
+report.json: OK
+[exit 0]
+
+## Locked runtime versions (inside uv --frozen, metadata only, no GPU)
+$ cd "$BASE/repo" && uv run --frozen python -c "import sys, platform; from importlib.metadata import version; pkgs = [\"numpy\", \"scipy\", \"pandas\", \"scikit-learn\", \"torch\", \"transformers\", \"sentence-transformers\", \"huggingface-hub\", \"tokenizers\", \"safetensors\", \"matplotlib\"]; print(\"python:\", sys.version.split()[0]); print(\"platform:\", platform.platform()); print(\"packages:\", \", \".join(f\"{p}=={version(p)}\" for p in pkgs))"
+python: 3.12.13
+platform: macOS-27.3-arm64-arm-64bit
+packages: numpy==2.5.5, scipy==1.18.1, pandas==3.1.2, scikit-learn==1.10.0, torch==2.15.0, transformers==4.57.6, sentence-transformers==5.7.0, huggingface-hub==0.36.2, tokenizers==0.22.2, safetensors==0.8.0, matplotlib==3.11.2
+[exit 0]
+
+## Verify clone working tree remains clean
+$ cd "$BASE/repo" && git status --short
+[exit 0]
