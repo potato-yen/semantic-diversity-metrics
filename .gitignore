@@ -237,3 +237,11 @@ docs/tmp/
 !/outputs/followup/step2/results/p2.csv
 !/outputs/followup/step2/results/e4.csv
 !/outputs/followup/step2/results/direction.csv
+!/outputs/followup/step2/figures/
+/outputs/followup/step2/figures/*
+!/outputs/followup/step2/figures/SHA256SUMS
+!/outputs/followup/step2/figures/run.json
+!/outputs/followup/step2/figures/p2_concentration.pdf
+!/outputs/followup/step2/figures/p2_concentration.png
+!/outputs/followup/step2/figures/direction.pdf
+!/outputs/followup/step2/figures/direction.png
