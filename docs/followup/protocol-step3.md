@@ -208,6 +208,8 @@ WOS 每類須有 70 篇，7 個領域的合格子領域為 15、14、19、9、11
 
 3B 沒有主要比較，只描述。先完成 3A，再由研究者決定是否執行。
 
+> **註記（2026-12-24）。** 研究者在看過 3A 的結果後決定執行 3B，因此 3B 不是獨立於 3A 的事前計畫。設計、種子與篇數沿用上述已提交的規格，只作描述，不設主要比較，也不據此宣稱需要多少篇。
+
 **預期結果。** c 由 10 增至 40 時，誤差小幅下降後趨緩。剩餘誤差來自驗證集與校準集不同，以及公式忽略二次項，不會隨篇數歸零。帶正負號的誤差可能更偏向低估，因為校準雜訊造成的高估減少了。
 
 **會削弱公式主張的結果。** 誤差完全不隨篇數下降，代表限制在公式的近似而不是校準量。誤差大幅下降，代表 Step 2 採用的 100 篇偏少，「少量資料就夠」須附上實際需要的篇數。
@@ -245,3 +247,35 @@ WOS 每類須有 70 篇，7 個領域的合格子領域為 15、14、19、9、11
 - step3.calibrate(X, c, percents) 接受 10 類、每類 c 筆的單位向量，回傳 (d_w, s⁺, 機率清單)，目標固定 n=600。
 
 3A 的主要結論另看 high 是否小於 0.5，記為 within_margin。
+
+## 實驗 2 與 3B 的執行介面（2026-12-24 補）
+
+研究者看過實驗 1 與 3A 的結果後，授權依上述規格執行實驗 2 與 3B，設計、種子與主要比較不變。運算估計與各規模驗證集的 d_w、s⁺ 已列於實驗 2。本節只補執行細節與測試介面，在程式、抽樣與任何計算之前提交。
+
+程式為 diversity/followup/step3_scale.py，指令依序為 sample、predict、score --confirmed、verify。先提交程式與測試，以合成資料走完整流程估時。預估總時間超過 6 小時或記憶體不足時停止，不減少模擬次數。清單提交後才能預測。預測提交、已在遠端追蹤分支，並由研究者確認後才能計分。計分只正式執行一次。
+
+**抽樣。** 實驗 2 為 sampling.draw 的 (5,15,70)（CLINC150）與 (5,8,70)（WOS），3B 為 (5,2,100)。母體依各自名額重新篩選，WOS 列依列號、CLINC150 依清洗順序。每類抽出順序的前 60 篇為驗證，其後為校準。規模 k 取每個領域最先抽到的 k 類，類別先依領域、再依抽出順序排列。固定校準取每個領域最先 2 類，順序相同。
+
+**替換。** 類別數為 G，亂數為 random((10000,G,60))，其餘規則同 Step 2。分批取用同一條亂數流，結果與批次大小無關。五種表示共用相同替換。每格第 0 次模擬另以複本向量和的長度直接計分，須與替換恆等式在容差內相符。
+
+**輸出。** 存於 outputs/followup/step3/，各含 run.json 與 SHA256SUMS。
+
+|目錄|內容|
+|---|---|
+|exp2-samples/|兩份資料的 validation 與 calibration 清單分檔，overlap.csv 列各規模的實際重疊|
+|exp3b-samples/|validation、calibration 清單與 overlap.csv|
+|exp2-predictions/、exp3b-predictions/|predictions.csv，含 d_w、s⁺ 與預測。實驗 2 含固定與隨類別增加兩種設定|
+|exp2-results/|simulations.csv、parameters.csv（驗證集的 d_w、s⁺）、errors.csv、comparisons.csv、by_size.csv、domains.csv（逐一排除領域）|
+|exp3b-results/|simulations.csv、errors.csv、by_size.csv|
+
+清單每筆為一個基底，含 t、seed 與 classes。每個 class 含 domain、label 與依序的 ids，只存 ID，不存原文。預測程式只開啟 calibration 清單。
+
+獨立測試介面如下，無效輸入拋 ValueError。
+
+- step3_scale.split(rows, per_class, validation) 接受類別連續排列的列清單，回傳 (驗證, 校準)，各為類別清單的清單，順序不變。
+- step3_scale.nested(classes, domains, total, k) 接受依領域排列、每領域 total 類的清單，回傳每領域最先 k 類，順序不變。
+- step3_scale.change_batches(classes, b, m, seed, draws, batch) 逐批產生 int8 變化陣列，形狀 (batch, classes·b)。batch 須整除 draws。
+- step3_scale.count_reversals(D, classes, m, seed, draws, batch) 回傳 (上升, 持平, 下降)。
+- step3_scale.calibrate(X, classes, percents, n) 接受各類等量、連續排列的單位向量，回傳 (d_w, s⁺, 機率清單)，目標句數為 n。
+- step3_scale.overlap(bases) 接受每個基底的 ID 清單，回傳字典 mean、maximum、share、distinct。mean 與 maximum 為任兩個基底共有的篇數，share 為 mean 除以每個基底的篇數，distinct 為全部基底的不同篇數。
+- step3_scale.without_domain(values, domains, name) 接受每個基底一個值與其領域集合，回傳不含該領域的基底的值，沒有任何基底時拋 ValueError。
