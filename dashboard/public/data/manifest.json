@@ -174,6 +174,7 @@
   "outputs/followup/E7/prediction_intervals.csv": "86073d81e3f62bd382fe912877ab22366398b355263ec3e939f3808fc8f6ff60",
   "outputs/followup/E8/domains.csv": "8b28d3dc1ecd24eaad0e13c02532ce6457b64f2a1c6aa21406d85242ad3f6ee6",
   "outputs/followup/E8/exclusions.csv": "a77a6f6828b408130571afc2c225c1b6739f55868fbb7b72744e3954025ef4fd",
+  "outputs/followup/E8/subdomains.csv": "1f1c072e727ab46e096def28e1781b5a6d4b7fc45d2213abf4505aa259502b55",
   "outputs/followup/E9/flow_comparison.csv": "f70a963031a091290ae116b351bfeffd21843b19344b0a5defb250aeb4a82ce0",
   "outputs/followup/course/cliffs_delta.csv": "2c3941c63e01caa027e97ffff5c35201336088d11d9c23494dff67927f6aaebc",
   "outputs/followup/course/paired_differences.csv": "09f29ce78a9206042a742f4ea000e15171a5dfade57bf3f4a2e8b97e8d7b6863",
@@ -356,8 +357,8 @@
    "sha256": "7132324a98c9071fefc9489dea0b618a3a4e5209e111b82d7a516fe1abee939c"
   },
   "step3/exp3b.json": {
-   "bytes": 176407,
-   "sha256": "4a8120a0bf3f399883882195008e50809618de91aa3a745dd0914ab9e90c4a30"
+   "bytes": 176457,
+   "sha256": "99b891248aff5cd1c3db26bfce2ddc0ff259150ec7e9093ef40a75201e6049c3"
   }
  }
 }

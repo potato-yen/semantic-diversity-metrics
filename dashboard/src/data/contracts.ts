@@ -180,6 +180,8 @@ export interface Exp3a {
 }
 export interface Exp3b {
   schema: string; draws: number; bases: { t: number; seed: number; classes: [number, number][] }[];
+  /** WOS subdomains with at least 70 (Step 2) and 100 (3B) eligible abstracts. */
+  eligibleSubdomains: { needs70: number; needs100: number };
   increased: By<Grid>; tied: By<Grid>; sizes: CalibrationSize[];
   overlap: Table<Overlap>; summary: Table<CalibrationSummary>;
 }

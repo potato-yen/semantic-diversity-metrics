@@ -373,11 +373,20 @@ def exp3b(sources):
         check_error_row(row, grids[row["predictor"]], actual, "exp3b by_size")
         check_rates(row, grids[row["predictor"]], actual, "exp3b by_size")
 
+    subdomains = sources.csv("outputs/followup/E8/subdomains.csv", (
+        "y", "yl1", "yl2", "rows", "duplicate", "conflicting", "too_long", "eligible", "qualifies"))
+    eligible = {f"needs{quota}": sum(integer(row["eligible"], "subdomains") >= quota
+                                     for row in subdomains) for quota in (70, 100)}
+    used = {label for base in bases for label, _ in base["classes"]}
+    require(used <= {int(row["y"]) for row in subdomains if int(row["eligible"]) >= 100},
+            "Exp3B uses a subdomain without 100 eligible texts")
+
     def per_class(value, where):
         return INT(value.removeprefix("c"), where)
     return {"step3/exp3b.json": {
         "schema": "step3-exp3b@1", "percents": PERCENTS, "draws": 10_000, "bases": bases,
-        "increased": rises, "tied": counts_grid(sims, "tied", at), "sizes": sizes,
+        "eligibleSubdomains": eligible, "increased": rises,
+        "tied": counts_grid(sims, "tied", at), "sizes": sizes,
         "overlap": table(overlap, OVERLAP_SPEC, "exp3b overlap"),
         "summary": table(summary, {**calibration_spec("minus_c10"),
                                    "perClass": (per_class, "predictor"),
