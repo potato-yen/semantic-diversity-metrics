@@ -3,6 +3,7 @@ import type { Direction } from "../data/contracts";
 import { ARROWS } from "../i18n/labels";
 import { useT } from "../i18n/locale";
 import { extent, inside, linear, log, markPath, Plot, textWidth, XAxis, YAxis, type Scale, type Shape } from "./chart";
+import { TableScroll } from "./TableScroll";
 import { DotField, type Dot, type FieldLayout } from "./DotField";
 import { fixed, interval, signed, tickFormat } from "./format";
 import { useTooltip, type Tip } from "./Tooltip";
@@ -32,7 +33,8 @@ export function Forest({ label, rows, band, unit = "pp", digits = 2, lowSide, hi
         return (
           <>
             {band && <rect className="band" x={x(-band)} width={x(band) - x(-band)} y={box.top} height={box.bottom - box.top} />}
-            <line className="zero" x1={x(0)} x2={x(0)} y1={box.top - 4} y2={box.bottom} />
+            {/* On narrow screens the numbers sit above each row, so the zero line skips them. */}
+            <path className="zero" d={wide ? `M${x(0)} ${box.top - 4}V${box.bottom}` : rows.map((_, i) => `M${x(0)} ${y(i) - 5}v14`).join("")} />
             {lowSide && x(0) > textWidth(lowSide) + 24 && <text className="hint" x={x(0) - 8} y={box.top - 10} textAnchor="end">← {lowSide}</text>}
             {highSide && box.width - x(0) > textWidth(highSide) + 24 && <text className="hint" x={x(0) + 8} y={box.top - 10}>{highSide} →</text>}
             {rows.map((row, i) => (
@@ -40,8 +42,8 @@ export function Forest({ label, rows, band, unit = "pp", digits = 2, lowSide, hi
                 onPointerMove={(event) => tooltip.show({ title: row.label, rows: [{ label: t("Mean", "平均"), value: `${signed(row.mean, digits)} ${unit}` }, { label: t("95% interval", "95% 區間"), value: interval(row.low, row.high, digits) }] }, event.clientX, event.clientY)}
                 onPointerLeave={tooltip.hide}>
                 <rect className="hit" x={0} width={box.width} y={y(i) - step / 2} height={step} />
-                <text x={0} y={wide ? y(i) : y(i) - 14} dy="0.32em">{row.label}</text>
-                <text className="value" x={box.width} y={wide ? y(i) : y(i) - 14} dy="0.32em" textAnchor="end">{signed(row.mean, digits)} {interval(row.low, row.high, digits)}</text>
+                <text className="over" x={0} y={wide ? y(i) : y(i) - 14} dy="0.32em">{row.label}</text>
+                <text className="value over" x={box.width} y={wide ? y(i) : y(i) - 14} dy="0.32em" textAnchor="end">{signed(row.mean, digits)} {interval(row.low, row.high, digits)}</text>
                 <line className="stroke" x1={x(row.low)} x2={x(row.high)} y1={y(i)} y2={y(i)} />
                 <path className="stroke" d={`M${x(row.low)} ${y(i) - 4}v8M${x(row.high)} ${y(i) - 4}v8`} />
                 <path className="fill" d={markPath("dot", x(row.mean), y(i), row.strong ? 5 : 4)} />
@@ -273,7 +275,7 @@ export function RateTable({ caption, columns, rows, max = 0.5 }: {
   caption: string; columns: string[]; rows: { label: string; cells: { rate: number | null; text: string; detail?: string }[] }[]; max?: number;
 }) {
   return (
-    <div className="table-scroll" role="region" aria-label={caption} tabIndex={0}>
+    <TableScroll label={caption}>
       <table className="rates">
         <caption>{caption}</caption>
         <thead><tr><td />{columns.map((column) => <th key={column} scope="col">{column}</th>)}</tr></thead>
@@ -289,6 +291,6 @@ export function RateTable({ caption, columns, rows, max = 0.5 }: {
           ))}
         </tbody>
       </table>
-    </div>
+    </TableScroll>
   );
 }

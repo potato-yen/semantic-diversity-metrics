@@ -19,7 +19,7 @@ const REPLACEMENTS: [number, number][] = [[3, 7], [4, 1], [2, 6], [5, 0]];
 function Change({ now, start }: { now: number; start: number }) {
   const t = useT();
   const change = now - start;
-  if (Math.abs(change) < 5e-7) return <span>{t("start value", "初始值")}</span>;
+  if (Math.abs(change) < 5e-4) return <span>{t("same as start", "與初始相同")}</span>;
   return <span>{change > 0 ? "↑" : "↓"} {signed(change, 3)} {t("from start", "相對初始")}</span>;
 }
 

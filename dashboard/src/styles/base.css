@@ -100,7 +100,11 @@ select:disabled { color: var(--gray); }
 .slider output { font-weight: 500; }
 
 /* Tables and disclosure */
-.table-scroll { max-width: 100%; margin-top: var(--s2); overflow-x: auto; }
+.table-block { margin-top: var(--s2); min-width: 0; }
+.table-scroll { max-width: 100%; overflow-x: auto; }
+.scroll-hint { margin-bottom: 6px; color: var(--ink-2); font-size: 13px; }
+td code { white-space: nowrap; }
+td code.wrap { display: block; min-width: 260px; white-space: normal; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
 caption { padding-bottom: 8px; color: var(--ink-2); text-align: left; }
 th, td { padding: 8px 14px 8px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; font-weight: 400; }
@@ -124,6 +128,7 @@ details > div { padding: 4px 0 var(--s3); }
   main { margin-left: 0; padding: 28px 20px 72px; }
   html { scroll-padding-top: 68px; }
 }
+@media (max-width: 760px) { .table-scroll table:not(.rates) :is(th, td):not(.numeric) { min-width: 116px; } }
 @media (max-width: 480px) {
   .topbar { padding-inline: 16px; }
   .preferences > * { padding-inline: 7px; }

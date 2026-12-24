@@ -68,7 +68,7 @@ export function Plot({ label, height, margin = {}, children, className }: {
 }
 
 /** Rough width of a 12px label. Chinese characters are about twice as wide as Latin ones. */
-export const textWidth = (text: string) => [...text].reduce((sum, c) => sum + (c > "\u2e7f" ? 12.5 : 7), 0);
+export const textWidth = (text: string) => [...text].reduce((sum, c) => sum + (c > "\u2e7f" || c === "%" ? 12.5 : 7.2), 0);
 /** Shift a centred label just enough to stay inside the drawing. */
 export function inside(x: number, width: number, text: string): number {
   const half = textWidth(text) / 2;

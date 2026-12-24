@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { useData } from "../data/load";
 import { usePreferences, useT } from "../i18n/locale";
 import { REPOSITORY } from "../app/nav";
+import { TableScroll } from "./TableScroll";
 
 /** Page header. The jump links let a reader skip the device and go straight to full results. */
 export function PageHead({ title, kicker, children, jumps = [], apparatus }: {
@@ -53,7 +54,7 @@ export interface Column<Row> { head: string; cell: (row: Row) => ReactNode; nume
 export function DataTable<Row>({ caption, columns, rows, limit = 400 }: { caption: string; columns: Column<Row>[]; rows: readonly Row[]; limit?: number }) {
   const t = useT();
   return (
-    <div className="table-scroll" role="region" aria-label={caption} tabIndex={0}>
+    <TableScroll label={caption}>
       <table>
         <caption>{caption}</caption>
         <thead><tr>{columns.map((column) => <th key={column.head} scope="col" className={column.numeric ? "numeric" : undefined}>{column.head}</th>)}</tr></thead>
@@ -66,7 +67,7 @@ export function DataTable<Row>({ caption, columns, rows, limit = 400 }: { captio
         </tbody>
       </table>
       {rows.length > limit && <p className="note">{t(`First ${limit} of ${rows.length} rows. The JSON and source CSV hold all of them.`, `顯示 ${rows.length} 列中的前 ${limit} 列，完整內容見 JSON 與原始 CSV。`)}</p>}
-    </div>
+    </TableScroll>
   );
 }
 export function Details({ summary, children }: { summary: string; children: ReactNode }) {

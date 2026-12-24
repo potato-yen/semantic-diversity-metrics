@@ -206,7 +206,7 @@ function ArrangementStrips({ pair, corpus }: { pair: PairKey; corpus: Corpus }) 
   const layout = useCallback((width: number): FieldLayout => {
     const removed = record?.removed[c] ?? [], donors = record?.sources[c] ?? [];
     const side = width >= 620 ? 130 : 0, columns = width < 560 && b > 30 ? 30 : b, lines = b / columns;
-    const cell = Math.min(26, (width - side) / columns), row = lines * 24 + (side ? 14 : 34);
+    const cell = Math.min(26, (width - side) / columns), row = lines * 24 + (side ? 14 : 44);
     const dots: Dot[] = ARRANGEMENTS.flatMap((name, a) => {
       const k = name === "uniform" ? removed.length : Number(name);
       const copies = new Map<number, number>();
@@ -214,19 +214,20 @@ function ArrangementStrips({ pair, corpus }: { pair: PairKey; corpus: Corpus }) 
       return Array.from({ length: b }, (_, i): Dot => {
         const gone = removed.includes(i), many = copies.get(i);
         return {
-          key: `${name}/${i}`, x: side + cell * ((i % columns) + 0.5), y: a * row + (side ? 14 : 34) + Math.floor(i / columns) * 24,
+          key: `${name}/${i}`, x: side + cell * ((i % columns) + 0.5), y: a * row + (side ? 22 : 42) + Math.floor(i / columns) * 24,
           r: gone ? 3 : many ? Math.min(3 + many * 0.5, cell * 0.42) : Math.min(2.8, cell * 0.25), shape: gone ? "cross" : "dot", tone: gone ? "gray" : many ? "ink" : "pale",
-          ...(many && (k < 10 || cell > 20) ? { badge: `×${many}` } : {}),
+          // Every uniform source is ×2, so narrow screens leave that to the note and tooltip.
+          ...(many && (many > 2 || cell >= 22) ? { badge: `×${many}` } : {}),
           tip: { title: `${arrangementName(t, name)}, ${t("position", "位置")} ${i}`, rows: [{ label: t("Copies in the set", "集合中的份數"), value: gone ? t("removed", "已移除") : `×${many ?? 1}` }] },
         };
       });
     });
-    return { height: row * 3, dots, decoration: ARRANGEMENTS.map((name, a) => <text key={name} className="row-label" x={0} y={a * row + (side ? 14 : 14)} dy="0.35em">{arrangementName(t, name)}</text>) };
+    return { height: row * 3 + (side ? 8 : 0), dots, decoration: ARRANGEMENTS.map((name, a) => <text key={name} className="row-label" x={0} y={a * row + (side ? 22 : 14)} dy="0.35em">{arrangementName(t, name)}</text>) };
   }, [record, b, c, t]);
   return (
     <Load files={[samples]}>{(data) => (
       <Figure title={t(`The same removals, copied three ways: ${describe(pair.id)}`, `相同的移除位置，三種複本分配：${describe(pair.id)}`)}
-        note={t("Crosses mark removed positions. They are identical in all three lists, and so is the set of distinct sentences that remains. Only the number of copies per source differs.", "叉號是被移除的位置，三份清單完全相同，保留的相異句子集合也相同，只有每個來源的份數不同。")}>
+        note={t("Crosses mark removed positions. They are identical in all three lists, and so is the set of distinct sentences that remains. Only the number of copies per source differs. Every large dot in the uniform list counts twice.", "叉號是被移除的位置，三份清單完全相同，保留的相異句子集合也相同，只有每個來源的份數不同。均勻版的每個大點都算兩份。")}>
         <Select label={t("Intent", "意圖")} value={c} onChange={setC} options={(data.bases[pair.base]?.intents ?? []).map((intent, value) => ({ value, label: intentAt(corpus, intent).name }))} />
         <div style={{ marginTop: 14 }}><DotField label={t("Copies per position in three arrangements", "三種分配下每個位置的份數")} layout={layout} /></div>
       </Figure>
@@ -335,7 +336,7 @@ function Diagnostics({ stats }: { stats: Step1Stats }) {
         <DataTable caption={t("Uniform copies, raw vectors, six cells of 100 pairs each", "均勻複製、原始向量，六格各 100 組")} rows={REPRESENTATIONS.map((name) => ({ name, cells: e4.filter((row) => row.representation === name && row.kind === "raw" && row.arrangement === "uniform") }))} columns={[
           { head: t("Representation", "文字表示"), cell: (r) => REPRESENTATION_NAMES[r.name] },
           { head: t("Same direction", "方向一致"), cell: (r) => pct(r.cells.reduce((s, c) => s + c.agreement * c.count, 0) / 600), numeric: true },
-          { head: t("Per cell", "各格"), cell: (r) => range(r.cells.map((c) => c.agreement)), numeric: true }, { head: "κ", cell: (r) => range(r.cells.map((c) => c.kappa)), numeric: true },
+          { head: t("Per cell", "各格"), cell: (r) => `${pct(Math.min(...r.cells.map((c) => c.agreement)), 0)}–${pct(Math.max(...r.cells.map((c) => c.agreement)), 0)}`, numeric: true }, { head: "κ", cell: (r) => range(r.cells.map((c) => c.kappa)), numeric: true },
           { head: t("Spearman ρ of changes", "變化的 Spearman ρ"), cell: (r) => range(r.cells.map((c) => c.rho)), numeric: true }, { head: "‖x̄‖² / λ_max", cell: (r) => range(r.cells.map((c) => c.ratioClean), 3), numeric: true }]} />
       </Figure>
       <Details summary={t(`Table: all ${e4.length} cells, ${undefinedKappa} with undefined κ`, `表格：全部 ${e4.length} 格，其中 ${undefinedKappa} 格的 κ 無定義`)}>
