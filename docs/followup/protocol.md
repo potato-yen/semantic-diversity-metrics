@@ -102,3 +102,13 @@ E1–E7 只使用 v1-fp16 的五種快取，禁止取用後續全量向量。E2 
 - explore.scores(X) 接受密集單位向量，回傳字典，鍵為 pairwise、nearest_neighbor、vendi、q2、qinf。explore.center(X, mu) 減去給定語料平均後逐列正規化，零列拋 ValueError。explore.copies(perm, m, k) 接受單類的零起始位置排列，回傳按原位置排列的來源索引陣列，前 m 個排列位置由接續 k 個位置循環補入。
 - simulation.params(D,b) 回傳 (d_w,s⁻)，simulation.drop(D,e) 回傳替換恆等式降幅，simulation.predict(dw,sw,n,r) 回傳歷史近似機率，sw=0 拋 ValueError。
 - wos.eligible(texts,y,l1,l2,lengths) 接受等長清單，回傳保留的零起始列號 list。依原順序正規化去重後只留兩個標籤各自符合全體各 Y 眾數且長度 ≤256 的首次出現列，眾數同票取小。
+
+## Step 1 執行定案（2026-12-24）
+
+研究者已授權本步沿用全量 FP32 快取。只做 CLINC150 新基底描述性實驗。先提交程式與測試，再生成並提交清單，最後才能計分。所有輸出另存 outputs/followup/step1/。舊清單的精度流程對照沿用 course 附錄。
+
+按 n=300、600 各自從 0 編號 100 個基底，合併序號 t=0…199。以 sampling.draw、(10,1,n/10)、種子 200000+t 依清洗順序母體抽取。比例索引 j=0,1,2 對應 10,30,50%。每個 default_rng(210000+3t+j) 按抽出順序對十類各呼叫一次 permutation(b)，b=n/10。沿用 E5 前 m 個位置移除，接續 m、3、1 個來源依序循環。n=300、10% 的 3 來源和均勻版保留兩版，逐一驗證相同及零差，P1 照列，P2 標示無集中差異並排除於集中比較分母。1 來源仍照常比較。
+
+逐規模、比例、來源、表示及處理方式分列。P1 報三方向計數、上升率、平均降幅及平均相對變化（污染/乾淨−1）。P2 報集中較高比例、平均集中減均勻。上述率與平均值按前述規則給 95% 區間。E4 報平均成對與 q=∞ 的一致率與區間、κ、Spearman，另列乾淨和污染的比值中位數。各規模共用該規模基底重抽索引，default_rng(280000+規模索引).integers(0,100,size=(10000,1,100))。同一表示及處理方式另報均勻版跨規模與比例的 P1，先按基底平均三比例，再用 280002 和 (10000,2,100) 分層重抽。無成敗門檻。
+
+獨立測試介面 diversity.followup.step1。variants(b,m,seed) 回傳 uniform、3、1 三個字串鍵至全域零起始來源索引陣列。compare(clean,dirty) 回傳降幅及 up、tie、down 之一。agreement(x,y) 由兩組上升布林值回傳一致率與 κ，無定義用 NaN。interval(values,seed) 由分層 × 基底矩陣依上述順序重抽並回傳平均的區間兩端。
