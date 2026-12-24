@@ -1,6 +1,6 @@
 # Step 3 核對紀錄
 
-涵蓋[規格](../protocol-step3.md)的實驗 1 與 3A，以及實驗 2 與 3B 的清單和預測。實驗 2 與 3B 尚未計分，沒有任何驗證距離或反轉率。前半為實驗 1 與 3A，實驗 2 與 3B 另列於後。
+涵蓋[規格](../protocol-step3.md)的實驗 1、2、3A、3B。前半為實驗 1 與 3A，實驗 2 與 3B 的清單、預測與計分另列於後。
 
 Claude Opus 5.6 撰寫程式並執行。GPT-6.2 Sol 只看規格撰寫 14 項單元測試，之後由另一個工作階段另寫算法盲算核對。2026-12-24 使用 macOS 27.3 arm64、Python 3.12.13、NumPy 2.5.5。
 
@@ -63,16 +63,60 @@ Neon 由另一個工作階段另寫算法，結果存檔後才開啟已提交的
 
 統籌重跑同一腳本，預測快照逐位元相同。Neon 指出 run.json 的 seconds 只含寫檔與檢查，不含預測本身。這不影響結果，程式已在預測後凍結，因此保留不改，計分時間另記。
 
+執行前先以 `python -m diversity.data` 產生語料檔 `data/processed/clean.jsonl`，腳本會核對雜湊。另需本機的 CLINC150 與 WOS 向量快取。
+
 ```bash
 python -B docs/followup/verification/step3_scale_predictions.py \
   --data-root data --snapshot-dir "$(mktemp -d)" --mode all
 ```
 
+## 實驗 2 與 3B 的計分
+
+研究者 push 並確認預測 3786e52 後授權執行。2026-12-24 於 e48e570 執行 score --confirmed，**只跑一次**，22:00:15 開始，23:42 結束，約 1 小時 42 分，沒有錯誤。verify 通過，全部輸出於 20f2b0c 原樣提交。程式與測試自 c2673ea 起沒有變更。執行初期曾移除外層的殼以避開工具的 2 小時上限，計分程序本身沒有中斷或重啟。
+
+Gemini 4 Neon 另寫算法盲算，快照存檔後才開啟正式結果。未發現數值不符。
+
+| 項目 | 結果 |
+|---|---|
+| 計數 | 12,000 格、120,000,000 次替換，以加權向量和的長度計分，上升、持平、下降全部相同 |
+| 驗證集的 d_w 與 s⁺ | 3,500 列相符，最大差 4.4 × 10⁻¹⁶ |
+| 統計表 | errors、comparisons、by_size、domains 與 3B 的兩張表全部相符，最大差 4.4 × 10⁻¹⁴ |
+| 主要比較 | −4.293 [−4.389, −4.196]，四個逐一排除列也相同 |
+| 來源與順序 | 雜湊相符，預測早於計分，只有一個 commit 寫入兩個結果目錄 |
+| 檢查的鑑別力 | 改計數、正負號對調、錯種子、沿用錯的規模、漏掉 (n−1)/n，五種都被抓到 |
+
+盲算共執行兩次。第一次在 2026-12-25 00:19 因工具收掉對話而中斷，當時未算完、沒有存檔，也沒有開啟過正式結果。第二次完整執行 41 分鐘。統籌以同一份快照重跑比對階段，結果相同，沒有重跑盲算。
+
+Neon 回報的文字中，CLINC150 TF-IDF 與 WOS MiniLM 的五個分規模平均誤差和正式表格相差 0.001 至 0.006。它保存的快照與核對輸出則和正式結果相同。統籌由原始次數重算，確認正式表格正確，文件一律引用表格。
+
+run.json 的 seconds 只含寫檔時間（2.4 秒與 0.3 秒），不是計分時間。記憶體峰值為 2.91 GiB，高於事前推算的 2.2 GiB。
+
+執行前同樣先以 `python -m diversity.data` 產生語料檔，並備妥兩份向量快取。
+
+```bash
+AUDIT=$(mktemp -d)
+python -B docs/followup/verification/step3_scale_scoring.py \
+  --repo . --worktree . --snapshot "$AUDIT/snapshot.npz" --mode all
+```
+
+## 說明文件的數字
+
+「參數已知」的帶正負號誤差表由統籌補算，不屬於規格。Gemini 4 Neon 另寫程式，從 errors.csv 以及 parameters.csv 加 simulations.csv 兩條路徑重算，結果一致。21 個數字中有一個不符：CLINC150、n=2,400 的平均為 −0.05545，應寫 −0.06，文件原寫 −0.05，原因是由三位小數再捨入一次。已改正，其餘 20 個相符。Neon 也指出分表示的 35 格中有一格為正，已補入文件。它的腳本內建更正前的表格，因此重跑時仍會報告這一處不符。
+
+之後統籌以程式從已提交的次數、預測與參數重算 [Step 3](../step3.md) 全文、Step 2 補充與兩份總覽頁新增段落的數字，每個值只捨入一次。另查出 3B 每類 40 篇的區間下限為 −0.66508，應寫 −0.67，文件原寫 −0.66，同樣是二次捨入，已改正。程式會列出沒有自動涵蓋的數字，經人工確認都是設計常數。重現說明的耗時與記憶體原寫 17 分鐘與 2 GiB，依執行紀錄改為 16 分鐘與 3 GiB。
+
+同時以一次性程式從原始次數重算 Step 2 全文與總覽頁的 28 組數字，以及本頁與 Step 2 核對紀錄中抄自報告的次數、列數與探索數字，全部相符。連結、錨點、檔案雜湊與引用的 commit 也都檢查過。正式結果沒有更動。
+
+```bash
+python docs/followup/verification/step3_known_bias.py
+python docs/followup/verification/step3_doc_numbers.py
+```
+
 ## 未涵蓋
 
-- 沿用 Step 2 已核對的實測反轉率、token 計數與向量，沒有重新編碼或重算驗證分數。
-- 100 個基底共用文章，區間只反映基底重抽。
-- 兩項都在看過 Step 2 結果後設計，實測早已公開，沒有盲測效果。
+- 四項都沿用已核對的向量與 token 計數，沒有重新編碼。實驗 1 與 3A 另沿用 Step 2 的實測反轉率，沒有重算驗證分數。
+- 同一實驗的基底共用文字，區間只反映基底重抽。
+- 四項都在看過 Step 2 結果後設計。實驗 1 與 3A 的實測早已公開，沒有盲測效果。實驗 2 與 3B 的預測在計分前提交並公開。
 - 全部在同一台機器、同一套件版本進行。
 
 ## 重新核對
@@ -95,3 +139,8 @@ python -m diversity.followup.step3 verify
 | [核對輸出](step3-independent-raw.txt) | `7d7170b209f6c433caaf11279d93f38b300a715df0d0f18578aedb8674289f42` |
 | [實驗 2、3B 預測核對腳本](step3_scale_predictions.py) | `ffdab3b25e1f802dd1d631cf53673f73f12a7f6139b4ae0b7f4cdbafcce25018` |
 | [實驗 2、3B 預測核對輸出](step3-scale-predictions-raw.txt) | `98461400e4f4e5ccc9895966f942b6b9de83c48881605c3ca914fafe6f4629c3` |
+| [實驗 2、3B 計分核對腳本](step3_scale_scoring.py) | `3b26551cb9623fe9fdf80a8376233e0cdfa42073ef661c728cf380802a29e720` |
+| [實驗 2、3B 計分核對輸出](step3-scale-scoring-raw.txt) | `5688267fddcfd915321c28b5fd0766bbbe314a2e680d29f3ccd39bde1881cd4b` |
+| [參數已知誤差核對腳本](step3_known_bias.py) | `7ba5ba5a4e5545310006078460b2a28984eae0d528d096b812dcc663825dd71e` |
+| [參數已知誤差核對輸出](step3-known-bias-raw.txt) | `4dd4a0a49265b817590aa77e7fd6edf0254cedcdd6950cfad50452078ef97990` |
+| [文件數字核對腳本](step3_doc_numbers.py) | `ea348ca392ad43c1a8eb7716cf669a0c8c7c839ae2b28be71c973777c05d3dc7` |
