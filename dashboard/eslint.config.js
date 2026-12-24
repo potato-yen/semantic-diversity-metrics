@@ -8,5 +8,7 @@ export default ts.config(
   js.configs.recommended,
   ...ts.configs.strict,
   hooks.configs.flat.recommended,
+  // In tests a missing value should simply fail the test.
+  { files: ["tests/**", "e2e/**"], rules: { "@typescript-eslint/no-non-null-assertion": "off" } },
   { languageOptions: { globals: { ...globals.browser, ...globals.node } } },
 );

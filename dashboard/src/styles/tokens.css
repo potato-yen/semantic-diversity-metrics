@@ -1,0 +1,31 @@
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --ink: #181818;
+  --ink-2: #5a5a5a;
+  --soft: #f3f3f3;
+  --line: #dedede;
+  --mid: #bdbdbd;
+  --gray: #8a8a8a;
+  --accent: #3155ff;
+  --accent-soft: #dfe5ff;
+  --on-accent: #ffffff;
+  --sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, "PingFang TC", "Noto Sans TC", monospace;
+  --s1: 8px; --s2: 16px; --s3: 24px; --s4: 40px; --s5: 72px;
+  --sidebar: 250px;
+  --radius: 3px;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111111;
+  --ink: #ededed;
+  --ink-2: #a6a6a6;
+  --soft: #1d1d1d;
+  --line: #2f2f2f;
+  --mid: #515151;
+  --gray: #858585;
+  --accent: #7f97ff;
+  --accent-soft: #232c57;
+  --on-accent: #0c0c0c;
+}
