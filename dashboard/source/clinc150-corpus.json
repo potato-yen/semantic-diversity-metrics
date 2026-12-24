@@ -1,0 +1,2777 @@
+{
+ "dataset": "CLINC150",
+ "source": "https://raw.githubusercontent.com/clinc/oos-eval/828f8093932c8fe6ca7936c3d2e52903b1c523de/data",
+ "revision": "828f8093932c8fe6ca7936c3d2e52903b1c523de",
+ "sha256": {
+  "data_full.json": "36923c3705a59e08fe9c3883d8bc2dd966ef93e22cb78ac41171782a698d56e0",
+  "domains.json": "b947b579d3b8e74b06f93b01083d8efaff2888b43a3e362533bd88a6e1211b3a"
+ },
+ "preprocessing": {
+  "normalization": "Python str.split(), join with one space, then str.lower()",
+  "same_intent": "keep the first source row in train, val, test order",
+  "cross_intent": "exclude every row sharing that normalized text"
+ },
+ "example_rule": "first 3 kept rows per intent in train, val, test order",
+ "licence": {
+  "name": "CC BY 3.0 Unported",
+  "url": "https://creativecommons.org/licenses/by/3.0/",
+  "file": "https://github.com/clinc/oos-eval/blob/828f8093932c8fe6ca7936c3d2e52903b1c523de/LICENSE",
+  "attribution": "Larson et al. (2019), An Evaluation Dataset for Intent Classification and Out-of-Scope Prediction, EMNLP-IJCNLP 2019",
+  "paper": "https://www.aclweb.org/anthology/D19-1131",
+  "changes": "Sentences are shown unmodified. Three kept rows per intent are listed."
+ },
+ "rows_in_scope": 22500,
+ "rows_kept": 22491,
+ "domains": [
+  {
+   "name": "auto_and_commute",
+   "intents": [
+    {
+     "name": "current_location",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:10700",
+       "text": "check maps for my location"
+      },
+      {
+       "id": "train:10701",
+       "text": "i'm lost, can you tell me where i am"
+      },
+      {
+       "id": "train:10702",
+       "text": "how can i go about finding my location right now"
+      }
+     ]
+    },
+    {
+     "name": "directions",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:11600",
+       "text": "i'm at home, so where is the closest starbucks"
+      },
+      {
+       "id": "train:11601",
+       "text": "what's the distance between home and the closest starbucks"
+      },
+      {
+       "id": "train:11602",
+       "text": "is there a starbucks close to home"
+      }
+     ]
+    },
+    {
+     "name": "distance",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:03000",
+       "text": "estimated time to airport from current location, la"
+      },
+      {
+       "id": "train:03001",
+       "text": "how long to get to the airport in la"
+      },
+      {
+       "id": "train:03002",
+       "text": "how early should i leave to the airport in la"
+      }
+     ]
+    },
+    {
+     "name": "gas",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:13400",
+       "text": "what level is my gas tank at"
+      },
+      {
+       "id": "train:13401",
+       "text": "where's the gas tank level at"
+      },
+      {
+       "id": "train:13402",
+       "text": "how does my gas tank look"
+      }
+     ]
+    },
+    {
+     "name": "gas_type",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:08400",
+       "text": "what kind of gasoline can this car take"
+      },
+      {
+       "id": "train:08401",
+       "text": "is there a certain type of gas i need to use"
+      },
+      {
+       "id": "train:08402",
+       "text": "i need to know what kind of gas i can use on this car"
+      }
+     ]
+    },
+    {
+     "name": "jump_start",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:14200",
+       "text": "what do i do if my car battery is dead"
+      },
+      {
+       "id": "train:14201",
+       "text": "show me the way to jump start a battery"
+      },
+      {
+       "id": "train:14202",
+       "text": "how can i replace my car battery"
+      }
+     ]
+    },
+    {
+     "name": "last_maintenance",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:10000",
+       "text": "tell me when my car last had its oil changed"
+      },
+      {
+       "id": "train:10001",
+       "text": "when did i last do maintenance on my car"
+      },
+      {
+       "id": "train:10002",
+       "text": "when did i last take my car in for maintenance"
+      }
+     ]
+    },
+    {
+     "name": "mpg",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:04400",
+       "text": "what kind of mileage do i get out of gas"
+      },
+      {
+       "id": "train:04401",
+       "text": "what's the fuel economy of my car"
+      },
+      {
+       "id": "train:04402",
+       "text": "how many miles per gallon do i get in my car"
+      }
+     ]
+    },
+    {
+     "name": "oil_change_how",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:02300",
+       "text": "how do i change a car's oil"
+      },
+      {
+       "id": "train:02301",
+       "text": "can you find instructions on how to change oil in a car"
+      },
+      {
+       "id": "train:02302",
+       "text": "what do i need to change my oil"
+      }
+     ]
+    },
+    {
+     "name": "oil_change_when",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:04500",
+       "text": "when should i change my car oil"
+      },
+      {
+       "id": "train:04501",
+       "text": "do i need to change my oil"
+      },
+      {
+       "id": "train:04502",
+       "text": "how often do you have to change your oil"
+      }
+     ]
+    },
+    {
+     "name": "schedule_maintenance",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:06200",
+       "text": "my car needs to be brought for maintenance"
+      },
+      {
+       "id": "train:06201",
+       "text": "could you schedule car maintenance for me"
+      },
+      {
+       "id": "train:06202",
+       "text": "i need someone to look at my car because my check engine light is on"
+      }
+     ]
+    },
+    {
+     "name": "tire_change",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:08600",
+       "text": "tell me the status of my tires and when i need to replace them"
+      },
+      {
+       "id": "train:08601",
+       "text": "how many more miles can i drive before changing my tires"
+      },
+      {
+       "id": "train:08602",
+       "text": "how many miles can i drive before changing my tires"
+      }
+     ]
+    },
+    {
+     "name": "tire_pressure",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:05200",
+       "text": "how's the air pressure in my tires"
+      },
+      {
+       "id": "train:05201",
+       "text": "what's my tires current air pressure"
+      },
+      {
+       "id": "train:05202",
+       "text": "what's the amount of air in my tires right now"
+      }
+     ]
+    },
+    {
+     "name": "traffic",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:14700",
+       "text": "is there any traffic congestion on my way to the closest whole foods"
+      },
+      {
+       "id": "train:14701",
+       "text": "how bad is traffic to the closet atm machine"
+      },
+      {
+       "id": "train:14702",
+       "text": "is traffic bad on my way to the next mcdonalds"
+      }
+     ]
+    },
+    {
+     "name": "uber",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:05700",
+       "text": "book an uber for 6 people to go to the movies"
+      },
+      {
+       "id": "train:05701",
+       "text": "i need an uber for 6 people to the movies"
+      },
+      {
+       "id": "train:05702",
+       "text": "book a 6 person uber to the movies"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "banking",
+   "intents": [
+    {
+     "name": "account_blocked",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:09700",
+       "text": "why is there a hold on my american saving bank account"
+      },
+      {
+       "id": "train:09701",
+       "text": "i am nost sure why my account is blocked"
+      },
+      {
+       "id": "train:09702",
+       "text": "why is there a hold on my capital one checking account"
+      }
+     ]
+    },
+    {
+     "name": "balance",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:02500",
+       "text": "savings account balance at chase bank please"
+      },
+      {
+       "id": "train:02501",
+       "text": "check chase bank for my checking balance"
+      },
+      {
+       "id": "train:02502",
+       "text": "what is my checking account balance at chase"
+      }
+     ]
+    },
+    {
+     "name": "bill_balance",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:12800",
+       "text": "the bill for water and electricity is how much"
+      },
+      {
+       "id": "train:12801",
+       "text": "what's my bill for water and electricity"
+      },
+      {
+       "id": "train:12802",
+       "text": "for my water and electricity, how much is the bill"
+      }
+     ]
+    },
+    {
+     "name": "bill_due",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:07700",
+       "text": "when should i pay my bill by"
+      },
+      {
+       "id": "train:07701",
+       "text": "when is my car insurance due"
+      },
+      {
+       "id": "train:07702",
+       "text": "when's the gas bill due"
+      }
+     ]
+    },
+    {
+     "name": "freeze_account",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:02700",
+       "text": "can you block my chase account right away please"
+      },
+      {
+       "id": "train:02701",
+       "text": "i want my chase account blocked immediately"
+      },
+      {
+       "id": "train:02702",
+       "text": "i need you to block my chase account immediately"
+      }
+     ]
+    },
+    {
+     "name": "interest_rate",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:12200",
+       "text": "i want to know my interest rate"
+      },
+      {
+       "id": "train:12201",
+       "text": "tell me my interest rate"
+      },
+      {
+       "id": "train:12202",
+       "text": "what interest rate am i paying"
+      }
+     ]
+    },
+    {
+     "name": "min_payment",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:11000",
+       "text": "what's the minimum i owe on the car payment"
+      },
+      {
+       "id": "train:11001",
+       "text": "what's the least amount i need to pay on the electric bill"
+      },
+      {
+       "id": "train:11002",
+       "text": "what's the smallest amount i can pay on the water bill"
+      }
+     ]
+    },
+    {
+     "name": "order_checks",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:14800",
+       "text": "what is the process to get some more checkbooks mailed to me"
+      },
+      {
+       "id": "train:14801",
+       "text": "how do i get more checkbooks mailed to me"
+      },
+      {
+       "id": "train:14802",
+       "text": "if i need more checkbooks maild to me what should i do"
+      }
+     ]
+    },
+    {
+     "name": "pay_bill",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:03700",
+       "text": "i want to pay my bill, please"
+      },
+      {
+       "id": "train:03701",
+       "text": "pay my water bill with my charles schwab account"
+      },
+      {
+       "id": "train:03702",
+       "text": "i'd like to pay my bill"
+      }
+     ]
+    },
+    {
+     "name": "pin_change",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:09500",
+       "text": "how do i change my pin for number for my abc bank account"
+      },
+      {
+       "id": "train:09501",
+       "text": "what do i need to do to change my abc bank account pin number"
+      },
+      {
+       "id": "train:09502",
+       "text": "i have no idea what the pin is for my checking account"
+      }
+     ]
+    },
+    {
+     "name": "report_fraud",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:10300",
+       "text": "i'm afraid this charge on my account is fraud"
+      },
+      {
+       "id": "train:10301",
+       "text": "i think there's fraud on my account"
+      },
+      {
+       "id": "train:10302",
+       "text": "i think i have fraud on my account from walmart"
+      }
+     ]
+    },
+    {
+     "name": "routing",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:08100",
+       "text": "where can i see the routing number for bmo"
+      },
+      {
+       "id": "train:08101",
+       "text": "i need to know what my wife's account's routing number is"
+      },
+      {
+       "id": "train:08102",
+       "text": "how do i locate my routing number for tax reasons"
+      }
+     ]
+    },
+    {
+     "name": "spending_history",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:03800",
+       "text": "how much did i spend at restaurants last week"
+      },
+      {
+       "id": "train:03801",
+       "text": "how much have i spent lately on eating out"
+      },
+      {
+       "id": "train:03802",
+       "text": "what did i spend at the grocery store yesterday"
+      }
+     ]
+    },
+    {
+     "name": "transactions",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:03400",
+       "text": "before i make my mastercard payment can you tell me what i've recently charged on it"
+      },
+      {
+       "id": "train:03401",
+       "text": "please tell me all of my recent transactions"
+      },
+      {
+       "id": "train:03402",
+       "text": "i want to pay my amazon credit card but i need to know the last few transactions"
+      }
+     ]
+    },
+    {
+     "name": "transfer",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:00100",
+       "text": "i need $20000 transferred from my savings to my checking"
+      },
+      {
+       "id": "train:00101",
+       "text": "complete a transaction from savings to checking of $20000"
+      },
+      {
+       "id": "train:00102",
+       "text": "transfer $20000 from my savings account to checking account"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "credit_cards",
+   "intents": [
+    {
+     "name": "application_status",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:01500",
+       "text": "when will my application for my credit card be processed"
+      },
+      {
+       "id": "train:01501",
+       "text": "has the discover card approved my app"
+      },
+      {
+       "id": "train:01502",
+       "text": "do you know if my amex card app went through"
+      }
+     ]
+    },
+    {
+     "name": "apr",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:05400",
+       "text": "is the apr on my credit card good"
+      },
+      {
+       "id": "train:05401",
+       "text": "how good is the apr on my credit card"
+      },
+      {
+       "id": "train:05402",
+       "text": "do i have a good apr on my credit card"
+      }
+     ]
+    },
+    {
+     "name": "card_declined",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:14900",
+       "text": "why did my card not get accepted"
+      },
+      {
+       "id": "train:14901",
+       "text": "why did my card not get accepted there"
+      },
+      {
+       "id": "train:14902",
+       "text": "please tell me why did my card not get accepted"
+      }
+     ]
+    },
+    {
+     "name": "credit_limit",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:09100",
+       "text": "how high is my credit limit for my old navy card"
+      },
+      {
+       "id": "train:09101",
+       "text": "how high is my credit limit for my target card"
+      },
+      {
+       "id": "train:09102",
+       "text": "what is the credit limit for my usaa card"
+      }
+     ]
+    },
+    {
+     "name": "credit_limit_change",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:12300",
+       "text": "can you see if i can get a higher limit on my discovery card"
+      },
+      {
+       "id": "train:12301",
+       "text": "can my credit limit on my discovery card go up"
+      },
+      {
+       "id": "train:12302",
+       "text": "may i have a higher limit on my mastercard"
+      }
+     ]
+    },
+    {
+     "name": "credit_score",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:04000",
+       "text": "how do i look up my credit score"
+      },
+      {
+       "id": "train:04001",
+       "text": "please look up my credit score"
+      },
+      {
+       "id": "train:04002",
+       "text": "can you figure out how to find my credit score"
+      }
+     ]
+    },
+    {
+     "name": "damaged_card",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:07900",
+       "text": "let my credit card company know that my card split in half"
+      },
+      {
+       "id": "train:07901",
+       "text": "how do you report a burned debit card"
+      },
+      {
+       "id": "train:07902",
+       "text": "my card split in half, how do i report it"
+      }
+     ]
+    },
+    {
+     "name": "expiration_date",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:13500",
+       "text": "how long til my visa card expires"
+      },
+      {
+       "id": "train:13501",
+       "text": "on what date does my visa card expires"
+      },
+      {
+       "id": "train:13502",
+       "text": "on what month and year does my card expire"
+      }
+     ]
+    },
+    {
+     "name": "improve_credit_score",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:00900",
+       "text": "what steps should i take to improve my credit score"
+      },
+      {
+       "id": "train:00901",
+       "text": "give me a recommendation to improve my credit score"
+      },
+      {
+       "id": "train:00902",
+       "text": "what can i do to raise my credit score"
+      }
+     ]
+    },
+    {
+     "name": "international_fees",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:09900",
+       "text": "are there any transaction fees associated with my chase card if i am in tokyo"
+      },
+      {
+       "id": "train:09901",
+       "text": "does my usaa card have international transaction fees"
+      },
+      {
+       "id": "train:09902",
+       "text": "does my bank of the west card have international transaction fees"
+      }
+     ]
+    },
+    {
+     "name": "new_card",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:04100",
+       "text": "how can i apply for a discover card"
+      },
+      {
+       "id": "train:04101",
+       "text": "can i apply for a discover card"
+      },
+      {
+       "id": "train:04102",
+       "text": "how do applications for discover cards work"
+      }
+     ]
+    },
+    {
+     "name": "redeem_rewards",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:13000",
+       "text": "i am ready now to cash in on the many credit card points i have saved up"
+      },
+      {
+       "id": "train:13001",
+       "text": "i have credit card points but don't know how to use them"
+      },
+      {
+       "id": "train:13002",
+       "text": "walk me through the best ways to use my credit card points"
+      }
+     ]
+    },
+    {
+     "name": "replacement_card_duration",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:01300",
+       "text": "tell me about today weather"
+      },
+      {
+       "id": "train:01301",
+       "text": "can my debit card be replaced quickly"
+      },
+      {
+       "id": "train:01302",
+       "text": "how long does visa take to get me a new card"
+      }
+     ]
+    },
+    {
+     "name": "report_lost_card",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:07000",
+       "text": "immediately the credit card company must be told that i lost my card from them"
+      },
+      {
+       "id": "train:07001",
+       "text": "i lost my debit card and need it reported as lost"
+      },
+      {
+       "id": "train:07002",
+       "text": "i can't seem to find my gold card and want it reported as lost"
+      }
+     ]
+    },
+    {
+     "name": "rewards_balance",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:03600",
+       "text": "how high are the rewards on my discover card"
+      },
+      {
+       "id": "train:03601",
+       "text": "how many rewards do i now have on my hy-vee card"
+      },
+      {
+       "id": "train:03602",
+       "text": "what's the current reward amount on my mastercard"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "home",
+   "intents": [
+    {
+     "name": "calendar",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:05600",
+       "text": "does my calendar have anything for january 1st"
+      },
+      {
+       "id": "train:05601",
+       "text": "what is there on january 1st on my calendar"
+      },
+      {
+       "id": "train:05602",
+       "text": "are there any events on my calendar for january 1st"
+      }
+     ]
+    },
+    {
+     "name": "calendar_update",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:13200",
+       "text": "add my dentist appointment to the calendar"
+      },
+      {
+       "id": "train:13201",
+       "text": "add a vet appointment for 5 pm on saturday"
+      },
+      {
+       "id": "train:13202",
+       "text": "i need to edit this event out of my calendar"
+      }
+     ]
+    },
+    {
+     "name": "next_song",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:03300",
+       "text": "go past this song"
+      },
+      {
+       "id": "train:03301",
+       "text": "put on the next song"
+      },
+      {
+       "id": "train:03302",
+       "text": "please play the next song"
+      }
+     ]
+    },
+    {
+     "name": "order",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:14600",
+       "text": "can you please order me more plastic bags"
+      },
+      {
+       "id": "train:14601",
+       "text": "i need you to order some more lysol for me,please"
+      },
+      {
+       "id": "train:14602",
+       "text": "i need some more lysol, could you order me some"
+      }
+     ]
+    },
+    {
+     "name": "order_status",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:09400",
+       "text": "can you find my package in transit"
+      },
+      {
+       "id": "train:09401",
+       "text": "track my package please"
+      },
+      {
+       "id": "train:09402",
+       "text": "help me find my package"
+      }
+     ]
+    },
+    {
+     "name": "play_music",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:13100",
+       "text": "can i get some music by three six mafia in here"
+      },
+      {
+       "id": "train:13101",
+       "text": "what does x’s music sound like"
+      },
+      {
+       "id": "train:13102",
+       "text": "may i hear some music by fleet foxes"
+      }
+     ]
+    },
+    {
+     "name": "reminder",
+     "count": 149,
+     "examples": [
+      {
+       "id": "train:05000",
+       "text": "tell me my reminders"
+      },
+      {
+       "id": "train:05001",
+       "text": "tell me my current reminders list"
+      },
+      {
+       "id": "train:05002",
+       "text": "please read my reminders"
+      }
+     ]
+    },
+    {
+     "name": "reminder_update",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:06900",
+       "text": "remind me to call my mother saturday morning"
+      },
+      {
+       "id": "train:06901",
+       "text": "please set up a reminder i need to remember to ask about work"
+      },
+      {
+       "id": "train:06902",
+       "text": "make a reminder for me to do my resume"
+      }
+     ]
+    },
+    {
+     "name": "shopping_list",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:12600",
+       "text": "would you let me know what is on my shopping list"
+      },
+      {
+       "id": "train:12601",
+       "text": "list out what is on my shopping list"
+      },
+      {
+       "id": "train:12602",
+       "text": "i need for you to tell me what is on my shopping list"
+      }
+     ]
+    },
+    {
+     "name": "shopping_list_update",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:02000",
+       "text": "delete fries from shopping list"
+      },
+      {
+       "id": "train:02001",
+       "text": "take off fries from the shopping list"
+      },
+      {
+       "id": "train:02002",
+       "text": "please take away the fries from the shopping list"
+      }
+     ]
+    },
+    {
+     "name": "smart_home",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:10500",
+       "text": "can you please turn on my furnace"
+      },
+      {
+       "id": "train:10501",
+       "text": "oven should be set to 350 now"
+      },
+      {
+       "id": "train:10502",
+       "text": "what temp is the ac at"
+      }
+     ]
+    },
+    {
+     "name": "todo_list",
+     "count": 149,
+     "examples": [
+      {
+       "id": "train:07400",
+       "text": "what are the things that i have for today"
+      },
+      {
+       "id": "train:07401",
+       "text": "what is left to do today"
+      },
+      {
+       "id": "train:07402",
+       "text": "what do i have to do today"
+      }
+     ]
+    },
+    {
+     "name": "todo_list_update",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:04900",
+       "text": "i need to add the chore of vacuuming to my task list"
+      },
+      {
+       "id": "train:04901",
+       "text": "put wash the counters down on my list of pending tasks"
+      },
+      {
+       "id": "train:04902",
+       "text": "take doing the dishes off my todo list"
+      }
+     ]
+    },
+    {
+     "name": "update_playlist",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:13600",
+       "text": "insert what i am listening to into my jazz playlist"
+      },
+      {
+       "id": "train:13601",
+       "text": "add this tune to my jazz playlist"
+      },
+      {
+       "id": "train:13602",
+       "text": "can you add this song to my jazz playlist"
+      }
+     ]
+    },
+    {
+     "name": "what_song",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:09800",
+       "text": "which song is playing"
+      },
+      {
+       "id": "train:09801",
+       "text": "what's this song called"
+      },
+      {
+       "id": "train:09802",
+       "text": "what song is this"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "kitchen_and_dining",
+   "intents": [
+    {
+     "name": "accept_reservations",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:09300",
+       "text": "can i make a reservation for redrobin"
+      },
+      {
+       "id": "train:09301",
+       "text": "is it possible to make a reservation at redrobin"
+      },
+      {
+       "id": "train:09302",
+       "text": "does redrobin take reservations"
+      }
+     ]
+    },
+    {
+     "name": "calories",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:07800",
+       "text": "can you provide me the calories in the smoothie"
+      },
+      {
+       "id": "train:07801",
+       "text": "can you tell me the calories for the cheeseburger"
+      },
+      {
+       "id": "train:07802",
+       "text": "i'd like the calories for this chicken breast"
+      }
+     ]
+    },
+    {
+     "name": "cancel_reservation",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:13700",
+       "text": "remove my reservation at outback for timmy"
+      },
+      {
+       "id": "train:13701",
+       "text": "can you cancel the reservation for kyle's party at red lobster"
+      },
+      {
+       "id": "train:13702",
+       "text": "cancel my party reservation for brad at longhorn"
+      }
+     ]
+    },
+    {
+     "name": "confirm_reservation",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:02600",
+       "text": "verify that i have reservations at chilis for john doe"
+      },
+      {
+       "id": "train:02601",
+       "text": "can you check my reservations for mortons under david winters"
+      },
+      {
+       "id": "train:02602",
+       "text": "can you check for reservations at wongs chinese for john acer"
+      }
+     ]
+    },
+    {
+     "name": "cook_time",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:06800",
+       "text": "how long will the turkey take to cook"
+      },
+      {
+       "id": "train:06801",
+       "text": "so how long do you think the chicken will take"
+      },
+      {
+       "id": "train:06802",
+       "text": "how long does pizza take to cook"
+      }
+     ]
+    },
+    {
+     "name": "food_last",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:06700",
+       "text": "jello should stay in the fridge for how long"
+      },
+      {
+       "id": "train:06701",
+       "text": "when will my milk be no good"
+      },
+      {
+       "id": "train:06702",
+       "text": "when will my eggs go bad"
+      }
+     ]
+    },
+    {
+     "name": "how_busy",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:09200",
+       "text": "do you know how long of a wait it will be"
+      },
+      {
+       "id": "train:09201",
+       "text": "how long is the restaurant line before we go"
+      },
+      {
+       "id": "train:09202",
+       "text": "how long will it take to get seated at needham's"
+      }
+     ]
+    },
+    {
+     "name": "ingredient_substitution",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:07100",
+       "text": "what about changing the sugar for baking soda"
+      },
+      {
+       "id": "train:07101",
+       "text": "can i swap sugar for salt"
+      },
+      {
+       "id": "train:07102",
+       "text": "would it be possible to replace the salt with baking soda"
+      }
+     ]
+    },
+    {
+     "name": "ingredients_list",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:10200",
+       "text": "what do you put in chicken noodle casserole"
+      },
+      {
+       "id": "train:10201",
+       "text": "what goes into chicken noodle casserole"
+      },
+      {
+       "id": "train:10202",
+       "text": "what do i need to make chicken noodle casserole"
+      }
+     ]
+    },
+    {
+     "name": "meal_suggestion",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:14300",
+       "text": "can you give me a french dinner suggestion"
+      },
+      {
+       "id": "train:14301",
+       "text": "suggest a meal from laos to me, please"
+      },
+      {
+       "id": "train:14302",
+       "text": "can you give me a vietnamese meal suggestion"
+      }
+     ]
+    },
+    {
+     "name": "nutrition_info",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:05500",
+       "text": "what's the nutritional info for spaghetti"
+      },
+      {
+       "id": "train:05501",
+       "text": "what's the nutritional info for pizza"
+      },
+      {
+       "id": "train:05502",
+       "text": "how healthy are potato skins"
+      }
+     ]
+    },
+    {
+     "name": "recipe",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:14400",
+       "text": "whats the best way to roast a chicken"
+      },
+      {
+       "id": "train:14401",
+       "text": "how do i make pie crust"
+      },
+      {
+       "id": "train:14402",
+       "text": "find a recipe for german chocolate cake"
+      }
+     ]
+    },
+    {
+     "name": "restaurant_reservation",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:02400",
+       "text": "you need to call the melt in lakewood for a table for at 2:00, monday, the first week in march"
+      },
+      {
+       "id": "train:02401",
+       "text": "hey computer, make a reservation for 2 for my parents at red lobster on wednseday next, 2:00pm if possible"
+      },
+      {
+       "id": "train:02402",
+       "text": "i think we should reserve dad's regular table friday for 6 people, use his name, make that close to 4:00 pm at the club"
+      }
+     ]
+    },
+    {
+     "name": "restaurant_reviews",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:08000",
+       "text": "do people like the donuts at tgi"
+      },
+      {
+       "id": "train:08001",
+       "text": "are the donuts at tgi well reviewed"
+      },
+      {
+       "id": "train:08002",
+       "text": "how are the donuts reviews at tgi"
+      }
+     ]
+    },
+    {
+     "name": "restaurant_suggestion",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:03500",
+       "text": "can you suggest a restaurant for me to eat tonight"
+      },
+      {
+       "id": "train:03501",
+       "text": "tell me where to go since i want to eat out tonight"
+      },
+      {
+       "id": "train:03502",
+       "text": "i'm craving for italian food, where should i go"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "meta",
+   "intents": [
+    {
+     "name": "cancel",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:11200",
+       "text": "please cancel what you are doing, i've changed my mind"
+      },
+      {
+       "id": "train:11201",
+       "text": "never mind, cancel that"
+      },
+      {
+       "id": "train:11202",
+       "text": "stop working on it, i need something else"
+      }
+     ]
+    },
+    {
+     "name": "change_accent",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:07500",
+       "text": "use a different accent"
+      },
+      {
+       "id": "train:07501",
+       "text": "try using a different accent"
+      },
+      {
+       "id": "train:07502",
+       "text": "speak in a different accent"
+      }
+     ]
+    },
+    {
+     "name": "change_ai_name",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:13900",
+       "text": "rename yourself to betty"
+      },
+      {
+       "id": "train:13901",
+       "text": "can i call you betty"
+      },
+      {
+       "id": "train:13902",
+       "text": "rename bob to betty"
+      }
+     ]
+    },
+    {
+     "name": "change_language",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:01100",
+       "text": "adjust your language setting to english"
+      },
+      {
+       "id": "train:01101",
+       "text": "change and set your language setting to english"
+      },
+      {
+       "id": "train:01102",
+       "text": "set your language setting to english"
+      }
+     ]
+    },
+    {
+     "name": "change_speed",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:05100",
+       "text": "can you slow your speaking down"
+      },
+      {
+       "id": "train:05101",
+       "text": "slow down your talking too fast i don't understand you"
+      },
+      {
+       "id": "train:05102",
+       "text": "you're talking too fast i need you to slow it down"
+      }
+     ]
+    },
+    {
+     "name": "change_user_name",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:01800",
+       "text": "please change the name you refer to me by"
+      },
+      {
+       "id": "train:01801",
+       "text": "how do i change the name you use to address me"
+      },
+      {
+       "id": "train:01802",
+       "text": "is there a way i can change the name you use to address me"
+      }
+     ]
+    },
+    {
+     "name": "change_volume",
+     "count": 149,
+     "examples": [
+      {
+       "id": "train:08900",
+       "text": "raise the volume to 4 please"
+      },
+      {
+       "id": "train:08901",
+       "text": "please set the volume to 4"
+      },
+      {
+       "id": "train:08902",
+       "text": "please increase the volume to 4"
+      }
+     ]
+    },
+    {
+     "name": "maybe",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:02200",
+       "text": "i don't know the answer"
+      },
+      {
+       "id": "train:02201",
+       "text": "i'm unsure"
+      },
+      {
+       "id": "train:02202",
+       "text": "shit if i know"
+      }
+     ]
+    },
+    {
+     "name": "no",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:05300",
+       "text": "no, that's incorrect"
+      },
+      {
+       "id": "train:05301",
+       "text": "that's not true"
+      },
+      {
+       "id": "train:05302",
+       "text": "that is not true, it's false"
+      }
+     ]
+    },
+    {
+     "name": "repeat",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:04300",
+       "text": "i didn't hear you please repeat"
+      },
+      {
+       "id": "train:04301",
+       "text": "please repeat"
+      },
+      {
+       "id": "train:04302",
+       "text": "i want you to repeat that"
+      }
+     ]
+    },
+    {
+     "name": "reset_settings",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:11900",
+       "text": "make the settings go back to the original"
+      },
+      {
+       "id": "train:11901",
+       "text": "go back the the settings you had originally"
+      },
+      {
+       "id": "train:11902",
+       "text": "change settings to how they were originally"
+      }
+     ]
+    },
+    {
+     "name": "sync_device",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:06400",
+       "text": "please link with my phone"
+      },
+      {
+       "id": "train:06401",
+       "text": "please connect the device to my phone"
+      },
+      {
+       "id": "train:06402",
+       "text": "please link up to my phone"
+      }
+     ]
+    },
+    {
+     "name": "user_name",
+     "count": 149,
+     "examples": [
+      {
+       "id": "train:03100",
+       "text": "you refer to me as what"
+      },
+      {
+       "id": "train:03101",
+       "text": "by what name do you refer to me"
+      },
+      {
+       "id": "train:03102",
+       "text": "what name do you use when addressing me"
+      }
+     ]
+    },
+    {
+     "name": "whisper_mode",
+     "count": 149,
+     "examples": [
+      {
+       "id": "train:11100",
+       "text": "change to whisper mode"
+      },
+      {
+       "id": "train:11101",
+       "text": "change mode to whisper"
+      },
+      {
+       "id": "train:11102",
+       "text": "whisper mode off"
+      }
+     ]
+    },
+    {
+     "name": "yes",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:04600",
+       "text": "yep"
+      },
+      {
+       "id": "train:04601",
+       "text": "that is affirmative"
+      },
+      {
+       "id": "train:04602",
+       "text": "what you just said is true"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "small_talk",
+   "intents": [
+    {
+     "name": "are_you_a_bot",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:13300",
+       "text": "may i know if you are a real person or an ai"
+      },
+      {
+       "id": "train:13301",
+       "text": "i need to know if you are a real person or an ai"
+      },
+      {
+       "id": "train:13302",
+       "text": "i want to know if you are a real person or an ai"
+      }
+     ]
+    },
+    {
+     "name": "do_you_have_pets",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:08200",
+       "text": "what type of pet do you have"
+      },
+      {
+       "id": "train:08201",
+       "text": "share some information about your pets with me"
+      },
+      {
+       "id": "train:08202",
+       "text": "do you have any type of pet"
+      }
+     ]
+    },
+    {
+     "name": "fun_fact",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:01000",
+       "text": "lets hear an interesting fact about funko pops"
+      },
+      {
+       "id": "train:01001",
+       "text": "know any interesting facts"
+      },
+      {
+       "id": "train:01002",
+       "text": "what is one fun fact"
+      }
+     ]
+    },
+    {
+     "name": "goodbye",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:09600",
+       "text": "syonara, ai device!"
+      },
+      {
+       "id": "train:09601",
+       "text": "goodbye, helpful ai device!"
+      },
+      {
+       "id": "train:09602",
+       "text": "bye-bye"
+      }
+     ]
+    },
+    {
+     "name": "greeting",
+     "count": 149,
+     "examples": [
+      {
+       "id": "train:11800",
+       "text": "how's everything"
+      },
+      {
+       "id": "train:11801",
+       "text": "how are things going"
+      },
+      {
+       "id": "train:11802",
+       "text": "hello, anyone there"
+      }
+     ]
+    },
+    {
+     "name": "how_old_are_you",
+     "count": 149,
+     "examples": [
+      {
+       "id": "train:14000",
+       "text": "what is your birthday again"
+      },
+      {
+       "id": "train:14001",
+       "text": "how many years on the earth"
+      },
+      {
+       "id": "train:14002",
+       "text": "what year were you born"
+      }
+     ]
+    },
+    {
+     "name": "meaning_of_life",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:00400",
+       "text": "does life have meaning"
+      },
+      {
+       "id": "train:00401",
+       "text": "is being alive the meaning of life"
+      },
+      {
+       "id": "train:00402",
+       "text": "what is the real meaning of life"
+      }
+     ]
+    },
+    {
+     "name": "tell_joke",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:13800",
+       "text": "please, recite to me some good one liners"
+      },
+      {
+       "id": "train:13801",
+       "text": "do you know any good jokes about zebras"
+      },
+      {
+       "id": "train:13802",
+       "text": "can you tell me any truly funny knock knock jokes"
+      }
+     ]
+    },
+    {
+     "name": "thank_you",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:06500",
+       "text": "you have been a big help, thank you so much"
+      },
+      {
+       "id": "train:06501",
+       "text": "i appreciate your help, thank you"
+      },
+      {
+       "id": "train:06502",
+       "text": "i really appreciate your help, thank you"
+      }
+     ]
+    },
+    {
+     "name": "what_are_your_hobbies",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:12400",
+       "text": "what kinds of things are you into"
+      },
+      {
+       "id": "train:12401",
+       "text": "what's your favorite hobby"
+      },
+      {
+       "id": "train:12402",
+       "text": "what do you like to do in your spare time"
+      }
+     ]
+    },
+    {
+     "name": "what_can_i_ask_you",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:02100",
+       "text": "what things can you help me with exactly"
+      },
+      {
+       "id": "train:02101",
+       "text": "what are the things you can help me with"
+      },
+      {
+       "id": "train:02102",
+       "text": "what exactly can you help me with"
+      }
+     ]
+    },
+    {
+     "name": "what_is_your_name",
+     "count": 149,
+     "examples": [
+      {
+       "id": "train:12000",
+       "text": "what's your full name"
+      },
+      {
+       "id": "train:12001",
+       "text": "i didn't get your name"
+      },
+      {
+       "id": "train:12002",
+       "text": "what's should i call you by"
+      }
+     ]
+    },
+    {
+     "name": "where_are_you_from",
+     "count": 149,
+     "examples": [
+      {
+       "id": "train:01900",
+       "text": "where is your place of origin"
+      },
+      {
+       "id": "train:01901",
+       "text": "what is your place of origin"
+      },
+      {
+       "id": "train:01902",
+       "text": "what is your country of origin"
+      }
+     ]
+    },
+    {
+     "name": "who_do_you_work_for",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:09000",
+       "text": "who is your employeer"
+      },
+      {
+       "id": "train:09001",
+       "text": "who is the boss of you"
+      },
+      {
+       "id": "train:09002",
+       "text": "i gotta know who is your boss"
+      }
+     ]
+    },
+    {
+     "name": "who_made_you",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:02900",
+       "text": "who formed you"
+      },
+      {
+       "id": "train:02901",
+       "text": "who constructed you"
+      },
+      {
+       "id": "train:02902",
+       "text": "what's your design company"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "travel",
+   "intents": [
+    {
+     "name": "book_flight",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:12500",
+       "text": "what's the cheapest fares from lax to sfo for round trip flights leaving april 1st and returning april 7th"
+      },
+      {
+       "id": "train:12501",
+       "text": "for the dates april 1st to the 7th, find me round trip air tickets from la to sfo"
+      },
+      {
+       "id": "train:12502",
+       "text": "what southwest flights are there for lax to sfo arriving april 1st and returning april 7th"
+      }
+     ]
+    },
+    {
+     "name": "book_hotel",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:10600",
+       "text": "i need a bed in brownsburg near walmart from apil 4th until the 5th"
+      },
+      {
+       "id": "train:10601",
+       "text": "i need a room in indianapolis near the track from may 2nd through the 5th"
+      },
+      {
+       "id": "train:10602",
+       "text": "i need lodging in lizton near the ice cream parlor from may 3rd until the 8th"
+      }
+     ]
+    },
+    {
+     "name": "car_rental",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:14100",
+       "text": "i want to reserve a convertible from july 2nd through july 18th for los angeles"
+      },
+      {
+       "id": "train:14101",
+       "text": "i'd like to rent a vehicle from nov 1st to nov 15th in san antonio and i need a 15 passenger van"
+      },
+      {
+       "id": "train:14102",
+       "text": "i want to rent the cheapest car for charlottesville, virginia for march 7th through 10th, that's monday, tuesday, wednesday and thursday"
+      }
+     ]
+    },
+    {
+     "name": "carry_on",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:06000",
+       "text": "if i fly american to los angeles, how many carry ons am i allowed"
+      },
+      {
+       "id": "train:06001",
+       "text": "how many carry ons will american let me take for a flight to los vegas"
+      },
+      {
+       "id": "train:06002",
+       "text": "if i take a flight on pan am to denver, how many carry ons are included"
+      }
+     ]
+    },
+    {
+     "name": "exchange_rate",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:08700",
+       "text": "how many pesos can i get for one dollar"
+      },
+      {
+       "id": "train:08701",
+       "text": "what is the current going rate for exchanging dollars for pesos"
+      },
+      {
+       "id": "train:08702",
+       "text": "tell me the exchange rate between dollars and pesos"
+      }
+     ]
+    },
+    {
+     "name": "flight_status",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:01600",
+       "text": "what is the projected time frame for the flight to land"
+      },
+      {
+       "id": "train:01601",
+       "text": "is there any news on flight dl123"
+      },
+      {
+       "id": "train:01602",
+       "text": "what is the word on flight dl123"
+      }
+     ]
+    },
+    {
+     "name": "international_visa",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:11300",
+       "text": "to visit cambodia, do i need an international visa"
+      },
+      {
+       "id": "train:11301",
+       "text": "do i need to get a visa to visit canada"
+      },
+      {
+       "id": "train:11302",
+       "text": "will i need a visa to visit ireland"
+      }
+     ]
+    },
+    {
+     "name": "lost_luggage",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:04200",
+       "text": "locate lost luggage from flight america airlines in o'hare"
+      },
+      {
+       "id": "train:04201",
+       "text": "on flight america airlines in o'hare lost luggage"
+      },
+      {
+       "id": "train:04202",
+       "text": "in o'hare lost luggage on flight america airlines"
+      }
+     ]
+    },
+    {
+     "name": "plug_type",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:08500",
+       "text": "do i need a socket converter if i'm going to mexico"
+      },
+      {
+       "id": "train:08501",
+       "text": "does england have a different plug type and if so what is it"
+      },
+      {
+       "id": "train:08502",
+       "text": "is there a conversion plug if you travel to australia"
+      }
+     ]
+    },
+    {
+     "name": "timezone",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:03200",
+       "text": "timezone of cuba"
+      },
+      {
+       "id": "train:03201",
+       "text": "what is the time zone of france"
+      },
+      {
+       "id": "train:03202",
+       "text": "french time zone"
+      }
+     ]
+    },
+    {
+     "name": "translate",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:00000",
+       "text": "what expression would i use to say i love you if i were an italian"
+      },
+      {
+       "id": "train:00001",
+       "text": "can you tell me how to say 'i do not speak much spanish', in spanish"
+      },
+      {
+       "id": "train:00002",
+       "text": "what is the equivalent of, 'life is good' in french"
+      }
+     ]
+    },
+    {
+     "name": "travel_alert",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:00700",
+       "text": "does ireland have any travel alerts i should be aware of"
+      },
+      {
+       "id": "train:00701",
+       "text": "does north korea have any travel alerts i should be aware of"
+      },
+      {
+       "id": "train:00702",
+       "text": "are there any travel alerts for russia"
+      }
+     ]
+    },
+    {
+     "name": "travel_notification",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:06300",
+       "text": "im going to be in canada from august 10th until august 12th"
+      },
+      {
+       "id": "train:06301",
+       "text": "im going to be in slovakia from january 16th until january 19th"
+      },
+      {
+       "id": "train:06302",
+       "text": "im going to be in paraguay from january 7th until january 10th"
+      }
+     ]
+    },
+    {
+     "name": "travel_suggestion",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:04700",
+       "text": "can you give me some suggestions to go site seeing when i get there"
+      },
+      {
+       "id": "train:04701",
+       "text": "can you get me any recommendations for the place i'm traveling to"
+      },
+      {
+       "id": "train:04702",
+       "text": "please suggest some fun tourist activities in tokyo"
+      }
+     ]
+    },
+    {
+     "name": "vaccines",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:11400",
+       "text": "are there any specific shots i should get before traveling to england"
+      },
+      {
+       "id": "train:11401",
+       "text": "what are the recommended shots to get before i travel to south korea"
+      },
+      {
+       "id": "train:11402",
+       "text": "what are the recommended shots to get before i travel to england"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "utility",
+   "intents": [
+    {
+     "name": "alarm",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:07300",
+       "text": "wake me up at noon tomorrow"
+      },
+      {
+       "id": "train:07301",
+       "text": "set my alarm for getting up"
+      },
+      {
+       "id": "train:07302",
+       "text": "make sure my alarm is set for three thirty in the morning"
+      }
+     ]
+    },
+    {
+     "name": "calculator",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:05800",
+       "text": "what is 7 x 7"
+      },
+      {
+       "id": "train:05801",
+       "text": "please add 456 and 781 for me"
+      },
+      {
+       "id": "train:05802",
+       "text": "what is 8 factorial"
+      }
+     ]
+    },
+    {
+     "name": "date",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:05900",
+       "text": "i would like to know what today's date is"
+      },
+      {
+       "id": "train:05901",
+       "text": "i need information on today's date"
+      },
+      {
+       "id": "train:05902",
+       "text": "tell me what date it is please"
+      }
+     ]
+    },
+    {
+     "name": "definition",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:00300",
+       "text": "what is the meaning of realism"
+      },
+      {
+       "id": "train:00301",
+       "text": "what is regard mean"
+      },
+      {
+       "id": "train:00302",
+       "text": "what is the meaning of interorganizational"
+      }
+     ]
+    },
+    {
+     "name": "find_phone",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:00600",
+       "text": "i need help finding my mobile phone"
+      },
+      {
+       "id": "train:00601",
+       "text": "help me figure out where my cell phone is"
+      },
+      {
+       "id": "train:00602",
+       "text": "give me a hand finding my mobile device"
+      }
+     ]
+    },
+    {
+     "name": "flip_coin",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:01700",
+       "text": "please flip a coin and tell me what side it lands on"
+      },
+      {
+       "id": "train:01701",
+       "text": "will you flip a coin so i can make a choice"
+      },
+      {
+       "id": "train:01702",
+       "text": "flip a two sided coin and tell me what it lands on"
+      }
+     ]
+    },
+    {
+     "name": "make_call",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:07200",
+       "text": "place a phone call to yiming"
+      },
+      {
+       "id": "train:07201",
+       "text": "phone lobby"
+      },
+      {
+       "id": "train:07202",
+       "text": "can you call dominos pizza"
+      }
+     ]
+    },
+    {
+     "name": "measurement_conversion",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:10400",
+       "text": "how many centimeters are in an inch"
+      },
+      {
+       "id": "train:10401",
+       "text": "whats 5 feet in inches"
+      },
+      {
+       "id": "train:10402",
+       "text": "what's 32 degrees fahrenheit in celsisus"
+      }
+     ]
+    },
+    {
+     "name": "roll_dice",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:06600",
+       "text": "will you roll a d20"
+      },
+      {
+       "id": "train:06601",
+       "text": "will you roll a 12 sided dice"
+      },
+      {
+       "id": "train:06602",
+       "text": "will you roll a 10 sided dice"
+      }
+     ]
+    },
+    {
+     "name": "share_location",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:12900",
+       "text": "tell lydia and laura where i am located"
+      },
+      {
+       "id": "train:12901",
+       "text": "share my location with brad and terry"
+      },
+      {
+       "id": "train:12902",
+       "text": "tell john and sam where i am"
+      }
+     ]
+    },
+    {
+     "name": "spelling",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:11700",
+       "text": "what is the spelling of potato"
+      },
+      {
+       "id": "train:11701",
+       "text": "spell potato"
+      },
+      {
+       "id": "train:11702",
+       "text": "give me the spelling of potato"
+      }
+     ]
+    },
+    {
+     "name": "text",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:12700",
+       "text": "can you text elizabeth and tell them i forgot to bring drinks"
+      },
+      {
+       "id": "train:12701",
+       "text": "text wenona and tell her we will be there tomorrow"
+      },
+      {
+       "id": "train:12702",
+       "text": "text christopher and tell him i will stop by"
+      }
+     ]
+    },
+    {
+     "name": "time",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:01400",
+       "text": "what time is it in punta gorda, florida"
+      },
+      {
+       "id": "train:01401",
+       "text": "what time is it in glenwood springs, co"
+      },
+      {
+       "id": "train:01402",
+       "text": "what time is it in fredericksburg, tx"
+      }
+     ]
+    },
+    {
+     "name": "timer",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:00200",
+       "text": "please set a 4 minute timer"
+      },
+      {
+       "id": "train:00201",
+       "text": "please set a timer for 6 minutes"
+      },
+      {
+       "id": "train:00202",
+       "text": "set a timer for 5 minutes"
+      }
+     ]
+    },
+    {
+     "name": "weather",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:10800",
+       "text": "what are the conditions like in orlando"
+      },
+      {
+       "id": "train:10801",
+       "text": "what's the temperature like in tampa"
+      },
+      {
+       "id": "train:10802",
+       "text": "what's the forecast like for pittsburgh"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "work",
+   "intents": [
+    {
+     "name": "direct_deposit",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:12100",
+       "text": "do a websearch for direct deposit set up"
+      },
+      {
+       "id": "train:12101",
+       "text": "search google for how to set up direct deposit"
+      },
+      {
+       "id": "train:12102",
+       "text": "info on setting up direct deposit"
+      }
+     ]
+    },
+    {
+     "name": "income",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:14500",
+       "text": "can you tell me what my total income is for the pay period"
+      },
+      {
+       "id": "train:14501",
+       "text": "please give me my salary figure"
+      },
+      {
+       "id": "train:14502",
+       "text": "i need you to tell me my salary"
+      }
+     ]
+    },
+    {
+     "name": "insurance",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:04800",
+       "text": "what do my health benefits consist of"
+      },
+      {
+       "id": "train:04801",
+       "text": "what health benefits are available to me"
+      },
+      {
+       "id": "train:04802",
+       "text": "what health benefits can i use"
+      }
+     ]
+    },
+    {
+     "name": "insurance_change",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:00500",
+       "text": "how to create a new aaa insurance plan"
+      },
+      {
+       "id": "train:00501",
+       "text": "website to start aaa new insurance plan"
+      },
+      {
+       "id": "train:00502",
+       "text": "aaa insurance start new plan"
+      }
+     ]
+    },
+    {
+     "name": "meeting_schedule",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:10100",
+       "text": "when is today's meeting with john"
+      },
+      {
+       "id": "train:10101",
+       "text": "when is my meeting with dan scheduled for"
+      },
+      {
+       "id": "train:10102",
+       "text": "when is the meeting with homer scheduled for"
+      }
+     ]
+    },
+    {
+     "name": "next_holiday",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:08800",
+       "text": "when is the upcoming holiday, please"
+      },
+      {
+       "id": "train:08801",
+       "text": "when is the upcoming holiday"
+      },
+      {
+       "id": "train:08802",
+       "text": "what day is our next free day"
+      }
+     ]
+    },
+    {
+     "name": "payday",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:01200",
+       "text": "on what date do i get paid"
+      },
+      {
+       "id": "train:01201",
+       "text": "what day do i get my paycheck"
+      },
+      {
+       "id": "train:01202",
+       "text": "i need to know when to expect my next paycheck"
+      }
+     ]
+    },
+    {
+     "name": "pto_balance",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:11500",
+       "text": "what is my vacation schedule look like"
+      },
+      {
+       "id": "train:11501",
+       "text": "can you explain to me what type of vacation days i have still"
+      },
+      {
+       "id": "train:11502",
+       "text": "what type of vacation schedule do i have left"
+      }
+     ]
+    },
+    {
+     "name": "pto_request",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:00800",
+       "text": "how do i put in a pto request for the first to the ninth"
+      },
+      {
+       "id": "train:00801",
+       "text": "am i allowed to put in a pto request for now to april"
+      },
+      {
+       "id": "train:00802",
+       "text": "is there a time i can put in a pto request for dec 2 to new years"
+      }
+     ]
+    },
+    {
+     "name": "pto_request_status",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:03900",
+       "text": "have they approved my vacation request yet"
+      },
+      {
+       "id": "train:03901",
+       "text": "give me the status of my vacation request"
+      },
+      {
+       "id": "train:03902",
+       "text": "am i going to be able to get my vacation request"
+      }
+     ]
+    },
+    {
+     "name": "pto_used",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:06100",
+       "text": "have i used half of my days off yet"
+      },
+      {
+       "id": "train:06101",
+       "text": "go to my job portal, i'd like to know how many days off i have used"
+      },
+      {
+       "id": "train:06102",
+       "text": "what amount of days off have i already utilized"
+      }
+     ]
+    },
+    {
+     "name": "rollover_401k",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:02800",
+       "text": "ways to transfer my 401k"
+      },
+      {
+       "id": "train:02801",
+       "text": "where do i go the transfer my 401k"
+      },
+      {
+       "id": "train:02802",
+       "text": "who do i go to, to transfer my 401k"
+      }
+     ]
+    },
+    {
+     "name": "schedule_meeting",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:08300",
+       "text": "i want to know if there is meeting room available at 8"
+      },
+      {
+       "id": "train:08301",
+       "text": "meeting room availability from 8:00 please"
+      },
+      {
+       "id": "train:08302",
+       "text": "are there any meetings room available between 8:00 and 9:00 am"
+      }
+     ]
+    },
+    {
+     "name": "taxes",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:10900",
+       "text": "how much are my state taxes"
+      },
+      {
+       "id": "train:10901",
+       "text": "what will my state taxes cost"
+      },
+      {
+       "id": "train:10902",
+       "text": "how much are taxes in my state"
+      }
+     ]
+    },
+    {
+     "name": "w2",
+     "count": 150,
+     "examples": [
+      {
+       "id": "train:07600",
+       "text": "where can i locate my w2 so i can do my taxes"
+      },
+      {
+       "id": "train:07601",
+       "text": "where is the w-2 form located"
+      },
+      {
+       "id": "train:07602",
+       "text": "where can i locate my w-2 form"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
