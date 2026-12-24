@@ -148,12 +148,13 @@ WOS 在 n=600、100 篇校準的平均誤差，在本頁出現 1.35、1.42、1.4
 
 ## 重現
 
-以下不需要向量或原文，從已提交的次數與預測重建全部統計表。缺少 CLINC150 原始檔時會自動下載。
+以下不需要向量或原文，從已提交的次數與預測重建全部統計表。`step3_scale verify` 需要 CLINC150 原始檔，但不會自己下載，因此先執行 `fetch()`。它把缺少的檔案下載到 `data/raw/` 並核對雜湊，已有檔案時只核對。首次執行需要連網。
 
 ```bash
 uv sync --locked
 source .venv/bin/activate
 python -m unittest discover -s tests -p 'test_step3*.py'
+python -c "from diversity.data import fetch; fetch()"
 python -m diversity.followup.step3 verify
 python -m diversity.followup.step3_scale verify
 ```
