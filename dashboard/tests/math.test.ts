@@ -84,7 +84,7 @@ describe("plane sketch", () => {
     expect(scorePlane(pairs).vendi).toBeCloseTo(2, 10);
     expect(scorePlane(pairs).nearest).toBe(0);
     expect(singles([[1, 1], [2, 2], [1, 1]])).toEqual([1]);
-    expect(clampPoint([-5, 900])).toEqual([22, 378]);
+    expect(clampPoint([-5, 900])).toEqual([22, 308]);
     expect(() => scorePlane([[0, 0]])).toThrow(RangeError);
   });
 });

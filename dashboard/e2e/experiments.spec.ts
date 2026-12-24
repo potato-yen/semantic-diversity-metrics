@@ -39,6 +39,24 @@ test("the workbench reacts to dragging, keys, copies, lenses and reset", async (
   await expect(bench).toContainText("straight-line distance and an RBF kernel");
 });
 
+test("the workbench fits the first screen of a laptop window", async ({ page }) => {
+  for (const [width, height] of [[1530, 680], [1360, 640], [1280, 600]] as const) {
+    await page.setViewportSize({ width, height });
+    await open(page, "overview");
+    const reset = (await page.getByRole("button", { name: "Reset" }).boundingBox())!;
+    expect(reset.y + reset.height, `${width} x ${height}`).toBeLessThanOrEqual(height - 8);
+  }
+  // Dragging still follows the pointer when the canvas is lower than the drawing's own shape.
+  const spot = page.getByRole("button", { name: "Sentence 8" }).locator(".spot"), box = (await spot.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 - 80, box.y + box.height / 2 + 60, { steps: 3 });
+  await page.mouse.up();
+  const after = (await spot.boundingBox())!;
+  expect(Math.abs(after.x - box.x + 80)).toBeLessThan(2);
+  expect(Math.abs(after.y - box.y - 60)).toBeLessThan(2);
+});
+
 test("the corpus explorer works with the keyboard and mouse and shows licensed sentences", async ({ page }) => {
   await open(page, "overview");
   const corpus = data("corpus/clinc150.json"), card = page.locator(".intent-card");

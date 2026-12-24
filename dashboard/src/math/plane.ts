@@ -8,7 +8,7 @@
 import { vendi } from "./circle";
 
 export type Point = readonly [x: number, y: number];
-export const PLANE = { width: 640, height: 400, margin: 22, unit: 200, bandwidth: 96 } as const;
+export const PLANE = { width: 640, height: 330, margin: 22, unit: 200, bandwidth: 96 } as const;
 
 export interface PlaneScores {
   pairwise: number;

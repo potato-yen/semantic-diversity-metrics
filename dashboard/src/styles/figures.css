@@ -63,14 +63,16 @@ svg text { fill: var(--ink); font-size: 13px; }
 .readout .change { text-align: right; white-space: nowrap; }
 /* Overview: one canvas and three lenses */
 .bench, .lab { display: grid; grid-template-columns: minmax(0, 718fr) minmax(250px, 364fr); gap: 38px; align-items: start; }
-.canvas { display: block; width: 100%; height: auto; background: var(--soft); user-select: none; -webkit-user-select: none; }
+/* The question and both buttons stay on the first screen of a laptop window. */
+.page-head:has(+ .bench) { margin-bottom: 22px; }
+.canvas { display: block; width: 100%; height: auto; max-height: max(260px, calc(100dvh - 296px)); background: var(--soft); user-select: none; -webkit-user-select: none; }
 .canvas .grip { cursor: grab; touch-action: none; }
 .canvas .grip:active { cursor: grabbing; }
 .canvas .grip:focus { outline: none; }
 .canvas .spot { fill: var(--ink); }
 .canvas .grip:focus-visible .spot { fill: var(--bg); stroke: var(--ink); stroke-width: 4; }
 .canvas text { font-size: 20px; font-weight: 600; stroke: var(--soft); stroke-width: 6px; paint-order: stroke; }
-.question { margin: 14px 0 18px; font-size: 18px; }
+.question { margin: 12px 0 12px; font-size: 18px; }
 .lens { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 20px; align-items: center; width: 100%; padding: 16px 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; text-align: left; }
 .lens:last-child { border-bottom: 1px solid var(--line); }
 .lens:hover:not(:disabled) { background: none; border-color: var(--line); }

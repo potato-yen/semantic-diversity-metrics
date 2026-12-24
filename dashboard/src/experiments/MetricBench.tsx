@@ -4,7 +4,7 @@ import type { CourseMetric } from "../data/contracts";
 import { useT } from "../i18n/locale";
 import { clampPoint, distance, PLANE, scorePlane, singles, type PlaneScores, type Point } from "../math/plane";
 
-const START: Point[] = [[196, 196], [284, 152], [268, 256], [364, 220], [208, 312], [316, 344], [456, 312], [552, 80]];
+const START: Point[] = [[196, 148], [284, 104], [268, 208], [364, 172], [208, 264], [316, 296], [456, 264], [552, 32]];
 const LENSES: CourseMetric[] = ["pairwise", "nearest_neighbor", "vendi"];
 /** Changes that round away at two decimals are shown as unchanged. */
 const VISIBLE = 0.005;
@@ -96,10 +96,11 @@ export function MetricBench() {
                 aria-label={`${t("Sentence", "句子")} ${i + 1}${same.length > 1 ? `, ×${same.length}` : ""}`}
                 onPointerDown={(event) => { event.preventDefault(); event.currentTarget.focus(); event.currentTarget.setPointerCapture(event.pointerId); }}
                 onPointerMove={(event) => {
-                  const box = svg.current?.getBoundingClientRect();
-                  if (!box || !event.currentTarget.hasPointerCapture(event.pointerId)) return;
-                  const scale = PLANE.width / box.width;
-                  put(i, [(event.clientX - box.left) * scale, (event.clientY - box.top) * scale]);
+                  // The matrix also covers short windows, where the drawing is centred inside a lower canvas.
+                  const matrix = svg.current?.getScreenCTM();
+                  if (!matrix || !event.currentTarget.hasPointerCapture(event.pointerId)) return;
+                  const at = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+                  put(i, [at.x, at.y]);
                 }}
                 onKeyDown={(event) => {
                   const by = { ArrowLeft: [-12, 0], ArrowRight: [12, 0], ArrowUp: [0, -12], ArrowDown: [0, 12] }[event.key];
