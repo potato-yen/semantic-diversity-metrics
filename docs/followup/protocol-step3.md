@@ -218,3 +218,30 @@ WOS 每類須有 70 篇，7 個領域的合格子領域為 15、14、19、9、11
 - 不論結果如何，Step 2 的主要比較與數字不變。這三項只決定能不能多說，以及要加上哪些限制。
 - 結論限於 CLINC150 與 WOS、五種表示、均勻複製與平均成對距離。
 - 實驗 1 若顯示公式沒有優於 B，論文主線改為「公式說明反轉為什麼發生，並給出不需模擬的估計」，不再強調準確度。
+
+## 實驗 1 與 3A 的執行介面（2026-12-24 補）
+
+研究者已 push 本規格並授權實驗 1 與 3A。本節只補輸出與測試介面，統計規則不變，在程式與任何計算之前提交。程式為 diversity/followup/step3.py，指令為 exp1、exp3a、verify，各自只正式執行一次。Step 2 的五個輸出目錄須已提交且未變更。
+
+輸出存於 outputs/followup/step3/ 的 exp1/ 與 exp3a/，各含 run.json 與 SHA256SUMS。
+
+|檔案|內容|
+|---|---|
+|exp1/simulations.csv|每基底 × 比例 × 表示在 100 篇上的模擬次數與上升次數 k|
+|exp1/errors.csv|每格的實測、公式、A、B、C 與各自的絕對誤差|
+|exp1/comparisons.csv|公式對 A、B、C，各含不排除與逐一排除家族|
+|exp1/by_representation.csv|各表示的平均絕對誤差、帶正負號的平均誤差、與公式的差及區間|
+|exp3a/predictions.csv|每個 c 的 d_w、s⁺ 與預測。c=10 須與 Step 2 預測在容差內相同，否則停止|
+|exp3a/comparisons.csv|c=5 減 c=10 的主要比較與逐一排除|
+|exp3a/by_size.csv|每個 c 的平均與中位絕對誤差、帶正負號的平均誤差，與 c=10、CLINC150 固定基準的差及區間。合併與各表示分列|
+
+獨立測試介面如下。誤差與機率陣列的形狀為 (基底, 表示, 比例)，順序同 Step 2。無效輸入拋 ValueError。
+
+- step3.count_rises(D, m, seed, draws, batch) 接受 100 篇的距離矩陣，每類 10 篇連續排列，以單一亂數流分批模擬，回傳上升次數。結果與批次大小無關，batch 須整除 draws。
+- step3.scale(k, draws, n_from, n_to) 回傳 Φ(Φ⁻¹((k+0.5)/(draws+1)) √(n_from/n_to))，k 可為陣列。
+- step3.leave_one_out(actual) 回傳同形狀陣列，每格為其他基底的平均，至少需要兩個基底。
+- step3.comparison(first, second, seed) 接受兩個誤差陣列，回傳五個字典，excluded 依序為 none、tfidf、minilm、bge、qwen，欄位另有 cells、mean、low、high、verdict、equivalent。mean 為 first 減 second。verdict 在 high<0 時為 better，low>0 時為 worse，其餘為 unclear。equivalent 為區間整段嚴格落在 ±0.5 之間。
+- step3.first_texts(samples, c) 接受一個基底依類別連續排列的 100 筆校準清單，回傳每類最先 c 筆，順序不變，c 為 2 至 10。
+- step3.calibrate(X, c, percents) 接受 10 類、每類 c 筆的單位向量，回傳 (d_w, s⁺, 機率清單)，目標固定 n=600。
+
+3A 的主要結論另看 high 是否小於 0.5，記為 within_margin。
