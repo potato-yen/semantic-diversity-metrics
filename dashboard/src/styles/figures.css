@@ -51,9 +51,9 @@ svg text { fill: var(--ink); font-size: 13px; }
 .progress { font-size: 14px; color: var(--ink-2); }
 .progress b { color: var(--ink); font-size: 20px; font-weight: 500; }
 .history { display: flex; gap: 6px; min-width: 0; }
-.history label { flex: 1; min-width: 0; }
-.history select { width: 100%; }
-.history button { min-width: 40px; padding: 0; }
+.history .dropdown { flex: 1; }
+.history .dropdown > button { min-height: 40px; }
+.history > button { min-width: 40px; padding: 0; }
 .record { margin-top: var(--s2); }
 .record h3 { margin-bottom: 6px; }
 .readout { display: grid; gap: 0; }

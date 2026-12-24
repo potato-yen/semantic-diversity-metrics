@@ -1,4 +1,5 @@
 import type { Runner } from "../runner/useRunner";
+import { Dropdown } from "./Dropdown";
 import { useT } from "../i18n/locale";
 
 /** Buttons, progress and history for the shared sampler. */
@@ -22,13 +23,8 @@ export function RunnerControls({ runner, unit, describe }: { runner: Runner; uni
       </p>
       <div className="history">
         <button type="button" disabled={position <= 0} onClick={() => runner.select(revealed[position - 1] as string)} aria-label={t("Previous record", "上一筆")}>←</button>
-        <label>
-          <span className="visually-hidden">{t("Revealed record", "已揭曉的紀錄")}</span>
-          <select value={selected ?? ""} disabled={!revealed.length} onChange={(event) => runner.select(event.target.value)}>
-            {!revealed.length && <option value="">{t("No record yet", "尚無紀錄")}</option>}
-            {revealed.map((id, i) => <option key={id} value={id}>{`${i + 1}. ${describe(id)}`}</option>)}
-          </select>
-        </label>
+        <Dropdown label={t("Revealed record", "已揭曉的紀錄")} value={selected} disabled={!revealed.length} placeholder={t("No record yet", "尚無紀錄")}
+          options={revealed.map((id, i) => ({ value: id, label: `${i + 1}. ${describe(id)}` }))} onChange={runner.select} />
         <button type="button" disabled={position < 0 || position >= revealed.length - 1} onClick={() => runner.select(revealed[position + 1] as string)} aria-label={t("Next record", "下一筆")}>→</button>
       </div>
     </div>

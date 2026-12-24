@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { expect, test as base, type Page } from "@playwright/test";
+import { expect, test as base, type Locator, type Page } from "@playwright/test";
 import type { Files } from "../src/data/contracts";
 
 export const PAGES = ["overview", "intent-richness", "domain-breadth", "duplication", "robustness", "prediction", "formula", "methods"];
@@ -37,6 +37,16 @@ export const labelProblems = (page: Page, scope = "body") => page.locator(scope)
     Math.min(a.box.right, b.box.right) - Math.max(a.box.left, b.box.left) > 2 && Math.min(a.box.bottom, b.box.bottom) - Math.max(a.box.top, b.box.top) > 5).map((b) => `overlap: ${a.text} | ${b.text}`));
   return [...outside, ...covered];
 }));
+
+/** Open a dropdown and pick an option by its text or position. */
+export async function pick(scope: Page | Locator, label: string, option: string | number) {
+  const button = scope.getByRole("combobox", { name: label, exact: true }).first();
+  await button.click();
+  const items = scope.getByRole("listbox", { name: label, exact: true }).getByRole("option");
+  await (typeof option === "number" ? items.nth(option) : items.getByText(option, { exact: true })).click();
+  await expect(button).toHaveAttribute("aria-expanded", "false");
+}
+export const current = (scope: Locator) => scope.getByRole("combobox", { name: "Revealed record" }).getAttribute("data-value");
 
 export const choose = (page: Page, legend: string, option: string, scope = "body") =>
   page.locator(scope).locator("fieldset.segmented", { hasText: legend }).first().locator("label", { hasText: new RegExp(`^${option}$`) }).click();

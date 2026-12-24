@@ -1,5 +1,5 @@
 import { tally } from "../src/data/select";
-import { choose, data, expect, labelProblems, open, test } from "./helpers";
+import { choose, current, data, expect, labelProblems, open, pick, test } from "./helpers";
 
 test("the workbench reacts to dragging, keys, copies, lenses and reset", async ({ page }) => {
   await open(page, "overview");
@@ -78,7 +78,7 @@ test("experiment A draws real subsets and keeps levels apart", async ({ page }) 
   const { subsets } = data("course/ab.json");
   const runner = page.getByTestId("runner");
   await runner.getByRole("button", { name: "Draw one" }).click();
-  const id = await runner.locator("select").inputValue();
+  const id = await current(runner);
   const subset = subsets.find((s) => s.id === id)!;
   await expect(page.getByTestId("readout")).toContainText(subset.scores[1]![0]!.toFixed(4));
   await expect(page.locator(".field .dot.appear")).toHaveCount(subset.intents.length);
@@ -94,6 +94,54 @@ test("experiment A draws real subsets and keeps levels apart", async ({ page }) 
   await expect(runner.locator(".progress")).toHaveText("30 / 30 subsets at this level revealed");
   await runner.getByRole("button", { name: "Reset" }).click();
   await expect(runner.locator(".progress")).toHaveText("0 / 30 subsets at this level revealed");
+});
+
+test("dropdowns open below their button and work from the keyboard", async ({ page }) => {
+  await page.setViewportSize({ width: 1360, height: 760 });
+  await open(page, "intent-richness");
+  const runner = page.getByTestId("runner"), record = runner.getByRole("combobox", { name: "Revealed record" });
+  await expect(record).toBeDisabled();
+  await runner.getByRole("button", { name: "Reveal all" }).click();
+  await expect(record).toContainText("30. ");
+  const scrolled = await page.evaluate(() => scrollY);
+  await record.click();
+  const list = runner.getByRole("listbox", { name: "Revealed record" });
+  const button = (await record.boundingBox())!, box = (await list.boundingBox())!;
+  expect(box.y).toBeGreaterThanOrEqual(button.y + button.height);
+  await expect(list.getByRole("option").nth(29)).toBeInViewport();
+  await page.keyboard.press("Home");
+  await expect(list.getByRole("option").first()).toBeInViewport();
+  expect(await page.evaluate(() => scrollY)).toBe(scrolled);
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(list).toHaveCount(0);
+  await expect(record).toContainText("2. ");
+  await expect(record).toBeFocused();
+
+  const representation = page.getByRole("combobox", { name: "Representation" });
+  await representation.focus();
+  await page.keyboard.type("bge");
+  await page.keyboard.press("Enter");
+  await expect(representation).toHaveText("BGE-base");
+  await representation.click();
+  await page.keyboard.press("Home");
+  await page.keyboard.press("Escape");
+  await expect(representation).toHaveText("BGE-base");
+  await representation.click();
+  await page.locator("h1").click();
+  await expect(page.getByRole("listbox", { name: "Representation" })).toHaveCount(0);
+
+  await page.setViewportSize({ width: 320, height: 700 });
+  for (const path of ["robustness", "formula"]) {
+    await open(page, path);
+    for (const item of await page.locator(".dropdown > button:not(:disabled)").all()) {
+      await item.click();
+      const shown = (await page.locator(".dropdown ul").boundingBox())!;
+      expect(shown.x).toBeGreaterThanOrEqual(0);
+      expect(shown.x + shown.width).toBeLessThanOrEqual(320);
+      await page.keyboard.press("Escape");
+    }
+  }
 });
 
 test("the duplication demo reverses on the first click", async ({ page }) => {
@@ -120,7 +168,7 @@ test("experiment C reaches the formal counts and shows the stored replacements",
     const found = tally(c.pairs.map((pair) => pair.direction[4]![m]!));
     await expect(page.getByTestId("tally").locator(".direction-bar").nth(m)).toContainText(`↑ ${found.increase} rose`);
   }
-  const id = await runner.locator("select").inputValue();
+  const id = await current(runner);
   const pair = c.pairs.find((p) => p.id === id)!;
   await page.getByText(`All ${pair.replacements.length} replacements`).click();
   const cells = page.locator("details[open] tbody tr").first();
@@ -138,7 +186,7 @@ test("the memory wall fills to the formal rate and rescoring keeps the pairs", a
   await expect(runner.locator(".direction-bar")).toContainText("↑ 277 rose");
   await expect(page.getByTestId("stored-result")).toContainText("277/600");
   await expect(runner.locator(".dot.tone-accent")).toHaveCount(277);
-  await page.getByLabel("Metric").first().selectOption("nearest_neighbor");
+  await pick(page, "Metric", "Nearest neighbor distance");
   await expect(runner.locator(".progress")).toHaveText("600 / 600 pairs revealed");
   await expect(runner.locator(".direction-bar")).toContainText("↑ 0 rose");
   await choose(page, "Sentences", "300");
@@ -169,9 +217,8 @@ for (const width of [320, 390, 768, 1360]) {
       const each = (Number(n) / 10) * (parseInt(ratio) / 100);
       await expect(page.locator(section)).toContainText(`Three sources · ×${1 + each / 3} each`);
       await expect(page.locator(section)).toContainText(`One source · ×${1 + each} each`);
-      const intent = page.locator(section).getByLabel("Intent");
       for (let i = 0; i < 10; i += 1) {
-        await intent.selectOption(String(i));
+        await pick(page.locator(section), "Intent", i);
         expect(await labelProblems(page, section), `${n} ${ratio} intent ${i}`).toEqual([]);
       }
     }
@@ -194,7 +241,7 @@ test("predictions come first and never outlive their question", async ({ page })
   await open(page, "prediction");
   const p = data("step2/predictions.json"), r = data("step2/results.json"), b = data("step2/baseline.json");
   const desk = page.getByTestId("prediction-desk");
-  await page.getByLabel("WOS base").selectOption("17");
+  await pick(page, "WOS base", "t = 17");
   await expect(desk.getByRole("button", { name: "Reveal empirical" })).toBeDisabled();
   await expect(page.getByTestId("predicted")).toHaveCount(0);
   await desk.getByRole("button", { name: "Predict" }).click();

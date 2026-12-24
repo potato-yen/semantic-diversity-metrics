@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from "react";
 import type { Loaded } from "../data/load";
 import { useT } from "../i18n/locale";
+import { Dropdown, type DropdownOption } from "./Dropdown";
 
 export function Segmented<V extends string | number>({ label, value, options, onChange }: {
   label: string; value: V; options: { value: V; label: ReactNode; disabled?: boolean }[]; onChange: (value: V) => void;
@@ -22,18 +23,14 @@ export function Segmented<V extends string | number>({ label, value, options, on
 }
 
 export function Select<V extends string | number>({ label, value, options, onChange }: {
-  label: string; value: V; options: { value: V; label: string }[]; onChange: (value: V) => void;
+  label: string; value: V; options: DropdownOption<V>[]; onChange: (value: V) => void;
 }) {
+  const id = useId();
   return (
-    <label className="select">
-      <span>{label}</span>
-      <select value={String(value)} onChange={(event) => {
-        const next = options.find((option) => String(option.value) === event.target.value);
-        if (next) onChange(next.value);
-      }}>
-        {options.map((option) => <option key={String(option.value)} value={String(option.value)}>{option.label}</option>)}
-      </select>
-    </label>
+    <div className="select">
+      <span id={id}>{label}</span>
+      <Dropdown labelledBy={id} value={value} options={options} onChange={onChange} />
+    </div>
   );
 }
 
