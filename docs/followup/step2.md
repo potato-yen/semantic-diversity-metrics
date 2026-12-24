@@ -1,0 +1,76 @@
+# WOS 跨資料集預測
+
+設計、種子與公式見[事前規格](protocol.md#step-2-執行定案2026-12-24)。本步只用每份基底的 100 篇校準摘要，預測另外 600 篇在完全重複後的反轉率，再與事先固定的 CLINC150 平均比較。
+
+> **目前只涵蓋使用 GPU 之前的階段。** 沒有任何 WOS 向量、距離、預測或分數，也不能對公式的準確度下任何結論。
+
+## 階段
+
+每一階段提交後才進下一階段。程式會核對前一階段的檔案已提交且未變更，已有輸出時拒絕覆寫。
+
+| 順序 | 內容 | 指令 | 輸出 |
+|---:|---|---|---|
+| 1 | CLINC150 固定基準 | `step2 baseline` | `baseline/` |
+| 2 | WOS 清單與切分 | `step2 sample` | `wos-samples/` |
+| 3 | 在 L4 編碼 20,917 篇 | `wos_encode run` | 只存本機 |
+| 4 | 核對快取並發布編碼紀錄 | `wos_encode summary` | `encoding/` |
+| 5 | 預測 | `step2_predict predict` | `predictions/` |
+| 6 | 研究者 push 並確認預測 | | |
+| 7 | 驗證計分與主要比較 | 尚未實作 | |
+
+指令都以 `python -m diversity.followup.` 開頭，輸出在 `outputs/followup/step2/`。第 3 階段起須另行授權。
+
+## 固定基準與清單
+
+- **固定基準。** 從 CLINC150 另抽 100 份基底，每份 5 個領域、各 2 個意圖、每意圖 60 句。每份基底在 10、30、50% 各模擬 10,000 次均勻替換，取五種表示的平均成對距離反轉率。[`baseline.csv`](../../outputs/followup/step2/baseline/baseline.csv) 的 15 個平均值提交後不再更動。
+- **WOS 清單。** 100 份基底，每份 5 個領域、各 2 個子領域，每個子領域 60 篇驗證、10 篇校準。母體是 [E8](wos.md) 篩選後的 20,917 篇，子領域以 `Y` 識別。抽樣只讀 E8 的無原文列表，保存 ID、標籤與 token 數，不含原文。
+- **重疊。** 同一份基底的驗證與校準不重複。不同基底可以抽到同一篇，因此某份基底的校準文字可能是另一份的驗證文字，隔離以單一基底為單位。
+
+## 隔離
+
+預測程式只核對並開啟 `calibration.jsonl` 與 `run.json`，不開啟 `validation.jsonl`。執行前另以 git 確認整個清單目錄已提交且未變更，這一步只看檔案狀態，不解析內容。向量快取仍會整份載入以核對雜湊與單位長度，但公式只收到該基底的 100 列校準向量。TF-IDF 在 20,917 篇上擬合一次，因此詞頻涵蓋驗證文字，標籤則沒有使用。
+
+## 核對
+
+以下指令不需要 GPU、向量或 WOS 原文。缺少 CLINC150 原始檔時會自動下載。
+
+```sh
+uv sync --locked
+source .venv/bin/activate
+python -m unittest discover -s tests -p 'test_step2*.py'
+python -m diversity.followup.step2 verify
+```
+
+`verify` 重播兩份抽樣清單與 300 個替換陣列的雜湊，並由逐基底計數重建 15 個基準值。它不能檢查計數本身是否由向量正確算出，這需要備妥四份 [CLINC150 快取](full.md)後重跑 `baseline`。
+
+## 編碼（尚未執行）
+
+須在與 [P2-L4 紀錄](p2.md)相同的環境執行，GPU 型號、驅動、CUDA 或套件不同就會停止。程式先核對所有摘要都不會被模型截斷，再以 FP32、batch 8、每塊 32 篇編碼，中斷後以相同指令接續。
+
+```sh
+for model in minilm bge qwen06b qwen4b; do
+  python -m diversity.followup.wos_encode run --model "$model" --output data/followup/wos-fp32 || break
+done
+```
+
+把四個模型的 `run.json`、`row_ids.json`、`vectors.npy` 放回本機 `data/followup/wos-fp32/<模型>/`，執行並提交 `wos_encode summary`，再執行 `step2_predict predict`。`python -m diversity.followup.step2_predict verify` 可由已保存的 d_w 與 s⁺ 重算預測。提交預測後即停止。
+
+## 檔案
+
+| 檔案 | 內容 |
+|---|---|
+| `baseline/bases.jsonl` | 100 份 CLINC150 基底的 ID、意圖與領域 |
+| `baseline/simulations.csv` | 每份基底、比例、表示的上升、持平、下降次數 |
+| `baseline/replay.csv` | 每份基底、比例的替換種子與陣列雜湊 |
+| `baseline/baseline.csv` | 15 個固定反轉率 |
+| `wos-samples/validation.jsonl` | 每份基底 600 篇驗證摘要的 ID、`Y`、`YL1`、token 數 |
+| `wos-samples/calibration.jsonl` | 每份基底 100 篇校準摘要，欄位相同 |
+
+各目錄另有 `run.json` 與 `SHA256SUMS`，記錄 commit、種子、環境與輸入雜湊。
+
+## 限制
+
+- 固定基準視為定值，之後的區間只反映 WOS 內部重抽，不含基準自身的抽樣誤差。
+- 基底之間共用文字，不是獨立樣本。
+- 只保留不超過 256 tokens 的摘要，結論不涵蓋更長的文字。
+- 官方標籤的 170 列矛盾已排除，其餘標籤未另行驗證。
