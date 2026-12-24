@@ -235,12 +235,13 @@ def pair_summary(sources, pairs):
     for name, row in rows.items():
         group = groups[name]
         counts = Counter(found for _, found in group)
-        mean = fmean(delta for delta, _ in group)
-        require_close(-mean, number(row["mean_delta"], "paired summary"), f"Mean delta of {name}")
+        mean, sd = (number(row[c], "paired summary") for c in ("mean_delta", "std_delta"))
+        require_close(-fmean(delta for delta, _ in group), mean, f"Mean delta of {name}")
+        require_close(stdev(delta for delta, _ in group), sd, f"SD of deltas of {name}")
         for research, label in RESEARCH_DIRECTION.items():
             require_close(counts[label] / 30, number(row[research], "paired summary"),
                           f"{research} share of {name}")
-        result.append([int(name[0]), name[1], name[2], int(name[3]), len(group), mean,
-                       stdev(delta for delta, _ in group), *(counts[d] for d in DIRECTIONS)])
+        result.append([int(name[0]), name[1], name[2], int(name[3]), len(group), -mean,
+                       sd, *(counts[d] for d in DIRECTIONS)])
     return {"columns": ["n", "representation", "metric", "percent", "count", "meanDelta",
                         "sdDelta", *DIRECTIONS], "rows": result}

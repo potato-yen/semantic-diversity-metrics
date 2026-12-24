@@ -52,6 +52,11 @@ def check_columns(rows, grids, actual, where, prefix=()):
                                   error_pp(values[name][t][j], truth), f"{column}_error of {label}")
 
 
+def published(rows, column, where, prefix=()):
+    """Take a checked probability from the source file, so output bytes do not depend on libm."""
+    return read_grid(rows, column, where, prefix, rate)
+
+
 def exp1(sources, step2):
     where = "exp1 errors"
     rivals = ("formula", "A", "B", "C")
@@ -89,7 +94,8 @@ def exp1(sources, step2):
         check_error_row(row, grids[row["predictor"]], actual, "exp1 by_representation")
     return {"step3/exp1.json": {
         "schema": "step3-exp1@1", "percents": PERCENTS, "draws": draws, "increased": rises,
-        "B": grids["B"], "C": grids["C"], "comparisons": comparison_table(comparisons, "exp1"),
+        "B": published(errors, "B", where), "C": published(errors, "C", where),
+        "comparisons": comparison_table(comparisons, "exp1"),
         "summary": table(summary, {
             "representation": TEXT, "predictor": TEXT, "meanErrorPp": (NUM, "mean_error"),
             "medianErrorPp": (NUM, "median_error"), "meanSignedPp": (NUM, "mean_signed"),
@@ -203,9 +209,10 @@ def exp2(sources, corpus):
             grids["known"] = {name: [[predicted_rate(d_w[name][t], s_plus[name][t], p, n)
                                       for p in PERCENTS] for t in range(100)]
                               for name in REPRESENTATIONS}
-            size["known"] = {"dW": d_w, "sPlus": s_plus, "predicted": grids["known"]}
-            size["scaledCarry"] = grids["scaled_carry"]
             check_columns(errors, grids, actual, where, at)
+            size["known"] = {"dW": d_w, "sPlus": s_plus,
+                             "predicted": published(errors, "known", where, at)}
+            size["scaledCarry"] = published(errors, "scaled_carry", where, at)
             all_grids[dataset, n], all_actual[dataset, n] = grids, actual
             payload["sizes"].append(size)
         result[f"step3/exp2-{dataset}.json"] = payload

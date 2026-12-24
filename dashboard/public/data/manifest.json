@@ -256,8 +256,8 @@
    "sha256": "5f148c033c8bd252fab34827ccad652dd5c71c879700478d96cedd8d0c255ba8"
   },
   "course/c.json": {
-   "bytes": 429124,
-   "sha256": "f6d0d467c89d4e3c2ec3faa04b0ecbb4ce4c0bc409e08cbcb99f0c3178d18aa0"
+   "bytes": 429129,
+   "sha256": "cc9cb38baaff3e2064a9f05433e11eddf3933fe02cd5abd7b944157cac3263f7"
   },
   "explore.json": {
    "bytes": 8354,
@@ -336,20 +336,20 @@
    "sha256": "56f057aee625978b9ebcba66fbd0e6de6ef9507252b92936f5bb585ff81e50e5"
   },
   "step3/exp1.json": {
-   "bytes": 75286,
-   "sha256": "41d570a8f6de9752a171befc060c08d49beb98af61920844dbd83ffd70636934"
+   "bytes": 75394,
+   "sha256": "8f62aca0c2b65282a75a3469d86c697d9d8ed9f0935b716dadbbbae228aafd7c"
   },
   "step3/exp2-clinc150.json": {
-   "bytes": 809381,
-   "sha256": "43f45601293ab6ee576ad3193d8a5579b77aa3bc59531f3c80febe98b70b3193"
+   "bytes": 809204,
+   "sha256": "c884b3fc91865d0c509751ef225240674c17ff685f692d1df6589bf393f69189"
   },
   "step3/exp2-stats.json": {
    "bytes": 73174,
    "sha256": "c1cf8f379ae67386138ea0d416e33e8bbe825cfa074edfcc484fc6dccbe8ddc7"
   },
   "step3/exp2-wos.json": {
-   "bytes": 599229,
-   "sha256": "3e49b80af9269c31d4b5fbbab91321096d8b0820c57923810a2d1313423e18f2"
+   "bytes": 599182,
+   "sha256": "1680d349fe2213edbd47e1154a5991df88dff23be407b23f0b62343605a10a2d"
   },
   "step3/exp3a.json": {
    "bytes": 257750,
