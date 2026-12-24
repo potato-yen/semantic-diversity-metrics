@@ -47,7 +47,11 @@ svg text { fill: var(--ink); font-size: 13px; }
 .history > button { min-width: 40px; padding: 0; }
 .readout { display: grid; gap: 0; }
 .readout > h3 { margin-bottom: 8px; }
-.readout > div { display: grid; grid-template-columns: minmax(0, 1.3fr) auto minmax(84px, auto); gap: 4px 14px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.readout > div { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; }
+/* Flex, not grid: Safari on iOS can keep an auto grid column at the width of its first value. */
+.readout > div > :first-child { flex: 1 1 0; min-width: 0; }
+.readout .big, .readout .change { flex: none; min-width: max-content; }
+.readout .change:not(:empty) { min-width: 84px; }
 .readout .big { font-size: 20px; font-weight: 500; }
 .readout .change { text-align: right; white-space: nowrap; }
 /* Blocks: figure left, controls, numbers and notes right, with the same column edges throughout */
@@ -76,12 +80,12 @@ svg text { fill: var(--ink); font-size: 13px; }
 .block-side .legend { flex-direction: column; }
 .side-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; }
 .values { margin: 0; }
-.values > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 16px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.values > div { display: flex; flex-wrap: wrap; gap: 0 16px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; }
 .values > div:last-child { border-bottom: 1px solid var(--line); }
-.values dt { color: var(--ink-2); } .values dd { margin: 0; text-align: right; }
+.values dt { flex: 1 1 0; min-width: 0; color: var(--ink-2); } .values dd { flex: none; max-width: 100%; margin: 0; text-align: right; }
 .values .big { font-size: 26px; font-weight: 600; line-height: 1.2; }
-.values .detail { grid-column: 1 / -1; color: var(--ink-2); font-size: 13px; }
-.block-figure .values > div { grid-template-columns: 64px minmax(0, 1fr); } .block-figure .values dd { text-align: left; }
+.values .detail { flex: 0 0 100%; color: var(--ink-2); font-size: 13px; }
+.block-figure .values dt { flex: 0 0 64px; } .block-figure .values dd { flex: 1 1 0; min-width: 0; text-align: left; }
 .split svg { display: block; } .split + .plot { margin-top: 14px; }
 .multiples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 20px; }
 .multiples > * { min-width: 0; }
@@ -154,8 +158,7 @@ math { font-family: "STIX Two Math", "Cambria Math", math, serif; }
   .bench, .lab { grid-template-columns: minmax(0, 1fr); gap: 26px; }
   .panels.two { grid-template-columns: minmax(0, 1fr); }
   .buttons button { flex: 1 1 auto; }
-  .readout > div { grid-template-columns: minmax(0, 1fr) auto; }
-  .readout .change { grid-column: 2; }
+  .readout .change:not(:empty) { flex: 0 0 100%; }
 }
 .sliders { display: grid; gap: 14px; }
 .checks { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: var(--s3) 0 12px; border: 0; font-size: 14px; }

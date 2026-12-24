@@ -107,8 +107,8 @@ main { margin-left: var(--sidebar); padding: 20px 48px 96px; }
 .dropdown li { padding: 7px 28px 7px 11px; font-size: 14px; line-height: 1.45; white-space: nowrap; cursor: pointer; }
 .dropdown li.active { background: var(--soft); }
 .dropdown li[aria-selected="true"] { font-weight: 600; box-shadow: inset 3px 0 var(--ink); }
-.slider { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; font-size: 14px; }
-.slider input { grid-column: 1 / -1; width: 100%; height: 28px; margin: 0; accent-color: var(--ink); }
+.slider { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font-size: 14px; }
+.slider input { flex: 0 0 100%; width: 100%; height: 28px; margin: 0; accent-color: var(--ink); }
 .slider output { font-weight: 500; }
 
 /* Tables and disclosure */

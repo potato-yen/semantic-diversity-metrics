@@ -62,7 +62,7 @@ export function Values({ rows }: { rows: { label: ReactNode; value: ReactNode; d
   return (
     <dl className="values">
       {rows.map((row, i) => (
-        <div key={i}><dt>{row.label}</dt><dd className={row.big ? "big" : undefined} data-testid={row.testId}>{row.value}</dd>{row.detail && <dd className="detail">{row.detail}</dd>}</div>
+        <div key={i}><dt>{row.label}</dt>{/* A new element per value, so no browser can reuse the width of the old one. */}<dd key={typeof row.value === "string" ? row.value : "node"} className={row.big ? "big" : undefined} data-testid={row.testId}>{row.value}</dd>{row.detail && <dd className="detail">{row.detail}</dd>}</div>
       ))}
     </dl>
   );
