@@ -1,0 +1,139 @@
+{
+  "stage": "Step 1 scores of the committed CLINC150 samples with FP32 vectors",
+  "started_utc": "2026-12-24T04:19:56.183468+00:00",
+  "git_commit": "33682e2acd47afdc3cca71f2ce5b06cee5ecdb29",
+  "command": "python -m diversity.followup.step1 score",
+  "seed": {
+    "sampling": [
+      200000,
+      200199
+    ],
+    "replacement": [
+      210000,
+      210599
+    ],
+    "interval": [
+      280000,
+      280002
+    ]
+  },
+  "seed_note": "Bases t = 0..199: t = 100 * size index + base_id, n=300 first. sampling.draw(pool, (10, 1, n/10), 200000 + t) on the clean corpus in its cleaning order. For rate index j, default_rng(210000 + 3t + j) calls permutation(b) once per class in drawn order; the first m positions are replaced by the next m, 3 or 1 positions in rotation. Intervals resample bases with default_rng(280000 + size index).integers(0, 100, (10000, 1, 100)), shared by every row of that size, and default_rng(280002).integers(0, 100, (10000, 2, 100)) for the uniform P1 pooled over sizes and rates.",
+  "environment": {
+    "python": "3.12.13",
+    "platform": "macOS-27.3-arm64-arm-64bit",
+    "packages": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.10.0",
+      "sentence-transformers": "5.7.0",
+      "transformers": "4.57.6",
+      "torch": "2.15.0",
+      "matplotlib": "3.11.2"
+    },
+    "logical_cpus": 8
+  },
+  "samples_commit": "33682e2acd47afdc3cca71f2ce5b06cee5ecdb29",
+  "input_sha256": {
+    "data/raw/data_full.json": "36923c3705a59e08fe9c3883d8bc2dd966ef93e22cb78ac41171782a698d56e0",
+    "data/raw/domains.json": "b947b579d3b8e74b06f93b01083d8efaff2888b43a3e362533bd88a6e1211b3a",
+    "clean_corpus_jsonl": "5e5ddc10a7c706256a257ba068f8cf62038f04e01b620f8a454f57fd405a0f37",
+    "uv.lock": "eb5983f3167bfecc7fe9eb749f4a5c77eba2f7b368830418793da0fd11133383",
+    "outputs/followup/step1/samples/SHA256SUMS": "769d545f5f7eb6c8bb461dfa3cb71c1e0e9f0dcfac20fca4762222692b6a794f",
+    "outputs/followup/step1/samples/bases.jsonl": "cd73e91a5e200bddbafe74d03ab25977384b7ed0f02bc9886d9e672d295e6601",
+    "outputs/followup/step1/samples/run.json": "c01dc919384a974945a60120d8baa5c4d963db763a9d0a9808c466d8dfb8d411",
+    "outputs/followup/step1/samples/variants.jsonl": "b34ff7d8bea6ec0396ddf0cd50a7f958ff1f16a46997bf12f845b705c3fef648",
+    "outputs/followup/full/run.json": "fc971e49e17364de480b2a5e307740a5ecf71cebd91119d8bcf6d7c9d86630db"
+  },
+  "vectors": {
+    "minilm": {
+      "ids_sha256": "e98df3d93cc028a6101a6785d461bd89bbce6e71fedf50b15ab1e338e11f386d",
+      "vectors_sha256": "fbb26b2107e82410c970b9f3d643e84ee744bf99cddc4ee7fad30a922391792e"
+    },
+    "bge": {
+      "ids_sha256": "e98df3d93cc028a6101a6785d461bd89bbce6e71fedf50b15ab1e338e11f386d",
+      "vectors_sha256": "7a87857068309e55e60eacc5278fec80817d2c56e62fb10a44e1e9f0c971fcdd"
+    },
+    "qwen06b": {
+      "ids_sha256": "e98df3d93cc028a6101a6785d461bd89bbce6e71fedf50b15ab1e338e11f386d",
+      "vectors_sha256": "d5e249eb5c5117a9e884c9d9b279876b4ffc311d23a0fc7e882b5abf33574204"
+    },
+    "qwen4b": {
+      "ids_sha256": "e98df3d93cc028a6101a6785d461bd89bbce6e71fedf50b15ab1e338e11f386d",
+      "vectors_sha256": "50de840ef69f19cad013659e2a277811ad87c612cd5ffb13d7bc75cb198e679d"
+    }
+  },
+  "settings": {
+    "representations": [
+      "tfidf",
+      "minilm",
+      "bge",
+      "qwen",
+      "qwen4b"
+    ],
+    "cache_keys": {
+      "minilm": "minilm",
+      "bge": "bge",
+      "qwen": "qwen06b",
+      "qwen4b": "qwen4b"
+    },
+    "kinds": [
+      "raw",
+      "centered"
+    ],
+    "metrics": [
+      "pairwise",
+      "nearest_neighbor",
+      "vendi",
+      "q2",
+      "qinf"
+    ],
+    "extra": [
+      "lambda_max",
+      "mean_norm2"
+    ],
+    "tfidf": {
+      "analyzer": "word",
+      "ngram_range": [
+        1,
+        1
+      ],
+      "lowercase": true,
+      "stop_words": null,
+      "norm": "l2",
+      "token_pattern": "(?u)\\b\\w\\w+\\b"
+    },
+    "centering": "subtract the full-corpus mean of unit rows, then L2",
+    "gram_atol": 1e-10,
+    "eigenvalue_atol": 1e-10,
+    "pair_atol": 1e-10,
+    "pair_rtol": 1e-08,
+    "interval": {
+      "draws": 10000,
+      "percentiles": [
+        2.5,
+        97.5
+      ],
+      "method": "linear"
+    }
+  },
+  "score_rows": 20000,
+  "identical_variant_pairs": 100,
+  "table_rows": {
+    "p1": 900,
+    "p1_pooled": 50,
+    "p2": 600,
+    "e4": 180
+  },
+  "seconds": {
+    "load_and_validate": 2.0460287909954786,
+    "tfidf": 146.18166587501764,
+    "minilm": 97.34546504204627,
+    "bge": 102.6714336250443,
+    "qwen": 106.58112012501806,
+    "qwen4b": 123.77399920899188,
+    "check_and_summarize": 8.250651500013191,
+    "total": 586.8505136250169
+  },
+  "peak_rss_bytes": 1284767744
+}
