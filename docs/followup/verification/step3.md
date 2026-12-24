@@ -87,7 +87,7 @@ Gemini 4 Neon 另寫算法盲算，快照存檔後才開啟正式結果。未發
 
 Neon 回報的文字中，CLINC150 TF-IDF 與 WOS MiniLM 的五個分規模平均誤差和正式表格相差 0.001 至 0.006。它保存的快照與核對輸出則和正式結果相同。統籌由原始次數重算，確認正式表格正確，文件一律引用表格。
 
-run.json 的 seconds 只含寫檔時間（2.4 秒與 0.3 秒），不是計分時間。
+run.json 的 seconds 只含寫檔時間（2.4 秒與 0.3 秒），不是計分時間。記憶體峰值為 2.91 GiB，高於事前推算的 2.2 GiB。
 
 ```bash
 AUDIT=$(mktemp -d)
@@ -95,11 +95,24 @@ python -B docs/followup/verification/step3_scale_scoring.py \
   --repo . --worktree . --snapshot "$AUDIT/snapshot.npz" --mode all
 ```
 
+## 說明文件的數字
+
+「參數已知」的帶正負號誤差表由統籌補算，不屬於規格。Gemini 4 Neon 另寫程式，從 errors.csv 以及 parameters.csv 加 simulations.csv 兩條路徑重算，結果一致。21 個數字中有一個不符：CLINC150、n=2,400 的平均為 −0.05545，應寫 −0.06，文件原寫 −0.05，原因是由三位小數再捨入一次。已改正，其餘 20 個相符。Neon 也指出分表示的 35 格中有一格為正，已補入文件。它的腳本內建更正前的表格，因此重跑時仍會報告這一處不符。
+
+之後統籌以程式從已提交的次數、預測與參數重算 [Step 3](../step3.md) 全文、Step 2 補充與兩份總覽頁新增段落的數字，每個值只捨入一次。另查出 3B 每類 40 篇的區間下限為 −0.66508，應寫 −0.67，文件原寫 −0.66，同樣是二次捨入，已改正。程式會列出沒有自動涵蓋的數字，經人工確認都是設計常數。重現說明的耗時與記憶體原寫 17 分鐘與 2 GiB，依執行紀錄改為 16 分鐘與 3 GiB。
+
+同時以一次性程式從原始次數重算 Step 2 全文與總覽頁的 28 組數字，以及本頁與 Step 2 核對紀錄中抄自報告的次數、列數與探索數字，全部相符。連結、錨點、檔案雜湊與引用的 commit 也都檢查過。正式結果沒有更動。
+
+```bash
+python docs/followup/verification/step3_known_bias.py
+python docs/followup/verification/step3_doc_numbers.py
+```
+
 ## 未涵蓋
 
-- 沿用 Step 2 已核對的實測反轉率、token 計數與向量，沒有重新編碼或重算驗證分數。
-- 100 個基底共用文章，區間只反映基底重抽。
-- 兩項都在看過 Step 2 結果後設計，實測早已公開，沒有盲測效果。
+- 四項都沿用已核對的向量與 token 計數，沒有重新編碼。實驗 1 與 3A 另沿用 Step 2 的實測反轉率，沒有重算驗證分數。
+- 同一實驗的基底共用文字，區間只反映基底重抽。
+- 四項都在看過 Step 2 結果後設計。實驗 1 與 3A 的實測早已公開，沒有盲測效果。實驗 2 與 3B 的預測在計分前提交並公開。
 - 全部在同一台機器、同一套件版本進行。
 
 ## 重新核對
@@ -124,3 +137,6 @@ python -m diversity.followup.step3 verify
 | [實驗 2、3B 預測核對輸出](step3-scale-predictions-raw.txt) | `98461400e4f4e5ccc9895966f942b6b9de83c48881605c3ca914fafe6f4629c3` |
 | [實驗 2、3B 計分核對腳本](step3_scale_scoring.py) | `3b26551cb9623fe9fdf80a8376233e0cdfa42073ef661c728cf380802a29e720` |
 | [實驗 2、3B 計分核對輸出](step3-scale-scoring-raw.txt) | `5688267fddcfd915321c28b5fd0766bbbe314a2e680d29f3ccd39bde1881cd4b` |
+| [參數已知誤差核對腳本](step3_known_bias.py) | `7ba5ba5a4e5545310006078460b2a28984eae0d528d096b812dcc663825dd71e` |
+| [參數已知誤差核對輸出](step3-known-bias-raw.txt) | `4dd4a0a49265b817590aa77e7fd6edf0254cedcdd6950cfad50452078ef97990` |
+| [文件數字核對腳本](step3_doc_numbers.py) | `ea348ca392ad43c1a8eb7716cf669a0c8c7c839ae2b28be71c973777c05d3dc7` |

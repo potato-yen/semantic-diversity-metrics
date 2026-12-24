@@ -1,0 +1,180 @@
+=== ENVIRONMENT ===
+Python: 3.14.11 (CPython)
+NumPy:  2.5.5
+OS:     Darwin 27.3.0 (arm64)
+Commit: 7174362ac184a48675e7e0db07a7c572c0067cf6
+
+=== RUN 1: MAIN VERIFICATION ===
+Command: python3 docs/followup/verification/step3_known_bias.py outputs/followup/step3/exp2-results
+Exit code: 1
+--- STDOUT ---
+Defect mode: none
+Cells checked: 10500 (7 sizes x 100 bases x 5 reps x 3 rates)
+
+=== 1. Route 1 (errors.csv) vs Route 2 (parameters.csv + simulations.csv) ===
+max |known_r1 - known_r2|       = 1.388e-16
+max |actual_r1 - actual_r2|     = 0.000e+00
+max |known_error - 100|k - a||  = 0.000e+00
+max |summary_r1 - summary_r2|   = 2.526e-15
+max |rep_mean_r1 - rep_mean_r2| = 3.081e-15
+Routes agree (<= 1e-12): True
+
+=== 2. Signed Error Table Comparison (percentage points, Route 1 / Route 2) ===
+Dataset       n  Mean (unrounded)  Low (unrounded) High (unrounded)  Computed 2dp           Table 2dp              Status
+clinc150    600     -0.1370646312    -0.1671979896    -0.1063322451  -0.14 [-0.17, -0.11]   -0.14 [-0.17, -0.11]   MATCH
+clinc150   1200     -0.0825012678    -0.1178987780    -0.0471133929  -0.08 [-0.12, -0.05]   -0.08 [-0.12, -0.05]   MATCH
+clinc150   2400     -0.0554513909    -0.0862232256    -0.0243877793  -0.06 [-0.09, -0.02]   -0.05 [-0.09, -0.02]   MISMATCH (mean:-0.06!=-0.05)
+clinc150   4500     -0.0525418139    -0.0853697856    -0.0203013479  -0.05 [-0.09, -0.02]   -0.05 [-0.09, -0.02]   MATCH
+wos         600     -0.1014648939    -0.1333569636    -0.0700461296  -0.10 [-0.13, -0.07]   -0.10 [-0.13, -0.07]   MATCH
+wos        1200     -0.0782635265    -0.1097584473    -0.0480413654  -0.08 [-0.11, -0.05]   -0.08 [-0.11, -0.05]   MATCH
+wos        2400     -0.0724856601    -0.1039616373    -0.0419934489  -0.07 [-0.10, -0.04]   -0.07 [-0.10, -0.04]   MATCH
+Table mismatches at 2dp: 1 / 21
+  DIFF: clinc150 n=2400 mean: computed=-0.06 (unrounded -0.0554513909) vs table=-0.05 (2dp diff -0.01, raw diff -0.0054513909)
+
+=== 3. Adjacent Sentences & Claims Checks ===
+All 7 means negative: True (max mean = -0.0525418139)
+No 95% CI contains zero: True (all CIs strictly < 0: True, max high = -0.0203013479)
+Point estimate |mean| shrinks strictly with n (unrounded):
+  CLINC150: True (0.1370646312, 0.0825012678, 0.0554513909, 0.0525418139)
+  WOS:      True (0.1014648939, 0.0782635265, 0.0724856601)
+Point estimate |mean| shrinks strictly with n (computed 2dp):
+  CLINC150: True (0.14, 0.08, 0.06, 0.05)
+  WOS:      True (0.10, 0.08, 0.07)
+Claims table underestimation '0.05 to 0.14': True (computed 0.05 to 0.14; unrounded 0.0525418139 to 0.1370646312)
+Known-parameter absolute error '0.36 to 0.40': True (computed 0.36 to 0.40; unrounded 0.3580797240 to 0.3999257468)
+  abs_err clinc150 n= 600: 0.3988117879 (2dp 0.40, table 0.40)
+  abs_err clinc150 n=1200: 0.3999257468 (2dp 0.40, table 0.40)
+  abs_err clinc150 n=2400: 0.3989870485 (2dp 0.40, table 0.40)
+  abs_err clinc150 n=4500: 0.3816783339 (2dp 0.38, table 0.38)
+  abs_err wos      n= 600: 0.3580797240 (2dp 0.36, table 0.36)
+  abs_err wos      n=1200: 0.3787975319 (2dp 0.38, table 0.38)
+  abs_err wos      n=2400: 0.3880380445 (2dp 0.39, table 0.39)
+Absolute error per-size 2dp mismatches: 0
+
+=== 4. Signed Mean by Representation and Size (percentage points) ===
+Dataset       n           bge        minilm          qwen        qwen4b         tfidf
+clinc150    600     -0.137849     -0.179010     -0.111291     -0.110816     -0.146358
+clinc150   1200     -0.092770     -0.170339     -0.008860     -0.063421     -0.077116
+clinc150   2400     -0.035735     -0.076032     -0.040934     -0.063839     -0.060716
+clinc150   4500     -0.052266     -0.053361     +0.019841     -0.032363     -0.144559
+wos         600     -0.098082     -0.217517     -0.094447     -0.091846     -0.005433
+wos        1200     -0.104495     -0.162414     -0.042374     -0.031824     -0.050210
+wos        2400     -0.041378     -0.169174     -0.056243     -0.052141     -0.043492
+Any representation-size signed mean >= 0 (not negative): True (1 / 35)
+  NOT NEGATIVE: clinc150 n=4500 qwen = +0.0198406487 pp (2dp 0.02)
+
+OVERALL VERDICT: FAIL
+
+=== RUN 2: PLANTED DEFECT (SWAP SIGN) ===
+Command: python3 docs/followup/verification/step3_known_bias.py outputs/followup/step3/exp2-results --defect swap-sign
+Exit code: 1
+--- STDOUT ---
+Defect mode: swap-sign
+Cells checked: 10500 (7 sizes x 100 bases x 5 reps x 3 rates)
+
+=== 1. Route 1 (errors.csv) vs Route 2 (parameters.csv + simulations.csv) ===
+max |known_r1 - known_r2|       = 1.388e-16
+max |actual_r1 - actual_r2|     = 0.000e+00
+max |known_error - 100|k - a||  = 0.000e+00
+max |summary_r1 - summary_r2|   = 2.526e-15
+max |rep_mean_r1 - rep_mean_r2| = 3.081e-15
+Routes agree (<= 1e-12): True
+
+=== 2. Signed Error Table Comparison (percentage points, Route 1 / Route 2) ===
+Dataset       n  Mean (unrounded)  Low (unrounded) High (unrounded)  Computed 2dp           Table 2dp              Status
+clinc150    600      0.1370646312     0.1063322451     0.1671979896  0.14 [0.11, 0.17]      -0.14 [-0.17, -0.11]   MISMATCH (mean:0.14!=-0.14, low:0.11!=-0.17, high:0.17!=-0.11)
+clinc150   1200      0.0825012678     0.0471133929     0.1178987780  0.08 [0.05, 0.12]      -0.08 [-0.12, -0.05]   MISMATCH (mean:0.08!=-0.08, low:0.05!=-0.12, high:0.12!=-0.05)
+clinc150   2400      0.0554513909     0.0243877793     0.0862232256  0.06 [0.02, 0.09]      -0.05 [-0.09, -0.02]   MISMATCH (mean:0.06!=-0.05, low:0.02!=-0.09, high:0.09!=-0.02)
+clinc150   4500      0.0525418139     0.0203013479     0.0853697856  0.05 [0.02, 0.09]      -0.05 [-0.09, -0.02]   MISMATCH (mean:0.05!=-0.05, low:0.02!=-0.09, high:0.09!=-0.02)
+wos         600      0.1014648939     0.0700461296     0.1333569636  0.10 [0.07, 0.13]      -0.10 [-0.13, -0.07]   MISMATCH (mean:0.10!=-0.10, low:0.07!=-0.13, high:0.13!=-0.07)
+wos        1200      0.0782635265     0.0480413654     0.1097584473  0.08 [0.05, 0.11]      -0.08 [-0.11, -0.05]   MISMATCH (mean:0.08!=-0.08, low:0.05!=-0.11, high:0.11!=-0.05)
+wos        2400      0.0724856601     0.0419934489     0.1039616373  0.07 [0.04, 0.10]      -0.07 [-0.10, -0.04]   MISMATCH (mean:0.07!=-0.07, low:0.04!=-0.10, high:0.10!=-0.04)
+Table mismatches at 2dp: 21 / 21
+  DIFF: clinc150 n=600 mean: computed=0.14 (unrounded 0.1370646312) vs table=-0.14 (2dp diff +0.28, raw diff +0.2770646312)
+  DIFF: clinc150 n=600 low: computed=0.11 (unrounded 0.1063322451) vs table=-0.17 (2dp diff +0.28, raw diff +0.2763322451)
+  DIFF: clinc150 n=600 high: computed=0.17 (unrounded 0.1671979896) vs table=-0.11 (2dp diff +0.28, raw diff +0.2771979896)
+  DIFF: clinc150 n=1200 mean: computed=0.08 (unrounded 0.0825012678) vs table=-0.08 (2dp diff +0.16, raw diff +0.1625012678)
+  DIFF: clinc150 n=1200 low: computed=0.05 (unrounded 0.0471133929) vs table=-0.12 (2dp diff +0.17, raw diff +0.1671133929)
+  DIFF: clinc150 n=1200 high: computed=0.12 (unrounded 0.1178987780) vs table=-0.05 (2dp diff +0.17, raw diff +0.1678987780)
+  DIFF: clinc150 n=2400 mean: computed=0.06 (unrounded 0.0554513909) vs table=-0.05 (2dp diff +0.11, raw diff +0.1054513909)
+  DIFF: clinc150 n=2400 low: computed=0.02 (unrounded 0.0243877793) vs table=-0.09 (2dp diff +0.11, raw diff +0.1143877793)
+  DIFF: clinc150 n=2400 high: computed=0.09 (unrounded 0.0862232256) vs table=-0.02 (2dp diff +0.11, raw diff +0.1062232256)
+  DIFF: clinc150 n=4500 mean: computed=0.05 (unrounded 0.0525418139) vs table=-0.05 (2dp diff +0.10, raw diff +0.1025418139)
+  DIFF: clinc150 n=4500 low: computed=0.02 (unrounded 0.0203013479) vs table=-0.09 (2dp diff +0.11, raw diff +0.1103013479)
+  DIFF: clinc150 n=4500 high: computed=0.09 (unrounded 0.0853697856) vs table=-0.02 (2dp diff +0.11, raw diff +0.1053697856)
+  DIFF: wos n=600 mean: computed=0.10 (unrounded 0.1014648939) vs table=-0.10 (2dp diff +0.20, raw diff +0.2014648939)
+  DIFF: wos n=600 low: computed=0.07 (unrounded 0.0700461296) vs table=-0.13 (2dp diff +0.20, raw diff +0.2000461296)
+  DIFF: wos n=600 high: computed=0.13 (unrounded 0.1333569636) vs table=-0.07 (2dp diff +0.20, raw diff +0.2033569636)
+  DIFF: wos n=1200 mean: computed=0.08 (unrounded 0.0782635265) vs table=-0.08 (2dp diff +0.16, raw diff +0.1582635265)
+  DIFF: wos n=1200 low: computed=0.05 (unrounded 0.0480413654) vs table=-0.11 (2dp diff +0.16, raw diff +0.1580413654)
+  DIFF: wos n=1200 high: computed=0.11 (unrounded 0.1097584473) vs table=-0.05 (2dp diff +0.16, raw diff +0.1597584473)
+  DIFF: wos n=2400 mean: computed=0.07 (unrounded 0.0724856601) vs table=-0.07 (2dp diff +0.14, raw diff +0.1424856601)
+  DIFF: wos n=2400 low: computed=0.04 (unrounded 0.0419934489) vs table=-0.10 (2dp diff +0.14, raw diff +0.1419934489)
+  DIFF: wos n=2400 high: computed=0.10 (unrounded 0.1039616373) vs table=-0.04 (2dp diff +0.14, raw diff +0.1439616373)
+
+=== 3. Adjacent Sentences & Claims Checks ===
+All 7 means negative: False (max mean = 0.1370646312)
+No 95% CI contains zero: True (all CIs strictly < 0: False, max high = 0.1671979896)
+Point estimate |mean| shrinks strictly with n (unrounded):
+  CLINC150: True (0.1370646312, 0.0825012678, 0.0554513909, 0.0525418139)
+  WOS:      True (0.1014648939, 0.0782635265, 0.0724856601)
+Point estimate |mean| shrinks strictly with n (computed 2dp):
+  CLINC150: True (0.14, 0.08, 0.06, 0.05)
+  WOS:      True (0.10, 0.08, 0.07)
+Claims table underestimation '0.05 to 0.14': False (computed 0.05 to 0.14; unrounded 0.0525418139 to 0.1370646312)
+Known-parameter absolute error '0.36 to 0.40': True (computed 0.36 to 0.40; unrounded 0.3580797240 to 0.3999257468)
+  abs_err clinc150 n= 600: 0.3988117879 (2dp 0.40, table 0.40)
+  abs_err clinc150 n=1200: 0.3999257468 (2dp 0.40, table 0.40)
+  abs_err clinc150 n=2400: 0.3989870485 (2dp 0.40, table 0.40)
+  abs_err clinc150 n=4500: 0.3816783339 (2dp 0.38, table 0.38)
+  abs_err wos      n= 600: 0.3580797240 (2dp 0.36, table 0.36)
+  abs_err wos      n=1200: 0.3787975319 (2dp 0.38, table 0.38)
+  abs_err wos      n=2400: 0.3880380445 (2dp 0.39, table 0.39)
+Absolute error per-size 2dp mismatches: 0
+
+=== 4. Signed Mean by Representation and Size (percentage points) ===
+Dataset       n           bge        minilm          qwen        qwen4b         tfidf
+clinc150    600     +0.137849     +0.179010     +0.111291     +0.110816     +0.146358
+clinc150   1200     +0.092770     +0.170339     +0.008860     +0.063421     +0.077116
+clinc150   2400     +0.035735     +0.076032     +0.040934     +0.063839     +0.060716
+clinc150   4500     +0.052266     +0.053361     -0.019841     +0.032363     +0.144559
+wos         600     +0.098082     +0.217517     +0.094447     +0.091846     +0.005433
+wos        1200     +0.104495     +0.162414     +0.042374     +0.031824     +0.050210
+wos        2400     +0.041378     +0.169174     +0.056243     +0.052141     +0.043492
+Any representation-size signed mean >= 0 (not negative): True (34 / 35)
+  NOT NEGATIVE: clinc150 n=600 bge = +0.1378489697 pp (2dp 0.14)
+  NOT NEGATIVE: clinc150 n=600 minilm = +0.1790097454 pp (2dp 0.18)
+  NOT NEGATIVE: clinc150 n=600 qwen = +0.1112908155 pp (2dp 0.11)
+  NOT NEGATIVE: clinc150 n=600 qwen4b = +0.1108161088 pp (2dp 0.11)
+  NOT NEGATIVE: clinc150 n=600 tfidf = +0.1463575164 pp (2dp 0.15)
+  NOT NEGATIVE: clinc150 n=1200 bge = +0.0927700179 pp (2dp 0.09)
+  NOT NEGATIVE: clinc150 n=1200 minilm = +0.1703388187 pp (2dp 0.17)
+  NOT NEGATIVE: clinc150 n=1200 qwen = +0.0088601519 pp (2dp 0.01)
+  NOT NEGATIVE: clinc150 n=1200 qwen4b = +0.0634208712 pp (2dp 0.06)
+  NOT NEGATIVE: clinc150 n=1200 tfidf = +0.0771164793 pp (2dp 0.08)
+  NOT NEGATIVE: clinc150 n=2400 bge = +0.0357353684 pp (2dp 0.04)
+  NOT NEGATIVE: clinc150 n=2400 minilm = +0.0760321240 pp (2dp 0.08)
+  NOT NEGATIVE: clinc150 n=2400 qwen = +0.0409341040 pp (2dp 0.04)
+  NOT NEGATIVE: clinc150 n=2400 qwen4b = +0.0638391839 pp (2dp 0.06)
+  NOT NEGATIVE: clinc150 n=2400 tfidf = +0.0607161740 pp (2dp 0.06)
+  NOT NEGATIVE: clinc150 n=4500 bge = +0.0522659404 pp (2dp 0.05)
+  NOT NEGATIVE: clinc150 n=4500 minilm = +0.0533609665 pp (2dp 0.05)
+  NOT NEGATIVE: clinc150 n=4500 qwen4b = +0.0323634500 pp (2dp 0.03)
+  NOT NEGATIVE: clinc150 n=4500 tfidf = +0.1445593613 pp (2dp 0.14)
+  NOT NEGATIVE: wos n=600 bge = +0.0980821047 pp (2dp 0.10)
+  NOT NEGATIVE: wos n=600 minilm = +0.2175166368 pp (2dp 0.22)
+  NOT NEGATIVE: wos n=600 qwen = +0.0944467872 pp (2dp 0.09)
+  NOT NEGATIVE: wos n=600 qwen4b = +0.0918455785 pp (2dp 0.09)
+  NOT NEGATIVE: wos n=600 tfidf = +0.0054333621 pp (2dp 0.01)
+  NOT NEGATIVE: wos n=1200 bge = +0.1044948787 pp (2dp 0.10)
+  NOT NEGATIVE: wos n=1200 minilm = +0.1624143869 pp (2dp 0.16)
+  NOT NEGATIVE: wos n=1200 qwen = +0.0423744955 pp (2dp 0.04)
+  NOT NEGATIVE: wos n=1200 qwen4b = +0.0318239597 pp (2dp 0.03)
+  NOT NEGATIVE: wos n=1200 tfidf = +0.0502099115 pp (2dp 0.05)
+  NOT NEGATIVE: wos n=2400 bge = +0.0413777752 pp (2dp 0.04)
+  NOT NEGATIVE: wos n=2400 minilm = +0.1691742086 pp (2dp 0.17)
+  NOT NEGATIVE: wos n=2400 qwen = +0.0562426366 pp (2dp 0.06)
+  NOT NEGATIVE: wos n=2400 qwen4b = +0.0521413393 pp (2dp 0.05)
+  NOT NEGATIVE: wos n=2400 tfidf = +0.0434923411 pp (2dp 0.04)
+
+OVERALL VERDICT: FAIL
