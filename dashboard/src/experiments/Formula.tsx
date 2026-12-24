@@ -53,8 +53,8 @@ function Methods({ exp1, predictions, results, baseline }: { exp1: Exp1; predict
           { key: "fixed", label: methodName(t, "fixed"), detail: seen.fixed, value: fixedError, shape: "ring", tone: "gray" },
           { key: "A", label: methodName(t, "A"), detail: seen.A, value: error("A"), shape: "dot", tone: "gray" }]} />}>
         <RepresentationSelect value={name} onChange={setName} />
-        <Note>{t("Only A and B use exactly the information the formula uses. B is the main opponent. C needs many observed rates from the same dataset, and its bases share articles with the target. Its result was already known when the comparison was specified.", "只有 A 與 B 使用和公式完全相同的資訊，主要對手是 B。C 需要大量同資料集的實測，而且基底之間共用文章；規格訂定時，它的結果已經知道。")}</Note>
-        <Note>{t("So accuracy is not the reason to use the formula. It needs no simulation and it explains why reversals happen. Where many observed rates from the same dataset exist, averaging them is closer.", "因此準確度不是採用公式的理由。它的價值在於不需模擬，並能解釋反轉為何發生。已有大量同資料集實測時，直接取平均更準。")}</Note>
+        <Note>{t("Only A and B use exactly the information the formula uses. B is the main opponent; it borrows the formula's √n relation to reach n = 600, so it is not fully independent of it. C needs many observed rates from the same dataset, and its bases share articles with the target. Its result was already known when the comparison was specified.", "只有 A 與 B 使用和公式完全相同的資訊，主要對手是 B。B 縮放到 n = 600 時借用了公式的 √n 關係，因此不是完全獨立的方法。C 需要大量同資料集的實測，而且基底之間共用文章；規格訂定時，它的結果已經知道。")}</Note>
+        <Note>{t("So accuracy is not the reason to use the formula. It needs no simulation and it explains why reversals happen. Where many observed rates from the same dataset exist, averaging them is slightly closer.", "因此準確度不是採用公式的理由。它的價值在於不需模擬，並能解釋反轉為何發生。已有大量同資料集實測時，直接取平均略準。")}</Note>
       </Block>
       <Block title={t("Formula error minus opponent error", "公式誤差減對手誤差")}
         figure={<Forest label={t(`Formula minus ${methodName(t, opponent)}`, `公式減 ${methodName(t, opponent)}`)} digits={3} band={0.5} lowSide={t("formula closer", "公式較準")} highSide={t("opponent closer", "對手較準")}
@@ -71,8 +71,8 @@ function Methods({ exp1, predictions, results, baseline }: { exp1: Exp1; predict
           </Details>
         )}>
         <Segmented label={t("Opponent", "對手")} value={opponent} onChange={setOpponent} options={[{ value: "B", label: t("B, main", "B，主要") }, { value: "C", label: "C" }, { value: "A", label: "A" }]} />
-        <div data-testid="exp1-main"><Note>{t(`Against B the difference is ${signedPp(main.mean, 3)} ${interval(main.low, main.high, 3)}: practically equal, with a slight edge that comes mainly from TF-IDF. Without TF-IDF it is ${signedPp(withoutTfidf.mean, 3)} ${interval(withoutTfidf.low, withoutTfidf.high, 3)} and no difference is visible. C is closer than the formula by ${pp(against.mean, 3)} ${interval(against.low, against.high, 3)}.`,
-          `對 B 的差值為 ${signedPp(main.mean, 3)} ${interval(main.low, main.high, 3)}：實務上相當，微小優勢主要來自 TF-IDF。排除 TF-IDF 後為 ${signedPp(withoutTfidf.mean, 3)} ${interval(withoutTfidf.low, withoutTfidf.high, 3)}，看不出差別。C 比公式準 ${pp(against.mean, 3)} ${interval(against.low, against.high, 3)}。`)}</Note></div>
+        <div data-testid="exp1-main"><Note>{t(`Against B the difference is ${signedPp(main.mean, 3)} ${interval(main.low, main.high, 3)}: practically equal, with a slight edge that comes mainly from TF-IDF. Without TF-IDF it is ${signedPp(withoutTfidf.mean, 3)} ${interval(withoutTfidf.low, withoutTfidf.high, 3)} and no difference is visible. C is closer than the formula by ${pp(against.mean, 3)} ${interval(against.low, against.high, 3)}, also inside the band.`,
+          `對 B 的差值為 ${signedPp(main.mean, 3)} ${interval(main.low, main.high, 3)}：實務上相當，微小優勢主要來自 TF-IDF。排除 TF-IDF 後為 ${signedPp(withoutTfidf.mean, 3)} ${interval(withoutTfidf.low, withoutTfidf.high, 3)}，看不出差別。C 比公式準 ${pp(against.mean, 3)} ${interval(against.low, against.high, 3)}，差距同樣在 ±0.5 內。`)}</Note></div>
         <Note>{t("The shaded band is ±0.5 pp, chosen in advance as practically equal. A difference counts as equal only when its whole interval lies inside. One method's own error being small says nothing about that.", "灰底為 ±0.5 個百分點，是事前選定的實務相當範圍。要整段區間都落在其中才算相當，單一方法的誤差大小不能這樣判讀。")}</Note>
       </Block>
     </>
@@ -215,7 +215,7 @@ function ScaleStudy({ stats, corpus }: { stats: Exp2Stats; corpus: Corpus }) {
             <fieldset className="checks"><legend>{t("Also show", "另外顯示")}</legend>
               {EXTRA.map((name) => <label key={name}><input type="checkbox" checked={shown.includes(name)} onChange={(event) => setShown(event.target.checked ? [...shown, name] : shown.filter((item) => item !== name))} /> {predictorName(t, name)}</label>)}
             </fieldset>
-            <Note>{t("Known parameters use the validation texts themselves. They locate the source of error and cannot be used to predict. Both carry methods use the 600 observed texts of the same base, far more than 100, and are exact at n = 600 by definition, so their lines start at 1,200.", "「參數已知」直接使用驗證文字，只用來找出誤差來源，不能拿來預測。兩種沿用法都用到同基底 600 篇的實測，遠多於 100 篇；它們在 n = 600 依定義零誤差，因此線從 1,200 開始。")}
+            <Note>{t("Known parameters use the validation texts themselves. They locate the source of error and cannot be used to predict. In an exploratory check their small, steady error is close to the noise of 10,000 simulations, so in these conditions most error comes from calibration. Both carry methods use the 600 observed texts of the same base, far more than 100, and are exact at n = 600 by definition, so their lines start at 1,200.", "「參數已知」直接使用驗證文字，只用來找出誤差來源，不能拿來預測。探索性檢查顯示，它的誤差小而穩定，接近 10,000 次模擬本身的雜訊；在測過的條件下，誤差主要來自校準。兩種沿用法都用到同基底 600 篇的實測，遠多於 100 篇；它們在 n = 600 依定義零誤差，因此線從 1,200 開始。")}
               {dataset === "wos" && <> {t("WOS is descriptive: it has no main comparison and no size above 2,400.", "WOS 只供描述：沒有主要比較，也沒有大於 2,400 的規模。")}</>}</Note>
             </Block>
           </>
@@ -231,6 +231,8 @@ function ScaleResults({ stats, dataset, representation }: { stats: Exp2Stats; da
   const key = { dataset: "clinc150" as const, n: 4500, setting: "fixed" as const, opponent: "fifty" as const };
   const main = one(stats.comparisons, { ...key, excluded: "none" });
   const at = (predictor: ScalePredictor) => one(stats.bySize, { dataset: "clinc150", n: 4500, representation: "all", predictor });
+  // Share of the mean advantage that comes from TF-IDF, one of five equally weighted representations.
+  const tfidfShare = one(stats.bySize, { dataset: "clinc150", n: 4500, representation: "tfidf", predictor: "fifty" }).fixedMinusPp / 5 / main.mean;
   const domains = rows(stats.domains), means = domains.map((row) => row.mean);
   const sizes = dataset === "clinc150" ? [600, 1200, 2400, 4500] : [600, 1200, 2400];
   const ratio = (predictor: "fixed" | "growing", field: "dWRatio" | "sPlusRatio") => sizes.map((n) => ({ x: n, y: one(stats.bySize, { dataset, n, representation, predictor })[field] as number }));
@@ -250,7 +252,7 @@ function ScaleResults({ stats, dataset, representation }: { stats: Exp2Stats; da
                 </div>
               ))}
             </div>
-            <Note>{t("As classes are added, the spread s⁺ estimated from ten classes drifts above the true value. Growing the calibration with the classes removes most of that drift.", "類別增加後，由 10 類估計的 s⁺ 逐漸高於真值。讓校準隨類別增加，偏離大多消失。")}</Note>
+            <Note>{t("d_w hardly changes as classes are added. The true s⁺ falls for TF-IDF and MiniLM, so an estimate from ten classes ends up too high. Calibrating every class removes most of the gap, but it also uses more texts, and this experiment cannot separate the two effects.", "類別增加時，d_w 幾乎不變；TF-IDF 與 MiniLM 的真實 s⁺ 會下降，只看 10 類的估計因此偏高。每類都校準後，偏離大多消失，但總篇數也同時增加，本實驗無法分開兩種影響。")}</Note>
           </Details>
           <Details summary={t("Tables: all comparisons, domains and overlap", "表格：全部比較、領域與重疊")}>
             <DataTable caption={t("Paired error differences, calibration setting minus opponent, pp", "配對誤差差值，校準設定減對手，單位 pp")} rows={rows(stats.comparisons).filter((r) => r.dataset === dataset)} columns={[
@@ -267,6 +269,7 @@ function ScaleResults({ stats, dataset, representation }: { stats: Exp2Stats; da
           { label: t("Observed rate", "實測反轉率"), value: pct(at("fixed").meanActual) }, { label: t("Formula predicts", "公式預測"), value: pct(at("fixed").meanPredicted) },
           { label: t("Mean formula error", "公式平均誤差"), value: pp(at("fixed").meanErrorPp) }, { label: t("Error of always 50%", "一律 50% 的誤差"), value: pp(at("fifty").meanErrorPp) }]} />
       </div>
+      <Note>{t(`About ${pct(tfidfShare, 0)} of the average advantage comes from TF-IDF. Without it the difference is smaller and still below zero.`, `平均優勢約 ${pct(tfidfShare, 0)} 來自 TF-IDF。排除後差距縮小，但仍低於零。`)}</Note>
       <Note>{t(`Leaving out all bases that contain any one domain gives ${fixed(Math.min(...means), 2)} to ${fixed(Math.max(...means), 2)} pp. The conclusion covers this design and these data. As n grows every method approaches 50%, so the advantage must shrink; sizes above 4,500 were not measured.`,
         `逐一排除含有某領域的基底，結果為 ${fixed(Math.min(...means), 2)} 至 ${fixed(Math.max(...means), 2)} pp。結論限於這個設計與資料。n 再增加時所有方法都會接近 50%，優勢終會縮小；大於 4,500 的規模沒有實測。`)}</Note>
     </Block>
@@ -352,7 +355,11 @@ export default function Formula() {
             <Note>{t(`3B was run after 3A was seen. It is descriptive, has no main comparison, and does not say how many texts are enough or best. Only the ${data.eligibleSubdomains.needs100} subdomains with at least 100 usable abstracts qualify, against ${data.eligibleSubdomains.needs70} in Step 2.`, `3B 是看過 3A 後才決定執行，只供描述，沒有主要比較，也不說明幾篇才夠或最好。只有 ${data.eligibleSubdomains.needs100} 個可用摘要達 100 篇的子領域合格，Step 2 則為 ${data.eligibleSubdomains.needs70} 個。`)}</Note>
           </>
         )}</Load>
-        <Sources items={[["outputs/followup/step3/exp1/comparisons.csv", t("Experiment 1 comparisons", "實驗 1 比較")], ["outputs/followup/step3/exp2-results/comparisons.csv", t("Experiment 2 comparisons", "實驗 2 比較")], ["outputs/followup/step3/exp3a/by_size.csv", t("Experiment 3A errors", "實驗 3A 誤差")], ["outputs/followup/step3/exp3b-results/by_size.csv", t("Experiment 3B errors", "實驗 3B 誤差")], ["docs/followup/protocol-step3.md", t("Step 3 protocol", "Step 3 規格")]]} />
+        <Load files={[exp3a, exp2, exp3b]} height={60}>{(a, scale, b) => {
+          const first = one(a.summary, { representation: "all", texts: 100 }).meanErrorPp, second = one(scale.bySize, { dataset: "wos", n: 600, representation: "all", predictor: "fixed" }).meanErrorPp, third = one(b.summary, { representation: "all", texts: 100 }).meanErrorPp;
+          return <Note>{t(`Why 100 WOS texts give three numbers on this page: ${fixed(first, 2)} on the Step 2 bases (Experiments 1 and 3A), ${fixed(second, 2)} on the new bases of Experiment 2, and ${fixed(third, 2)} on the bases of 3B, whose classes must hold more texts. The formula is the same; the sampled bases differ.`, `同樣是 100 篇 WOS，本頁有三個誤差數字：Step 2 的基底為 ${fixed(first, 2)}（實驗 1、3A），實驗 2 重新抽樣的基底為 ${fixed(second, 2)}，3B 的基底為 ${fixed(third, 2)}，它的類別需要更多篇數。公式相同，差別在抽到的基底。`)}</Note>;
+        }}</Load>
+        <Sources items={[["docs/followup/step3.md", t("Step 3 report", "Step 3 報告")], ["outputs/followup/step3/exp1/comparisons.csv", t("Experiment 1 comparisons", "實驗 1 比較")], ["outputs/followup/step3/exp2-results/comparisons.csv", t("Experiment 2 comparisons", "實驗 2 比較")], ["outputs/followup/step3/exp3a/by_size.csv", t("Experiment 3A errors", "實驗 3A 誤差")], ["outputs/followup/step3/exp3b-results/by_size.csv", t("Experiment 3B errors", "實驗 3B 誤差")], ["docs/followup/protocol-step3.md", t("Step 3 protocol", "Step 3 規格")]]} />
       </Section>
     </div>
   );

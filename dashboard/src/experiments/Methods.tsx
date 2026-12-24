@@ -97,12 +97,14 @@ export default function Methods() {
             <li>{t("The expected change of pairwise distance is negative and can be derived exactly for this design.", "在此設計下，平均成對距離的期望變化為負，可以精確推導。")}</li>
             <li>{t("From CLINC150 to WOS, 100 target texts plus the formula predict reversal rates better than reusing the old rates.", "由 CLINC150 到 WOS，100 篇目標資料加公式，比直接沿用舊反轉率準。")}</li>
             <li>{t("The formula performs practically the same as simulating with the same 100 texts and rescaling.", "公式與「用相同 100 篇模擬再縮放」實務上相當。")}</li>
+            <li>{t("In CLINC150, 100 texts from ten classes still beat always guessing 50% at n = 4,500, mostly thanks to TF-IDF.", "在 CLINC150，10 類的 100 篇用到 n = 4,500 時，仍優於一律猜 50%，優勢多半來自 TF-IDF。")}</li>
           </ul></div>
           <div><h3>{t("Not supported", "不支持的說法")}</h3><ul className="points">
             <li>{t("That these are the first counterexamples. Mironov and Prokhorenkova (2025) already gave some for pairwise distance and Vendi Score.", "首次提出反例。Mironov 與 Prokhorenkova（2025）已對平均成對距離與 Vendi Score 舉例。")}</li>
             <li>{t("That pairwise distance is systematically inverted, or that larger models are worse.", "平均成對距離系統性反向，或模型越大越糟。")}</li>
             <li>{t("That nearest neighbor distance reliably detects any redundancy, or that Vendi q = ∞ equals pairwise distance.", "平均最近鄰距離能可靠偵測任何冗餘，或 Vendi q = ∞ 等同平均成對距離。")}</li>
-            <li>{t("That mean-centering repairs a metric, or that the formula is the best predictor.", "去均值能修正指標，或公式是最佳預測方法。")}</li>
+            <li>{t("That mean-centering repairs a metric.", "去均值能修正指標。")}</li>
+            <li>{t("That the formula beats direct simulation, has no error of its own, or works with only 50 texts.", "公式比直接模擬準、公式本身沒有誤差，或校準可以減到 50 篇。")}</li>
             <li>{t("Anything about paraphrases, near duplicates, other languages, or training language models.", "任何關於改寫、近重複、其他語言或語言模型訓練成效的結論。")}</li>
           </ul></div>
         </div>
@@ -165,7 +167,7 @@ export default function Methods() {
           <li>{t("CLINC150 example sentences: ", "CLINC150 例句：")}Larson et al. (2019), <a href="https://www.aclweb.org/anthology/D19-1131" target="_blank" rel="noreferrer">An Evaluation Dataset for Intent Classification and Out-of-Scope Prediction</a>, CC BY 3.0{t(", unmodified.", "，未經修改。")}</li>
           <li>WOS-46985: Kowsari et al. (2017), <a href="https://doi.org/10.1109/ICMLA.2017.0-134" target="_blank" rel="noreferrer">HDLTex</a>, CC BY 4.0. {t("No abstract text is published here.", "本站不刊登摘要原文。")}</li>
           <li>{t("Uniqueness and balance axioms: ", "唯一性與均衡度公理：")}<a href="https://proceedings.mlr.press/v267/mironov25a.html" target="_blank" rel="noreferrer">Mironov &amp; Prokhorenkova (2025)</a></li>
-          <li>{t("Study documents: ", "研究文件：")}<Source path="docs/followup/README.md">{t("overview", "總覽")}</Source>, <Source path="docs/followup/protocol.md">{t("protocol", "規格")}</Source>, <Source path="docs/followup/protocol-step3.md">{t("Step 3 protocol", "Step 3 規格")}</Source>, <Source path="docs/followup/verification/step3.md">{t("Step 3 checks", "Step 3 核對")}</Source></li>
+          <li>{t("Study documents: ", "研究文件：")}<Source path="docs/followup/README.md">{t("overview", "總覽")}</Source>, <Source path="docs/followup/protocol.md">{t("protocol", "規格")}</Source>, <Source path="docs/followup/step3.md">{t("Step 3 report", "Step 3 報告")}</Source>, <Source path="docs/followup/protocol-step3.md">{t("Step 3 protocol", "Step 3 規格")}</Source>, <Source path="docs/followup/verification/step3.md">{t("Step 3 checks", "Step 3 核對")}</Source></li>
           <li>{t("Interface type: IBM Plex, SIL Open Font License 1.1.", "介面字體：IBM Plex，SIL Open Font License 1.1。")}</li>
         </ul>
       </Section>
