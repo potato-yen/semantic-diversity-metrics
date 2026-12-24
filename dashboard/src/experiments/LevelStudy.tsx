@@ -3,7 +3,7 @@ import { DrawNote, RunnerControls } from "../components/RunnerControls";
 import { Load, Segmented, Select } from "../components/controls";
 import { fixed, score } from "../components/format";
 import { IntentGrid } from "../components/IntentGrid";
-import { CheckStatus, DataTable, Details, Figure, Note, PageHead, Section, Source } from "../components/page";
+import { CheckStatus, DataTable, Details, Figure, Note, PageHead, Section, Sources } from "../components/page";
 import { LevelPlot } from "../components/plots";
 import { extent } from "../components/chart";
 import { COURSE_METRICS, REPRESENTATIONS, type Corpus, type CourseAB, type CourseMetric, type LevelSubset, type Representation } from "../data/contracts";
@@ -167,7 +167,7 @@ export default function LevelStudy({ experiment }: { experiment: Experiment }) {
                 : <li>{t("The two sizes use different samples, so a difference between them cannot be credited to n alone.", "兩種規模使用不同樣本，差異不能只歸因於句數。")}</li>}
               <li>{t("Intent and domain labels are proxies for diversity in this corpus, not a measure of meaning.", "意圖與領域標籤是這份語料中多樣性的代理，不是語意的量尺。")}</li>
             </ul>
-            <Note>{t("Sources: ", "來源：")}<Source path="outputs/followup/course/summary.csv" />, <Source path="outputs/followup/course/spearman.csv" />, <Source path="outputs/followup/course/cliffs_delta.csv" />, <Source path="docs/followup/course.md" /></Note>
+            <Sources items={[["outputs/followup/course/summary.csv", t("Means and SDs", "平均與標準差")], ["outputs/followup/course/spearman.csv", t("Spearman correlations", "Spearman 相關")], ["outputs/followup/course/cliffs_delta.csv", t("Cliff's δ", "Cliff's δ")], ["docs/followup/course.md", t("Course report", "課程報告")]]} />
           </Section>
         </>
       )}</Load>

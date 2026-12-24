@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Circle, place } from "../components/Circle";
 import { Load, Segmented, Select } from "../components/controls";
 import { delta, fixed, percent as pct, score, signed } from "../components/format";
-import { CheckStatus, DataTable, Details, Figure, Note, PageHead, Section, Source } from "../components/page";
+import { CheckStatus, DataTable, Details, Figure, Note, PageHead, Section, Sources } from "../components/page";
 import { PairReadout, pairTip } from "../components/pairs";
 import { DeltaStrip, DirectionBar, RateTable } from "../components/plots";
 import { ReplacementMap } from "../components/ReplacementMap";
@@ -230,7 +230,7 @@ export default function Duplication() {
                 "兩份複本的最近鄰距離都是零，因此這些配對的平均最近鄰距離全部下降。這只涵蓋均勻分散的完全重複，不代表任何冗餘都能偵測。")}</p>
               <p><Link to="/robustness">{t("Does it survive new samples?", "換一批抽樣還在嗎？")}</Link> · <Link to="/formula">{t("What does the formula say?", "公式怎麼說？")}</Link></p>
             </div>
-            <Note>{t("Sources: ", "來源：")}<Source path="outputs/followup/course/paired_differences.csv" />, <Source path="outputs/extension-4b/samples.jsonl" />, <Source path="docs/followup/course.md" /></Note>
+            <Sources items={[["outputs/followup/course/paired_differences.csv", t("Paired differences", "配對差值")], ["outputs/extension-4b/samples.jsonl", t("Subsets and replacements", "子集與替換清單")], ["docs/followup/course.md", t("Course report", "課程報告")]]} />
           </Section>
         </>
       )}</Load>

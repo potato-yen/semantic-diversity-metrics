@@ -5,7 +5,7 @@ import { DotField, type Dot, type FieldLayout } from "../components/DotField";
 import { delta, fixed, interval, percent as pct } from "../components/format";
 import { intentAt } from "../components/IntentGrid";
 import { NearestFormula } from "../components/Math";
-import { CheckStatus, DataTable, Details, Figure, Note, PageHead, Section, Source } from "../components/page";
+import { CheckStatus, DataTable, Details, Figure, Note, PageHead, Section, Sources } from "../components/page";
 import { PairReadout, pairTip } from "../components/pairs";
 import { DeltaStrip, DirectionBar, Forest, RateTable } from "../components/plots";
 import { ReplacementMap } from "../components/ReplacementMap";
@@ -377,7 +377,7 @@ export default function Robustness() {
           </Section>
           <Section id="diagnostics" title={t("Diagnostics", "診斷")}>
             <Diagnostics stats={data} />
-            <Note>{t("Sources: ", "來源：")}<Source path="outputs/followup/step1/results/scores.csv" />, <Source path="outputs/followup/step1/samples/variants.jsonl" />, <Source path="docs/followup/step1.md" /></Note>
+            <Sources items={[["outputs/followup/step1/results/scores.csv", t("Scores", "分數")], ["outputs/followup/step1/samples/variants.jsonl", t("Replacement lists", "替換清單")], ["docs/followup/step1.md", t("Step 1 report", "Step 1 報告")]]} />
           </Section>
         </>
       )}</Load>

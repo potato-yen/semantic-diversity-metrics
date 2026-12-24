@@ -5,7 +5,7 @@ import { Load, Segmented, Select } from "../components/controls";
 import { DotBlock } from "../components/DotBlock";
 import { count, fixed, interval, percent as pct, pp, signedPp } from "../components/format";
 import { Dw, Inline, ReversalFormula, Splus } from "../components/Math";
-import { CheckStatus, Commit, DataTable, Details, Figure, Note, PageHead, Section, Source } from "../components/page";
+import { CheckStatus, Commit, DataTable, Details, Figure, Note, PageHead, Section, Sources } from "../components/page";
 import { DirectionBar, Forest, LineChart, RateTable, Scatter } from "../components/plots";
 import { METRICS, PERCENTS, REPRESENTATIONS, type DatasetName, type Percent, type Representation, type RepresentationOrAll, type Step2Baseline, type Step2Bases, type Step2Predictions, type Step2Results, type Step2Stats } from "../data/contracts";
 import { useData } from "../data/load";
@@ -243,7 +243,8 @@ export default function Prediction() {
       </Section>
       <Section id="cross" title={t("Other scores across datasets", "其他分數的跨資料集結果")} intro={<p>{t("These descriptive scores use only the first of the 10,000 replacements in each cell. They are not the reversal rates above.", "這些描述性分數每格只用 10,000 次替換中的第一次，與上面的反轉率不同。")}</p>}>
         <Load files={[stats]}>{(s) => <CrossDataset stats={s} />}</Load>
-        <Note>{t("WOS abstracts are not shown on this site, only class codes, counts and row IDs. Sources: ", "本站不刊登 WOS 摘要原文，只列類別代碼、數量與列號。來源：")}<Source path="outputs/followup/step2/results/errors.csv" />, <Source path="outputs/followup/step2/predictions/predictions.csv" />, <Source path="docs/followup/step2.md" /></Note>
+        <Note>{t("WOS abstracts are not shown on this site, only class codes, counts and row IDs.", "本站不刊登 WOS 摘要原文，只列類別代碼、數量與列號。")}</Note>
+        <Sources items={[["outputs/followup/step2/results/errors.csv", t("Prediction errors", "預測誤差")], ["outputs/followup/step2/predictions/predictions.csv", t("Frozen predictions", "事前預測")], ["docs/followup/step2.md", t("Step 2 report", "Step 2 報告")]]} />
       </Section>
     </div>
   );

@@ -75,10 +75,15 @@ export function Details({ summary, children }: { summary: string; children: Reac
 }
 
 /** Link to a repository file at the commit the data came from. */
-export function Source({ path, children }: { path: string; children?: ReactNode }) {
+export function Source({ path, children }: { path: string; children: ReactNode }) {
   const manifest = useData("manifest.json");
   const revision = manifest.status === "ready" ? manifest.data.sourceRevision : "main";
-  return <a href={`${REPOSITORY}/blob/${revision}/${path}`} target="_blank" rel="noreferrer">{children ?? <code>{path}</code>}</a>;
+  return <a href={`${REPOSITORY}/blob/${revision}/${path}`} target="_blank" rel="noreferrer">{children}</a>;
+}
+/** Source line under a section. Links say what they open; the path is only in the address. */
+export function Sources({ items }: { items: [path: string, label: string][] }) {
+  const t = useT();
+  return <p className="note sources"><span>{t("Sources", "來源")}</span>{items.map(([path, label]) => <Source key={path} path={path}>{label}</Source>)}</p>;
 }
 export function Commit({ hash }: { hash: string }) {
   return <a href={`${REPOSITORY}/commit/${hash}`} target="_blank" rel="noreferrer"><code>{hash.slice(0, 7)}</code></a>;

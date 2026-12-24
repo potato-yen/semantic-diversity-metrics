@@ -5,7 +5,7 @@ import { DotField, type Dot, type FieldLayout } from "../components/DotField";
 import { count, delta, fixed, interval, percent as pct, pp, signed, signedPp } from "../components/format";
 import { intentAt } from "../components/IntentGrid";
 import { Dw, ExpectedFormula, Inline, Mi, ReversalFormula, Splus } from "../components/Math";
-import { CheckStatus, DataTable, Details, Figure, Note, PageHead, Section, Source } from "../components/page";
+import { CheckStatus, DataTable, Details, Figure, Note, PageHead, Section, Sources } from "../components/page";
 import { DeltaStrip, Forest, LineChart, Lollipop, type Series } from "../components/plots";
 import { PERCENTS, REPRESENTATIONS, type Corpus, type DatasetName, type Exp1, type Exp2, type Exp2Stats, type Exp3a, type Exp3b, type Method, type Percent, type RepresentationOrAll, type ScalePredictor, type Step2Baseline, type Step2Predictions, type Step2Results } from "../data/contracts";
 import { useData } from "../data/load";
@@ -348,7 +348,7 @@ export default function Formula() {
             <Note>{t(`3B was run after 3A was seen. It is descriptive, has no main comparison, and does not say how many texts are enough or best. Only the ${data.eligibleSubdomains.needs100} subdomains with at least 100 usable abstracts qualify, against ${data.eligibleSubdomains.needs70} in Step 2.`, `3B 是看過 3A 後才決定執行，只供描述，沒有主要比較，也不說明幾篇才夠或最好。只有 ${data.eligibleSubdomains.needs100} 個可用摘要達 100 篇的子領域合格，Step 2 則為 ${data.eligibleSubdomains.needs70} 個。`)}</Note>
           </>
         )}</Load>
-        <Note>{t("Sources: ", "來源：")}<Source path="outputs/followup/step3/exp1/comparisons.csv" />, <Source path="outputs/followup/step3/exp2-results/comparisons.csv" />, <Source path="outputs/followup/step3/exp3a/by_size.csv" />, <Source path="outputs/followup/step3/exp3b-results/by_size.csv" />, <Source path="docs/followup/protocol-step3.md" /></Note>
+        <Sources items={[["outputs/followup/step3/exp1/comparisons.csv", t("Experiment 1 comparisons", "實驗 1 比較")], ["outputs/followup/step3/exp2-results/comparisons.csv", t("Experiment 2 comparisons", "實驗 2 比較")], ["outputs/followup/step3/exp3a/by_size.csv", t("Experiment 3A errors", "實驗 3A 誤差")], ["outputs/followup/step3/exp3b-results/by_size.csv", t("Experiment 3B errors", "實驗 3B 誤差")], ["docs/followup/protocol-step3.md", t("Step 3 protocol", "Step 3 規格")]]} />
       </Section>
     </div>
   );

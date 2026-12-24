@@ -71,6 +71,7 @@ main { margin-left: var(--sidebar); padding: 20px 48px 96px; }
 .prose li + li, .points li + li { margin-top: 8px; }
 .points { max-width: 720px; }
 .note { max-width: 760px; margin-top: 10px; color: var(--ink-2); font-size: 14px; }
+.sources { display: flex; max-width: none; flex-wrap: wrap; gap: 2px 18px; margin-top: var(--s3); }
 .claim { max-width: 760px; margin: var(--s3) 0; padding: 14px 18px; background: var(--soft); }
 .check { margin: 0 0 var(--s2); font-size: 14px; color: var(--ink-2); }
 .loading { display: grid; place-items: center; color: var(--ink-2); }
