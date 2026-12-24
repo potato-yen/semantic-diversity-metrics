@@ -105,7 +105,7 @@ svg text { fill: var(--ink); font-size: 13px; }
 .rates th[scope="row"], .rates tr > :first-child { padding-left: 0; white-space: nowrap; }
 .rates tbody td { min-width: 86px; border: 2px solid var(--bg); background: color-mix(in srgb, var(--accent) calc(var(--level) * 34%), var(--soft)); }
 .rates b { display: block; font-weight: 500; } .rates small { font-size: 12px; }
-.math { max-width: 100%; margin: 10px 0; padding: 6px 0; overflow-x: auto; font-size: 20px; }
+.math { display: grid; align-items: center; min-height: 92px; max-width: 100%; margin: 6px 0; padding: 12px 0; overflow-x: auto; font-size: 20px; }
 math { font-family: "STIX Two Math", "Cambria Math", math, serif; }
 
 /* Step 2 stages */

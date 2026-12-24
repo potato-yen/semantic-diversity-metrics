@@ -34,6 +34,9 @@ for (const locale of ["en", "zh"]) for (const width of [320, 390, 768, 1360]) {
       }));
       expect(result, path).toEqual({ overflow: 0, hidden: false });
       expect(await labelProblems(page), path).toEqual([]);
+      // Regions that scroll sideways must be tall enough, or a stray vertical scrollbar appears.
+      const cramped = await page.locator(".math, .table-scroll").evaluateAll((nodes) => nodes.filter((node) => node.scrollHeight > node.clientHeight).map((node) => `${node.className}: ${node.getAttribute("aria-label")} ${node.scrollHeight - node.clientHeight}px`));
+      expect(cramped, path).toEqual([]);
     }
   });
 }
