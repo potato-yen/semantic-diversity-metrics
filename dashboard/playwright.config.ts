@@ -9,5 +9,6 @@ export default defineConfig({
   reporter: process.env.CI ? "github" : "list",
   // PW_CHANNEL=chrome runs against an installed Chrome instead of downloading Chromium.
   use: { baseURL: url, viewport: { width: 1360, height: 850 }, colorScheme: "light", ...(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}) },
-  webServer: { command: "npm run build && npm run preview -- --port 4173 --strictPort", url, reuseExistingServer: !process.env.CI, timeout: 120_000 },
+  // CI has already built the site in an earlier step.
+  webServer: { command: `${process.env.CI ? "" : "npm run build && "}npm run preview -- --port 4173 --strictPort`, url, reuseExistingServer: !process.env.CI, timeout: 120_000 },
 });

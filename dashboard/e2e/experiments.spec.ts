@@ -166,6 +166,11 @@ test("step 3 separates datasets, parts and unfinished checks", async ({ page }) 
   await expect(page.getByTestId("exp3b")).toContainText("1.43 pp");
 });
 
+test("the methods page names which checks are unfinished", async ({ page }) => {
+  await open(page, "methods");
+  await expect(page.getByTestId("check-summary")).toContainText("Independent check in progress: Step 3 Experiment 2, Step 3 Experiment 3B.");
+});
+
 test("the formula lab recomputes from its sliders", async ({ page }) => {
   await open(page, "formula");
   const rate = page.getByTestId("lab-rate"), before = parseFloat((await rate.textContent()) as string);

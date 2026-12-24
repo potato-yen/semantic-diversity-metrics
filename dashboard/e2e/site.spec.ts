@@ -36,9 +36,15 @@ for (const locale of ["en", "zh"]) for (const width of [320, 390, 768, 1360]) {
       // Text of every figure must stay inside its own drawing.
       const outside = await page.locator(".plot svg, .field svg").evaluateAll((nodes) => nodes.flatMap((svg) => {
         const frame = svg.getBoundingClientRect();
-        return [...svg.querySelectorAll("text")].filter((text) => { const box = text.getBoundingClientRect(); return box.left < frame.left - 3 || box.right > frame.right + 3; }).map((text) => text.textContent);
+        return [...svg.querySelectorAll("text")].filter((text) => { const box = text.getBoundingClientRect(); return box.left < frame.left - 1 || box.right > frame.right + 1; }).map((text) => text.textContent);
       }));
       expect(outside, path).toEqual([]);
+      const overlapping = await page.locator(".plot svg, .field svg, .circle").evaluateAll((nodes) => nodes.flatMap((svg) => {
+        const boxes = [...svg.querySelectorAll("text")].map((text) => ({ text: text.textContent, box: text.getBoundingClientRect() })).filter((item) => item.box.width > 0);
+        return boxes.flatMap((a, i) => boxes.slice(i + 1).filter((b) =>
+          Math.min(a.box.right, b.box.right) - Math.max(a.box.left, b.box.left) > 2 && Math.min(a.box.bottom, b.box.bottom) - Math.max(a.box.top, b.box.top) > 5).map((b) => `${a.text} | ${b.text}`));
+      }));
+      expect(overlapping, path).toEqual([]);
     }
   });
 }
