@@ -1,69 +1,140 @@
 # Semantic Diversity Metrics
 
-把一批句子中的部分句子換成複本，多樣性分數一定會下降嗎？在 CLINC150 的 900 組配對中，**平均成對餘弦距離有 325 組反而上升**，平均最近鄰距離則在 900 組中都下降。這裡每個來源最多額外複製一次。
+**English** · [繁體中文](README.zh-TW.md)
 
-實驗 C 的後續延伸見 [followup 說明](docs/followup/README.md)。
+**What do diversity scores really measure?**
 
-## 主要結果 · CLINC150 FP32 重算
+I ran three controlled experiments on three common semantic diversity metrics. Each one changes a single aspect of the data and checks whether the scores follow. The first two went mostly as expected. The third did not: **when some sentences are replaced with copies of others, mean pairwise distance goes up more than a third of the time.**
 
-研究語料含 22,491 句英文語句。沿用[原抽樣與替換紀錄](outputs/extension-4b/samples.jsonl)的 780 份子集，每份 300 或 600 句，每個條件重複 30 次。MiniLM、BGE-base、Qwen3-0.6B 和 Qwen3-4B 統一在 NVIDIA L4 上以 FP32 推論，另以 TF-IDF 作為詞彙表示。五種表示共用相同樣本，三個指標均以 Float64 計分。
+[![Home page of the interactive site](docs/images/site.png)](https://potato-yen.github.io/semantic-diversity-metrics/)
 
-| 實驗 | 控制方式 | 觀察 |
-|---|---|---|
-| A · 意圖豐富度 | 固定 10 個領域，意圖從 10 增至 150 個 | 五種表示的三個指標在兩種規模下，條件平均都隨意圖數增加而上升。 |
-| B · 領域廣度 | 固定 10 個意圖，涵蓋 1、2、5 或 10 個領域 | 平均成對距離與 Vendi Score 的條件平均都隨領域數上升。最近鄰距離的趨勢依表示和規模而異。 |
-| C · 完全重複 | 同一意圖內替換 10%、30% 或 50% 的句子，維持總數和類別分布 | 各指標的 900 組配對中，平均成對距離上升 325 組，Vendi Score（q=1）上升 4 組，平均最近鄰距離上升 0 組。 |
+**[Open the interactive site →](https://potato-yen.github.io/semantic-diversity-metrics/)** Drag data points around and draw from the real experiment results. Nothing to install.
 
-意圖數和領域數是語意多樣性的代理指標。上述結果限於這批子集、表示方法與替換規則。
+## How to test a score
 
-[方法與解讀](docs/followup/course.md) · [11,700 筆分數](outputs/followup/course/scores.csv) · [條件摘要](outputs/followup/course/summary.csv) · [配對結果](outputs/followup/course/paired_differences.csv) · [獨立核對](docs/followup/verification/course.md)
+Every sentence in CLINC150 is labeled with an intent and a domain. For example, "check my balance" is an intent in the "banking" domain. These labels let me build sets of sentences whose diversity is known in advance, then see whether the scores reflect it.
 
-## 在本機驗算
+| Metric | What it asks |
+|---|---|
+| Mean pairwise distance | How far apart are any two sentences, on average? |
+| Mean nearest-neighbor distance | How far is each sentence from the one most like it? |
+| Vendi Score (q=1) | How many distinct kinds of content is this set worth? |
 
-需要 Python 3.12 和 uv。在專案根目錄執行以下指令，從已提交分數重建統計表，無需 GPU 或向量檔。
+- **Data**: 22,491 English sentences from [CLINC150](https://github.com/clinc/oos-eval), covering 10 domains and 150 intents.
+- **Text representations**: TF-IDF, MiniLM, BGE-base, Qwen3-0.6B, and Qwen3-4B. All distances are cosine distances.
+- **Scale**: 300 or 600 sentences per set, with 30 repeats per condition.
 
-~~~sh
+## Three experiments
+
+### A · Do scores rise with more intents?
+
+The number of domains stays at 10 while the number of intents grows from 10 to 150.
+
+![Experiment A: change in three metrics as the number of intents grows](docs/images/intents.png)
+
+**Yes.** For all five representations, the average of every metric rises at every step. Mean pairwise distance gains only 2% to 4%, though, while the other two gain about 60% to 103%.
+
+### B · Do scores rise with more domains?
+
+The number of intents stays at 10, spread over 1, 2, 5, or 10 domains.
+
+![Experiment B: change in three metrics as the number of domains grows](docs/images/domains.png)
+
+**It depends on the metric.** Mean pairwise distance and Vendi Score both rise. Mean nearest-neighbor distance shows no consistent direction. It only looks at the most similar sentence, which usually shares the same intent, so the spread of domains may matter little to it.
+
+<sub>Both figures show averages at 600 sentences, relative to the leftmost condition. The metrics use different units, so a larger gain does not make a metric better. The conclusions are the same at 300 sentences.</sub>
+
+### C · Do scores fall when sentences are duplicated?
+
+I replace 10%, 30%, or 50% of the sentences with copies of other sentences from the same intent. The total stays the same but fewer sentences are unique, so the scores should fall.
+
+![Experiment C: how often each metric rose across 900 pairs](docs/images/reversals.png)
+
+**Not always for mean pairwise distance.** It rose in 325 of 900 before/after pairs. Vendi Score rose in 4, and mean nearest-neighbor distance in none.
+
+### Taken together
+
+| | A · More intents | B · More domains | C · Duplicates |
+|---|---|---|---|
+| Expected response | Rise | Rise | Fall |
+| Mean pairwise distance | Rises | Rises | **Often rises instead** |
+| Mean nearest-neighbor distance | Rises | No consistent direction | Always falls |
+| Vendi Score (q=1) | Rises | Rises | Almost always falls |
+
+No single metric can tell you how diverse a dataset is. Decide which kind of diversity you care about before choosing one. [Full results](docs/followup/course.md)
+
+## Follow-up: why does the score go the wrong way?
+
+The surprise in experiment C made me keep digging. If the sentence that gets replaced was similar to everything else, and the one that gets copied is an outlier, the average distance between sentences can grow even though the data has become more repetitive.
+
+Under random replacement the score falls on average, but the drop is tiny and often drowned out by the randomness of the replacement itself. One formula estimates the chance of a rise:
+
+```math
+P(\Delta>0)\approx\Phi\!\left(-\frac{d}{s}\sqrt{\frac{r}{2n}}\right)
+```
+
+Here $n$ is the number of sentences and $r$ is the share replaced with copies. $d$ is the average distance between sentences of the same intent, and $s$ is how much each sentence's average distance to the whole set varies within an intent. **The more sentences there are, the closer this chance gets to 50%.** [Derivation and exact definitions](docs/followup/README.md#為什麼平均成對距離會上升)
+
+I then tested it on [WOS](https://doi.org/10.17632/9rw3vkcfy4.6) academic abstracts. Each time, the formula sees only 100 abstracts and predicts how often the score will rise for 600 others. The predictions were made public before the answers were computed.
+
+<img src="docs/images/prediction.png" alt="Predicted and measured share of rises on WOS" width="520">
+
+Each point averages 100 draws. The filled points are the formula, and they fall almost on the diagonal. The hollow points simply reuse the CLINC150 rates, and all of them are too high.
+
+The formula is useful because it needs no simulation and explains where the rises come from, not because it is more accurate. Simulating directly on the same 100 abstracts is about as accurate in practice.
+
+| Follow-up step | Question |
+|---|---|
+| [Step 1](docs/followup/step1.md) | Does it still happen with newly drawn sentences? |
+| [Step 2](docs/followup/step2.md) | Can the formula predict it on another dataset? |
+| [Step 3](docs/followup/step3.md) | Under what conditions does the formula still hold? |
+
+## Reproduce it
+
+You need Python 3.12 and [uv](https://docs.astral.sh/uv/). No GPU is required.
+
+```sh
+git clone https://github.com/potato-yen/semantic-diversity-metrics.git
+cd semantic-diversity-metrics
 uv sync --locked
 source .venv/bin/activate
+
+# Rebuild the statistics for A, B, and C from the published scores
 python -m diversity.followup.course --verify
-~~~
 
-預期核對 780 份子集、11,700 個分數及 12 張表。若要從原始 CLINC150 重建 TF-IDF 並核對 2,340 個分數，執行以下指令。首次會下載原始資料。
-
-~~~sh
+# Download CLINC150 and recompute 2,340 TF-IDF scores from the raw text
 python -m diversity.followup.course --tfidf-only
-~~~
+```
 
-神經向量未放入 Git。完整重跑所需的模型版本、硬體與指令見[全量編碼](docs/followup/full.md)及[子集重算](docs/followup/course.md#重新計算)。
+The first command should end with `Verified 11700 scores and 12 tables from 780 subsets`.
 
-## 互動網站
+| To reproduce | See |
+|---|---|
+| New draws, cross-dataset prediction, limits of the formula | [Step 1](docs/followup/step1.md) · [Step 2](docs/followup/step2.md#核對) · [Step 3](docs/followup/step3.md#重現) |
+| Encoding with the four neural models on a GPU | [Encoding](docs/followup/full.md) |
+| The interactive site on your machine | [dashboard/](dashboard/README.md) |
 
-[dashboard/](dashboard/README.md) 以已提交的結果呈現全部實驗，不需要 GPU 或向量檔。需要 Node 26 與 Python 3.12。
+The detailed documents are written in Traditional Chinese.
 
-~~~sh
-cd dashboard
-npm ci
-npm run build && npm run preview
-~~~
+## Limits
 
-## 看過結果後的探索 · E1–E9
+- Experiments A, B, and C use only CLINC150, and the follow-up adds WOS. Both are in English, and only five text representations were tested.
+- Only exact copies were tested, not paraphrases or near-duplicates.
+- The formula applies only to uniform random replacement in which each sentence is copied at most once.
+- Intent and domain counts are only proxies for semantic diversity, and effects on downstream models were not tested.
 
-[E1–E8 的重現對照](docs/followup/reproduction.md)沿用舊版流程。E1–E7 使用舊向量，E8 只用舊版 MiniLM 斷詞器核對 WOS 篇數與名額，沒有建立向量或計分。[E9](docs/followup/course.md#e9-課程延伸探索) 比較新舊兩套 Qwen 向量截短後的結果。
+## Further reading
 
-在 CLINC150 內部，公式和直接採用其他基底平均值的絕對誤差中位數都約為 0.7 個百分點。這批探索不足以證明公式明顯優於固定平均。跨資料集的檢驗見下方 Step 2。
+- [Follow-up overview](docs/followup/README.md): why each step was done, and what can and cannot be concluded
+- [Original proposal](docs/proposal.md): motivation and experimental design
+- [Raw scores and tables](outputs/followup/)
+- [Verification records](docs/followup/verification/): recomputed independently by another AI agent, which is not the same as external replication
+- [Earlier version, v1-fp16](https://github.com/potato-yen/semantic-diversity-metrics/tree/v1-fp16): results from before the encoding environment was unified
 
-## 版本沿革
+## References
 
-[舊版 v1-fp16](https://github.com/potato-yen/semantic-diversity-metrics/tree/v1-fp16) 混用不同裝置與推論精度。為減少這些差異對模型比較的影響，新版統一四個神經模型的編碼環境，保留原樣本及替換位置。這次重算沒有增加獨立樣本。
-
-## 論文 Step 1
-
-[CLINC150 新基底實驗與重現方式](docs/followup/step1.md)使用獨立抽樣清單。備妥 CLINC150 原始檔後，執行 `python -m diversity.followup.step1 verify` 重播抽樣並從已發布分數重建統計表。
-
-## 論文 Step 2
-
-每份 WOS 基底以 100 篇摘要校準公式，預測另外 600 篇在完全重複後，平均成對距離反而上升的比例。相較直接沿用 CLINC150 的平均值，絕對誤差平均少 7.84 個百分點，95% 區間為 7.64 至 8.04。預測在計分前已提交並公開。結論限於這兩份資料與五種表示。[結果、限制與重現方式](docs/followup/step2.md)
-
-## 論文 Step 3
-
-檢查公式的主張能延伸到哪裡。同樣 100 篇，公式和直接模擬的準確度在實務上相當。公式的價值在於不需模擬、能說明反轉從何而來，不在於比模擬更準。校準減到 50 篇時誤差明顯增加。在 CLINC150 增加類別、n 擴大到 4,500 時，公式仍優於一律猜 50%。[結果、限制與重現方式](docs/followup/step3.md)
+- Larson et al. (2019). [An Evaluation Dataset for Intent Classification and Out-of-Scope Prediction](https://arxiv.org/abs/1909.02027). The CLINC150 dataset.
+- Kowsari et al. (2017). [HDLTex: Hierarchical Deep Learning for Text Classification](https://doi.org/10.1109/ICMLA.2017.0-134). The WOS dataset.
+- Friedman & Dieng (2023). [The Vendi Score: A Diversity Evaluation Metric for Machine Learning](https://arxiv.org/abs/2210.02410).
+- Mironov & Prokhorenkova (2025). [Measuring Diversity: Axioms and Challenges](https://proceedings.mlr.press/v267/mironov25a.html).
+- Su et al. (2026). [Measuring Data Diversity with Embeddings: A Taxonomy and Benchmark for Diversity Measures](https://aclanthology.org/2026.emnlp-main.489/).

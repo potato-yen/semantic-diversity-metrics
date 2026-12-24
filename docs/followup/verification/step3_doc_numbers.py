@@ -226,14 +226,12 @@ def new_text(path):
         return re.search(r"^> \*\*補充（2026-12-25.*$", text, re.M).group()
     if path.endswith("followup/README.md"):
         return re.search(r"^### Step 3：.*?(?=^## 目前)", text, re.M | re.S).group()
-    if path == "README.md":
-        return text[text.index("## 論文 Step 3"):]
     return text
 
 
 def main():
     failures, texts = 0, expected()
-    for path in ("docs/followup/step3.md", "docs/followup/step2.md", "docs/followup/README.md", "README.md"):
+    for path in ("docs/followup/step3.md", "docs/followup/step2.md", "docs/followup/README.md"):
         document = new_text(path)
         claims, rest = texts.get(path, []), document
         missing = [claim for claim in claims if claim not in document]

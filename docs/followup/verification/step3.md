@@ -107,6 +107,8 @@ python -B docs/followup/verification/step3_scale_scoring.py \
 
 同時以一次性程式從原始次數重算 Step 2 全文與總覽頁的 28 組數字，以及本頁與 Step 2 核對紀錄中抄自報告的次數、列數與探索數字，全部相符。連結、錨點、檔案雜湊與引用的 commit 也都檢查過。正式結果沒有更動。
 
+首頁 README 後來改寫，不再有獨立的 Step 3 段落，因此 `step3_doc_numbers.py` 不再讀取它。這次修改只移除該檔案，其餘檢查不變。
+
 ```bash
 python docs/followup/verification/step3_known_bias.py
 python docs/followup/verification/step3_doc_numbers.py
@@ -143,4 +145,4 @@ python -m diversity.followup.step3 verify
 | [實驗 2、3B 計分核對輸出](step3-scale-scoring-raw.txt) | `5688267fddcfd915321c28b5fd0766bbbe314a2e680d29f3ccd39bde1881cd4b` |
 | [參數已知誤差核對腳本](step3_known_bias.py) | `7ba5ba5a4e5545310006078460b2a28984eae0d528d096b812dcc663825dd71e` |
 | [參數已知誤差核對輸出](step3-known-bias-raw.txt) | `4dd4a0a49265b817590aa77e7fd6edf0254cedcdd6950cfad50452078ef97990` |
-| [文件數字核對腳本](step3_doc_numbers.py) | `ea348ca392ad43c1a8eb7716cf669a0c8c7c839ae2b28be71c973777c05d3dc7` |
+| [文件數字核對腳本](step3_doc_numbers.py) | `86860985a0a157661607aa0431e0c6b734fc731a2055fe6ddcaec8d3a6079696` |
