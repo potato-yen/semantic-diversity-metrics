@@ -36,6 +36,16 @@ python -m diversity.followup.course --tfidf-only
 
 神經向量未放入 Git。完整重跑所需的模型版本、硬體與指令見[全量編碼](docs/followup/full.md)及[子集重算](docs/followup/course.md#重新計算)。
 
+## 互動網站
+
+[dashboard/](dashboard/README.md) 以已提交的結果呈現全部實驗，不需要 GPU 或向量檔。需要 Node 26 與 Python 3.12。
+
+~~~sh
+cd dashboard
+npm ci
+npm run build && npm run preview
+~~~
+
 ## 看過結果後的探索 · E1–E9
 
 [E1–E8 的重現對照](docs/followup/reproduction.md)沿用舊版流程。E1–E7 使用舊向量，E8 只用舊版 MiniLM 斷詞器核對 WOS 篇數與名額，沒有建立向量或計分。[E9](docs/followup/course.md#e9-課程延伸探索) 比較新舊兩套 Qwen 向量截短後的結果。

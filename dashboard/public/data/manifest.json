@@ -1,0 +1,364 @@
+{
+ "schema": "manifest@1",
+ "schemaVersion": 1,
+ "repository": "https://github.com/potato-yen/semantic-diversity-metrics",
+ "sourceRevision": "b2479dc87e0465f24817f882088dee5f884c7dee",
+ "status": {
+  "course": {
+   "scored": true,
+   "independentCheck": "verified",
+   "record": "docs/followup/verification/course.md"
+  },
+  "step1": {
+   "scored": true,
+   "independentCheck": "verified",
+   "record": "docs/followup/verification/step1.md"
+  },
+  "step2": {
+   "scored": true,
+   "independentCheck": "verified",
+   "record": "docs/followup/verification/step2.md"
+  },
+  "exp1": {
+   "scored": true,
+   "independentCheck": "verified",
+   "record": "docs/followup/verification/step3.md"
+  },
+  "exp2": {
+   "scored": true,
+   "independentCheck": "verified",
+   "record": "docs/followup/verification/step3.md"
+  },
+  "exp3a": {
+   "scored": true,
+   "independentCheck": "verified",
+   "record": "docs/followup/verification/step3.md"
+  },
+  "exp3b": {
+   "scored": true,
+   "independentCheck": "verified",
+   "record": "docs/followup/verification/step3.md"
+  }
+ },
+ "runs": {
+  "course": {
+   "path": "outputs/followup/course/run.json",
+   "commit": "f95ff6309a7e26fa33d99bf681294290dd6fd45a",
+   "startedUtc": "2026-12-23T11:49:22.547258+00:00",
+   "stageCommits": {}
+  },
+  "step1": {
+   "path": "outputs/followup/step1/results/run.json",
+   "commit": "33682e2acd47afdc3cca71f2ce5b06cee5ecdb29",
+   "startedUtc": "2026-12-24T04:19:56.183468+00:00",
+   "stageCommits": {}
+  },
+  "step2Predictions": {
+   "path": "outputs/followup/step2/predictions/run.json",
+   "commit": "48285f6a6de811579800ec3405b7f8d7862d15d7",
+   "startedUtc": "2026-12-24T08:55:37.001479+00:00",
+   "stageCommits": {
+    "baseline": "60133352598b0db30a23f527a15f9c066cfedf8b",
+    "wos-samples": "0ddcacdeed51baa9e785f21b6800c98f40cb7649",
+    "encoding": "b81fdf272aa579dc021f2c19bf81f416c1bdf077"
+   }
+  },
+  "step2": {
+   "path": "outputs/followup/step2/results/run.json",
+   "commit": "685e5ef0542aac17b448c670f24cbddc0009c743",
+   "startedUtc": "2026-12-24T09:15:47.043299+00:00",
+   "stageCommits": {
+    "baseline": "60133352598b0db30a23f527a15f9c066cfedf8b",
+    "wos-samples": "0ddcacdeed51baa9e785f21b6800c98f40cb7649",
+    "encoding": "b81fdf272aa579dc021f2c19bf81f416c1bdf077",
+    "predictions": "07cf074b2f32572fc191ecd3602282099b14d1e0"
+   }
+  },
+  "exp1": {
+   "path": "outputs/followup/step3/exp1/run.json",
+   "commit": "75b0d856cb02b6b27451d82e4cf149060ab5600d",
+   "startedUtc": "2026-12-24T12:35:04.705801+00:00",
+   "stageCommits": {
+    "baseline": "60133352598b0db30a23f527a15f9c066cfedf8b",
+    "wos-samples": "0ddcacdeed51baa9e785f21b6800c98f40cb7649",
+    "encoding": "b81fdf272aa579dc021f2c19bf81f416c1bdf077",
+    "predictions": "07cf074b2f32572fc191ecd3602282099b14d1e0",
+    "results": "5a8ec691c55333707d19e9b42ff1d080fee38e69"
+   }
+  },
+  "exp2Predictions": {
+   "path": "outputs/followup/step3/exp2-predictions/run.json",
+   "commit": "a438d6c87fe016ba91fe087852e5f8f3417833ac",
+   "startedUtc": "2026-12-24T13:42:52.910764+00:00",
+   "stageCommits": {
+    "exp2-samples": "a438d6c87fe016ba91fe087852e5f8f3417833ac",
+    "exp3b-samples": "a438d6c87fe016ba91fe087852e5f8f3417833ac"
+   }
+  },
+  "exp2": {
+   "path": "outputs/followup/step3/exp2-results/run.json",
+   "commit": "e48e57003ca02bbf5880d15a60d1b7ea6f7969ac",
+   "startedUtc": "2026-12-24T14:00:16.563835+00:00",
+   "stageCommits": {
+    "exp2-samples": "a438d6c87fe016ba91fe087852e5f8f3417833ac",
+    "exp3b-samples": "a438d6c87fe016ba91fe087852e5f8f3417833ac",
+    "exp2-predictions": "3786e52cecf15ccc22d4c580536bc099044e0ffd",
+    "exp3b-predictions": "3786e52cecf15ccc22d4c580536bc099044e0ffd"
+   }
+  },
+  "exp3a": {
+   "path": "outputs/followup/step3/exp3a/run.json",
+   "commit": "75b0d856cb02b6b27451d82e4cf149060ab5600d",
+   "startedUtc": "2026-12-24T12:34:56.608666+00:00",
+   "stageCommits": {
+    "baseline": "60133352598b0db30a23f527a15f9c066cfedf8b",
+    "wos-samples": "0ddcacdeed51baa9e785f21b6800c98f40cb7649",
+    "encoding": "b81fdf272aa579dc021f2c19bf81f416c1bdf077",
+    "predictions": "07cf074b2f32572fc191ecd3602282099b14d1e0",
+    "results": "5a8ec691c55333707d19e9b42ff1d080fee38e69"
+   }
+  },
+  "exp3bPredictions": {
+   "path": "outputs/followup/step3/exp3b-predictions/run.json",
+   "commit": "a438d6c87fe016ba91fe087852e5f8f3417833ac",
+   "startedUtc": "2026-12-24T13:42:52.910764+00:00",
+   "stageCommits": {
+    "exp2-samples": "a438d6c87fe016ba91fe087852e5f8f3417833ac",
+    "exp3b-samples": "a438d6c87fe016ba91fe087852e5f8f3417833ac"
+   }
+  },
+  "exp3b": {
+   "path": "outputs/followup/step3/exp3b-results/run.json",
+   "commit": "e48e57003ca02bbf5880d15a60d1b7ea6f7969ac",
+   "startedUtc": "2026-12-24T14:00:16.563835+00:00",
+   "stageCommits": {
+    "exp2-samples": "a438d6c87fe016ba91fe087852e5f8f3417833ac",
+    "exp3b-samples": "a438d6c87fe016ba91fe087852e5f8f3417833ac",
+    "exp2-predictions": "3786e52cecf15ccc22d4c580536bc099044e0ffd",
+    "exp3b-predictions": "3786e52cecf15ccc22d4c580536bc099044e0ffd"
+   }
+  }
+ },
+ "datasets": {
+  "clinc150": {
+   "rows": 22491,
+   "domains": 10,
+   "classes": 150
+  },
+  "wos": {
+   "rows": 20917,
+   "domains": 7,
+   "classes": 134
+  }
+ },
+ "units": {
+  "rate": "probability 0-1",
+  "Pp": "percentage points",
+  "percent": "replacement ratio in percent",
+  "delta": "contaminated minus clean, or concentrated minus uniform"
+ },
+ "sources": {
+  "dashboard/source/clinc150-corpus.json": "d609762fbb5327f5bcfbeeda025bb99a1ca0f7d9d3d7a6d29fb6a9f2af97102a",
+  "docs/followup/verification/course.md": "16567062e27f62dcac8bf256eafed970cba09a12225df15993a1ed9cd69928e1",
+  "docs/followup/verification/step1.md": "bcc64df967b705ece03785dc89404fc495797679d1ad5e1f6a3e4f27e8d598ee",
+  "docs/followup/verification/step2.md": "42f3d8ffa12d7eef14cd1b5bfb5951554416e65f6ac55d25a6ae7e0eef9b1184",
+  "docs/followup/verification/step3.md": "92358e3a87cebe6768e0bdf184c3fb5fd7c97073ab335a891028bbb75aad2927",
+  "outputs/extension-4b/samples.jsonl": "17ab977ae67b4c33449b1a09430971d83b0209164713409eb611ef2dcc4abf3a",
+  "outputs/followup/E1/totals.csv": "ccc51b4e7aaa34536226fc1f26111b33958ad78275238d21e6223855ca506a8d",
+  "outputs/followup/E2/summary.csv": "3d0a83d2ac25b64ea5a0ca1305c04d7a6dbf0cb63329322f521fec0386f1ba4d",
+  "outputs/followup/E3/formula_summary.csv": "36e033c1adf95c1b174e56de1b7275d79ffe24334a534e57f0a50067de229150",
+  "outputs/followup/E4/agreement.csv": "1b0d26edb36e71a0dd7974e33958c553724fd318a8c3a10393691c2d3330be86",
+  "outputs/followup/E5/concentration_totals.csv": "c4c35e335ae24b5611b1949dd35b9385af10436109871656aeae5c32ca15c147",
+  "outputs/followup/E5/selection_summary.csv": "9e951dc8c3247f340c6a4c3abc71dfa2264dade92686b22d9d62149f6ded31c3",
+  "outputs/followup/E6/summary.csv": "4e209d74b5c0e60abf06fe63bbbc8ea9bebaf8d37e115910dfde9f00e7f77a19",
+  "outputs/followup/E7/prediction_intervals.csv": "86073d81e3f62bd382fe912877ab22366398b355263ec3e939f3808fc8f6ff60",
+  "outputs/followup/E8/domains.csv": "8b28d3dc1ecd24eaad0e13c02532ce6457b64f2a1c6aa21406d85242ad3f6ee6",
+  "outputs/followup/E8/exclusions.csv": "a77a6f6828b408130571afc2c225c1b6739f55868fbb7b72744e3954025ef4fd",
+  "outputs/followup/E8/subdomains.csv": "1f1c072e727ab46e096def28e1781b5a6d4b7fc45d2213abf4505aa259502b55",
+  "outputs/followup/E9/flow_comparison.csv": "f70a963031a091290ae116b351bfeffd21843b19344b0a5defb250aeb4a82ce0",
+  "outputs/followup/course/cliffs_delta.csv": "2c3941c63e01caa027e97ffff5c35201336088d11d9c23494dff67927f6aaebc",
+  "outputs/followup/course/paired_differences.csv": "09f29ce78a9206042a742f4ea000e15171a5dfade57bf3f4a2e8b97e8d7b6863",
+  "outputs/followup/course/paired_summary.csv": "3815b8797476722700f7ddb160142e1ec1fab18c51ce7c25207a14b7bb515a39",
+  "outputs/followup/course/run.json": "0241f0cb377d0749b35c4d5e86e3e47895b0ff94f32dde3ddb78df266b6a2fc2",
+  "outputs/followup/course/scores.csv": "9be6438eac26833cb7e70017b20b78adbdbd7b6ce08db76260f58ab7e5b922f5",
+  "outputs/followup/course/spearman.csv": "83de6ad79c3738281565b4c12689e5e0cd862f5fcb7c9be7c84b34a7c61948de",
+  "outputs/followup/course/summary.csv": "a8aaf7ebcc0cfdc08a08576b79a5e528aaa5958d33cb499edeb4f7ab420c7b23",
+  "outputs/followup/step1/results/e4.csv": "2ddbc3cb6a39aa7fbf4f2c39fdf346c0641a1eacf484944bec608e64b8da68c1",
+  "outputs/followup/step1/results/p1.csv": "fc392d0ac5c68d0d86fe8ed1e5e2e9c829f70f7bf9f5634341324e518adef20f",
+  "outputs/followup/step1/results/p1_pooled.csv": "17389a7c89f0c29ba8c56171860b2e05509cdf7e534c31fe95e7c38e7585dd27",
+  "outputs/followup/step1/results/p2.csv": "57b039ef6e7c61d52d0258e3d944d8d56a79406773a8eba8de9924ec99cfa2db",
+  "outputs/followup/step1/results/run.json": "b6cbda3a2cbead69d071bafb0896bf3f11ce5e29d413acef8908dc45f40f37b1",
+  "outputs/followup/step1/results/scores.csv": "cd7e6b517bf1d771789f0d1ff024f01e05f4b95bc915c820d776ded7c46d487a",
+  "outputs/followup/step1/samples/bases.jsonl": "cd73e91a5e200bddbafe74d03ab25977384b7ed0f02bc9886d9e672d295e6601",
+  "outputs/followup/step1/samples/variants.jsonl": "b34ff7d8bea6ec0396ddf0cd50a7f958ff1f16a46997bf12f845b705c3fef648",
+  "outputs/followup/step2/baseline/baseline.csv": "5b7e36dcf2e3ebff0f36aa6db4cadf1bfc68c1a5ee51de48ed4eaf1986c1ea38",
+  "outputs/followup/step2/predictions/predictions.csv": "b3680b4f9969625e2b58922660033bc17c66b8c9f2d3034566eb10c49b3d0af4",
+  "outputs/followup/step2/predictions/run.json": "c32d99c810cedc311726f9130aec42858899345ca8ad7d397a41199febf9baec",
+  "outputs/followup/step2/results/descriptive_scores.csv": "0f8c041951ab358e920515fccb37fe88e5def892fef30be70107e282122f5db5",
+  "outputs/followup/step2/results/direction.csv": "9c47615861b81f14dc1c3f2a92c0358f1bfb834776026de3cf3b207b04229798",
+  "outputs/followup/step2/results/e4.csv": "0d77f0235de7a8c038bd4b47f4c32ff8c083be00ca55ecb8ea2e6f2007de9720",
+  "outputs/followup/step2/results/error_summary.csv": "03eab7e2f3295ad99e5f897547f1666125dc909424d693ea5adbbb9246d66737",
+  "outputs/followup/step2/results/errors.csv": "468680c2d239495ad97b737a41f9de453ce2f8c592e0ded21bf996c389d29f14",
+  "outputs/followup/step2/results/p2.csv": "af81506f849a3c5f04725537efa2b35a451597ec3339581500fab4b9a3def42d",
+  "outputs/followup/step2/results/primary.csv": "b2e03b92fd42b3e28ef4f79c9a4de7e66c286b2653c812ed52dc7f52fb4e8ba4",
+  "outputs/followup/step2/results/rate_difference.csv": "634b76f8b6dd8cc224b89355a823bcd471cab62add0afbe9003a4dd34695a86c",
+  "outputs/followup/step2/results/run.json": "888960f26f035923e1df6eea74f70a0ab89d649ea8e0d4ca0595d2a7694aca5c",
+  "outputs/followup/step2/results/simulations.csv": "2d0e3eb701acc871a1076b65c15aac53c5a188bc0a561d674edce34b7496301f",
+  "outputs/followup/step2/wos-samples/calibration.jsonl": "06d216bbcd4a5a221e2ab2db0b106d10c1e91f62aa7a8c16287a53447faee021",
+  "outputs/followup/step2/wos-samples/validation.jsonl": "5f98f31fc91fcd2ddecb18695da8483bfbec1934defdf8104b3fd73f8b27c8de",
+  "outputs/followup/step3/exp1/by_representation.csv": "e0bd2ec704dbc30c2f278b8b613f1a0663cd12fb116f92602836f83ba997c53a",
+  "outputs/followup/step3/exp1/comparisons.csv": "426fd0c197d95010fbf2b7768b5f323ca921af8ad9b558fa757257074cab91c3",
+  "outputs/followup/step3/exp1/errors.csv": "56cf5692a09b3bdaaaa17e2e2a523a2a93d856ba094d9ebcb6507cb927660533",
+  "outputs/followup/step3/exp1/run.json": "164f88ff525fe0af78a958cf89ae329029d48653439ae144b5ce814ae45ed927",
+  "outputs/followup/step3/exp1/simulations.csv": "dc89c77cc84bc76ee4df2680c0ec1c99015435eccf469dda0283305bff95ade0",
+  "outputs/followup/step3/exp2-predictions/predictions.csv": "146a241cf7e8505a6db8d36b3448d70ecaba676379c5daeec7f92e5b186da5b2",
+  "outputs/followup/step3/exp2-predictions/run.json": "6f7a99a83e259d4a2f3983951119a8aa628f5c95bf24078998fc8ad785adadbf",
+  "outputs/followup/step3/exp2-results/by_size.csv": "70a8f651005f158868264df97a9e78bfd1b0d7c6ab3dbbc003f0b2486585fa8d",
+  "outputs/followup/step3/exp2-results/comparisons.csv": "fc44e20d6c277272a6f3440a64fb31ce1c53f40570c013369a4e69791b0c9fa0",
+  "outputs/followup/step3/exp2-results/domains.csv": "b2531a297097d5c4be995be2f23513e29619e60b4d4be437ce9810ac13f13aac",
+  "outputs/followup/step3/exp2-results/errors.csv": "69ae688f71b37e147020a47a0949ff7641525f96081141fe196768c156f8069f",
+  "outputs/followup/step3/exp2-results/parameters.csv": "dd1322ace0eacbe8703b4428dc3885db5fdbb403885a7be52baf9dfc8c0683ff",
+  "outputs/followup/step3/exp2-results/run.json": "e1373ba445d6f30cdce208e9a04ce3744d300a9933417dec8b79d899a47b92d5",
+  "outputs/followup/step3/exp2-results/simulations.csv": "e8a399de3b05168a7496041688f564deaa14cc7f114a816bc3e0d8e52947d034",
+  "outputs/followup/step3/exp2-samples/clinc150-calibration.jsonl": "1c1c944581b1fb259236298f076b1940d51604c2ac47f2adab065e19f8dca546",
+  "outputs/followup/step3/exp2-samples/clinc150-validation.jsonl": "a8355bdf849b0107b1fdff26d6c7cb773ffaed31551468d11a2c1afe4d958278",
+  "outputs/followup/step3/exp2-samples/overlap.csv": "97b9a7f8747cd1962ba04c615d4f9773030811a5b1cbe91197bd47503874b6d9",
+  "outputs/followup/step3/exp2-samples/wos-calibration.jsonl": "92bbe9b873729770ecac2ba2eadd6441e855d24e24f11ae0fc0c20357c9a80fc",
+  "outputs/followup/step3/exp2-samples/wos-validation.jsonl": "06248e58f1990c3eeb395bec9eac59fc2df84ed15187d31f1a2be7cf8abd28bb",
+  "outputs/followup/step3/exp3a/by_size.csv": "f07b54b9732c3054c66131293e315453671aa34b45cb9fa1b2cbe6c619d04cf0",
+  "outputs/followup/step3/exp3a/comparisons.csv": "684fc21bac2708ebd9ce61bdec422038635d09371f4f07ceb04f50d5625711d7",
+  "outputs/followup/step3/exp3a/predictions.csv": "794742a540454f39e2e80fa0adde9f3aea17d6352acf4b0a206d8f0a453a7eaa",
+  "outputs/followup/step3/exp3a/run.json": "850332f55086031f8c268d57e6a2b933fa7902df31f67d7ee8737288e81a37c9",
+  "outputs/followup/step3/exp3b-predictions/predictions.csv": "3248615f62fef8adeac18e269320c8c7062f2c0965922691b3e2c7d9192b8ee2",
+  "outputs/followup/step3/exp3b-predictions/run.json": "a2a46fccdc2d1bc43044c6203be6cef29ba750547cbbcaf398a42a9325f155d0",
+  "outputs/followup/step3/exp3b-results/by_size.csv": "6aa85b1cd29ee837fb9347411ad5863547bd308f7c6cab0ddb9953204b62b381",
+  "outputs/followup/step3/exp3b-results/errors.csv": "35fb817356c20d0251eafa8e4918422d39baae004885fe29068abf82422d7aa5",
+  "outputs/followup/step3/exp3b-results/run.json": "79e9a23a8f93b334da5c7f5b214df1c7a96b9bd8b099a56feec14c491047d591",
+  "outputs/followup/step3/exp3b-results/simulations.csv": "d4710a965da48f4fa38958798d076456178706ab683268a69c61ed9d29e7cd18",
+  "outputs/followup/step3/exp3b-samples/calibration.jsonl": "f459090b884f193a0535cc076a5dd1b64e27d55dc7613e1271a677e335ee72c4",
+  "outputs/followup/step3/exp3b-samples/overlap.csv": "376f374e3aaeae044d02710f3c2ab21920baabd2c654abd13a1861f72a551d69",
+  "outputs/followup/step3/exp3b-samples/validation.jsonl": "41a56e5ebeafec9efe21cd21ee31c37fcc396dfcbb98cf661e43a056a37a7f5e"
+ },
+ "files": {
+  "corpus/clinc150.json": {
+   "bytes": 40812,
+   "sha256": "717daa666305ef6396809de7e59153f3db73269d270b5a217b721f9474b79326"
+  },
+  "course/ab.json": {
+   "bytes": 332413,
+   "sha256": "5febc0d67cff0d1a9c1f032fa824ff4ccdd6fd6db0fbc6c5b306cc85f36c57fd"
+  },
+  "course/c-ids-300.json": {
+   "bytes": 50028,
+   "sha256": "e7853b66c426534a88df06754781c35a5c14b047be8258b1dc81930e9746e2f4"
+  },
+  "course/c-ids-600.json": {
+   "bytes": 98974,
+   "sha256": "5f148c033c8bd252fab34827ccad652dd5c71c879700478d96cedd8d0c255ba8"
+  },
+  "course/c.json": {
+   "bytes": 429129,
+   "sha256": "cc9cb38baaff3e2064a9f05433e11eddf3933fe02cd5abd7b944157cac3263f7"
+  },
+  "explore.json": {
+   "bytes": 8354,
+   "sha256": "21a09f193e136d1fff3a4b9ae6cded60c518f1cef85cabe6aa6b2883149bd66c"
+  },
+  "step1/samples-300.json": {
+   "bytes": 347829,
+   "sha256": "54eb0cc5b3e520fc923d4a38ffcd5cb99c89a1b0469eab755b4f3e34471bd05a"
+  },
+  "step1/samples-600.json": {
+   "bytes": 675103,
+   "sha256": "0ea32a598856a5e24ea2740ae03cb6f562cb2f8701682bf108a786f367fe5a52"
+  },
+  "step1/scores-bge-centered.json": {
+   "bytes": 207020,
+   "sha256": "8b01df1a5cab7c44e6b17de9aa39e4b1eff24e2c80abda18f7e1d0ce85075f1f"
+  },
+  "step1/scores-bge-raw.json": {
+   "bytes": 209638,
+   "sha256": "46a67529ceb2655b2899c243082fce60ab1cd486f994c8fabe27429d3adf0687"
+  },
+  "step1/scores-minilm-centered.json": {
+   "bytes": 207514,
+   "sha256": "56d8cdf2d1beb76033993fb2fe476f1ab1628a3c2d329db3e69226edac72b44d"
+  },
+  "step1/scores-minilm-raw.json": {
+   "bytes": 206774,
+   "sha256": "763846e89ec397f73e7ddb2e30242208ea6c0967e9a4f966338980310bfd77f7"
+  },
+  "step1/scores-qwen-centered.json": {
+   "bytes": 207535,
+   "sha256": "f5d041d6e6151b2dc43ccd59a50c2728ac0b799a6e6b9123fb3a4794386e2f21"
+  },
+  "step1/scores-qwen-raw.json": {
+   "bytes": 207796,
+   "sha256": "acc66bc43f32bd56d85986fdb5b75292a27c80688b4e285d6f31a0cc7fe407db"
+  },
+  "step1/scores-qwen4b-centered.json": {
+   "bytes": 207271,
+   "sha256": "1b84acc8e2bcc4d2f7615a9569a004e0a43fbe64855f86bce0fdea2962174f33"
+  },
+  "step1/scores-qwen4b-raw.json": {
+   "bytes": 207998,
+   "sha256": "0783fe4877aca08b9b0eb5adc0afc6b6d8a79de3012da1d332ad3b19305bd109"
+  },
+  "step1/scores-tfidf-centered.json": {
+   "bytes": 206917,
+   "sha256": "eaeff1536db2956ffbda9c273dfadc293023fffcd9bdf0d2c6456cb3e5b8a758"
+  },
+  "step1/scores-tfidf-raw.json": {
+   "bytes": 206964,
+   "sha256": "d3968a550ba8ff1cf23425b1d654fba644ae541b9f96802227522990d183f02f"
+  },
+  "step1/stats.json": {
+   "bytes": 300507,
+   "sha256": "23c78c89a40a1b684904f166c914833d8086c86a61c12b257c1011ec6f17be37"
+  },
+  "step2/baseline.json": {
+   "bytes": 252,
+   "sha256": "f2cae534496f280a314edc788aeaa26200c8c660d0cd5deb61dfdf16964aa37a"
+  },
+  "step2/bases.json": {
+   "bytes": 70858,
+   "sha256": "4456d8bde7b04573cf7f215298eae63cbff0eb40c6fad42640a13324d3dd8e1f"
+  },
+  "step2/predictions.json": {
+   "bytes": 50363,
+   "sha256": "84899b1c8ec5ef1ac00b9d5b997e23dd19f4d807c52ba8e4391ad5fd044c99f0"
+  },
+  "step2/results.json": {
+   "bytes": 12572,
+   "sha256": "271377269a9ac7c6ac85411f9ddecd8f2c6d3df494c718af04d26a9bb580a5da"
+  },
+  "step2/stats.json": {
+   "bytes": 113044,
+   "sha256": "56f057aee625978b9ebcba66fbd0e6de6ef9507252b92936f5bb585ff81e50e5"
+  },
+  "step3/exp1.json": {
+   "bytes": 75394,
+   "sha256": "8f62aca0c2b65282a75a3469d86c697d9d8ed9f0935b716dadbbbae228aafd7c"
+  },
+  "step3/exp2-clinc150.json": {
+   "bytes": 809204,
+   "sha256": "c884b3fc91865d0c509751ef225240674c17ff685f692d1df6589bf393f69189"
+  },
+  "step3/exp2-stats.json": {
+   "bytes": 73174,
+   "sha256": "c1cf8f379ae67386138ea0d416e33e8bbe825cfa074edfcc484fc6dccbe8ddc7"
+  },
+  "step3/exp2-wos.json": {
+   "bytes": 599182,
+   "sha256": "1680d349fe2213edbd47e1154a5991df88dff23be407b23f0b62343605a10a2d"
+  },
+  "step3/exp3a.json": {
+   "bytes": 257750,
+   "sha256": "7132324a98c9071fefc9489dea0b618a3a4e5209e111b82d7a516fe1abee939c"
+  },
+  "step3/exp3b.json": {
+   "bytes": 176457,
+   "sha256": "99b891248aff5cd1c3db26bfce2ddc0ff259150ec7e9093ef40a75201e6049c3"
+  }
+ }
+}
