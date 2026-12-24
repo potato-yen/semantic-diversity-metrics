@@ -1,0 +1,108 @@
+{
+  "stage": "Step 2 fixed CLINC150 baseline of pairwise reversal rates",
+  "started_utc": "2026-12-24T06:40:30.038347+00:00",
+  "git_commit": "1d935dace03161561a892c35a32b29b33eeee0a7",
+  "command": "python -m diversity.followup.step2 baseline",
+  "seed": {
+    "sampling": [
+      300000,
+      300099
+    ],
+    "replacement": [
+      310000,
+      310299
+    ]
+  },
+  "seed_note": "Base t uses sampling.draw(pool, (5, 2, 60), 300000 + t) on the clean corpus in its cleaning order. For rate index j, default_rng(310000 + 3t + j).random((10000, 10, 60)) is sorted stably along the last axis. The first m positions of each class are removed and the next m are copied once. All representations share these changes.",
+  "environment": {
+    "python": "3.12.13",
+    "platform": "macOS-27.3-arm64-arm-64bit",
+    "packages": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.10.0",
+      "sentence-transformers": "5.7.0",
+      "transformers": "4.57.6",
+      "torch": "2.15.0",
+      "matplotlib": "3.11.2"
+    },
+    "logical_cpus": 8
+  },
+  "input_sha256": {
+    "data/raw/data_full.json": "36923c3705a59e08fe9c3883d8bc2dd966ef93e22cb78ac41171782a698d56e0",
+    "data/raw/domains.json": "b947b579d3b8e74b06f93b01083d8efaff2888b43a3e362533bd88a6e1211b3a",
+    "clean_corpus_jsonl": "5e5ddc10a7c706256a257ba068f8cf62038f04e01b620f8a454f57fd405a0f37",
+    "uv.lock": "eb5983f3167bfecc7fe9eb749f4a5c77eba2f7b368830418793da0fd11133383",
+    "outputs/followup/full/run.json": "fc971e49e17364de480b2a5e307740a5ecf71cebd91119d8bcf6d7c9d86630db"
+  },
+  "vectors": {
+    "minilm": {
+      "ids_sha256": "e98df3d93cc028a6101a6785d461bd89bbce6e71fedf50b15ab1e338e11f386d",
+      "vectors_sha256": "fbb26b2107e82410c970b9f3d643e84ee744bf99cddc4ee7fad30a922391792e"
+    },
+    "bge": {
+      "ids_sha256": "e98df3d93cc028a6101a6785d461bd89bbce6e71fedf50b15ab1e338e11f386d",
+      "vectors_sha256": "7a87857068309e55e60eacc5278fec80817d2c56e62fb10a44e1e9f0c971fcdd"
+    },
+    "qwen06b": {
+      "ids_sha256": "e98df3d93cc028a6101a6785d461bd89bbce6e71fedf50b15ab1e338e11f386d",
+      "vectors_sha256": "d5e249eb5c5117a9e884c9d9b279876b4ffc311d23a0fc7e882b5abf33574204"
+    },
+    "qwen4b": {
+      "ids_sha256": "e98df3d93cc028a6101a6785d461bd89bbce6e71fedf50b15ab1e338e11f386d",
+      "vectors_sha256": "50de840ef69f19cad013659e2a277811ad87c612cd5ffb13d7bc75cb198e679d"
+    }
+  },
+  "settings": {
+    "condition": [
+      5,
+      2,
+      60
+    ],
+    "bases": 100,
+    "sample_size": 600,
+    "percents": [
+      10,
+      30,
+      50
+    ],
+    "draws": 10000,
+    "representations": [
+      "tfidf",
+      "minilm",
+      "bge",
+      "qwen",
+      "qwen4b"
+    ],
+    "metric": "pairwise",
+    "reversal": "clean - polluted < -(atol + rtol * |clean|)",
+    "denominator": "all draws, ties included",
+    "pair_atol": 1e-10,
+    "pair_rtol": 1e-08,
+    "tfidf": {
+      "analyzer": "word",
+      "ngram_range": [
+        1,
+        1
+      ],
+      "lowercase": true,
+      "stop_words": null,
+      "norm": "l2",
+      "token_pattern": "(?u)\\b\\w\\w+\\b"
+    },
+    "cache_keys": {
+      "minilm": "minilm",
+      "bge": "bge",
+      "qwen": "qwen06b",
+      "qwen4b": "qwen4b"
+    }
+  },
+  "first_draw_max_identity_gap": 3.1994806110047236e-16,
+  "seconds": {
+    "load_and_validate": 1.3060444580041803,
+    "simulate": 111.07155087502906,
+    "total": 112.41035662498325
+  },
+  "peak_rss_bytes": 1651261440
+}
