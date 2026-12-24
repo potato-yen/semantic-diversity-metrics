@@ -1,6 +1,6 @@
 # Step 3 核對紀錄
 
-涵蓋[規格](../protocol-step3.md)的實驗 1 與 3A，以及實驗 2 與 3B 的清單和預測。實驗 2 與 3B 尚未計分，沒有任何驗證距離或反轉率。前半為實驗 1 與 3A，實驗 2 與 3B 另列於後。
+涵蓋[規格](../protocol-step3.md)的實驗 1、2、3A、3B。前半為實驗 1 與 3A，實驗 2 與 3B 的清單、預測與計分另列於後。
 
 Claude Opus 5.6 撰寫程式並執行。GPT-6.2 Sol 只看規格撰寫 14 項單元測試，之後由另一個工作階段另寫算法盲算核對。2026-12-24 使用 macOS 27.3 arm64、Python 3.12.13、NumPy 2.5.5。
 
@@ -68,6 +68,31 @@ python -B docs/followup/verification/step3_scale_predictions.py \
   --data-root data --snapshot-dir "$(mktemp -d)" --mode all
 ```
 
+## 實驗 2 與 3B 的計分
+
+研究者 push 並確認預測 3786e52 後授權執行。2026-12-24 於 e48e570 執行 score --confirmed，**只跑一次**，22:00:15 開始，23:42 結束，約 1 小時 42 分，沒有錯誤。verify 通過，全部輸出於 20f2b0c 原樣提交。程式與測試自 c2673ea 起沒有變更。執行初期曾移除外層的殼以避開工具的 2 小時上限，計分程序本身沒有中斷或重啟。
+
+Gemini 4 Neon 另寫算法盲算，快照存檔後才開啟正式結果。未發現數值不符。
+
+| 項目 | 結果 |
+|---|---|
+| 計數 | 12,000 格、120,000,000 次替換，以加權向量和的長度計分，上升、持平、下降全部相同 |
+| 驗證集的 d_w 與 s⁺ | 3,500 列相符，最大差 4.4 × 10⁻¹⁶ |
+| 統計表 | errors、comparisons、by_size、domains 與 3B 的兩張表全部相符，最大差 4.4 × 10⁻¹⁴ |
+| 主要比較 | −4.293 [−4.389, −4.196]，四個逐一排除列也相同 |
+| 來源與順序 | 雜湊相符，預測早於計分，只有一個 commit 寫入兩個結果目錄 |
+| 檢查的鑑別力 | 改計數、正負號對調、錯種子、沿用錯的規模、漏掉 (n−1)/n，五種都被抓到 |
+
+盲算共執行兩次。第一次在 2026-12-25 00:19 因工具收掉對話而中斷，當時未算完、沒有存檔，也沒有開啟過正式結果。第二次完整執行 41 分鐘。統籌以同一份快照重跑比對階段，結果相同，沒有重跑盲算。
+
+run.json 的 seconds 只含寫檔時間（2.4 秒與 0.3 秒），不是計分時間。
+
+```bash
+AUDIT=$(mktemp -d)
+python -B docs/followup/verification/step3_scale_scoring.py \
+  --repo . --worktree . --snapshot "$AUDIT/snapshot.npz" --mode all
+```
+
 ## 未涵蓋
 
 - 沿用 Step 2 已核對的實測反轉率、token 計數與向量，沒有重新編碼或重算驗證分數。
@@ -95,3 +120,5 @@ python -m diversity.followup.step3 verify
 | [核對輸出](step3-independent-raw.txt) | `7d7170b209f6c433caaf11279d93f38b300a715df0d0f18578aedb8674289f42` |
 | [實驗 2、3B 預測核對腳本](step3_scale_predictions.py) | `ffdab3b25e1f802dd1d631cf53673f73f12a7f6139b4ae0b7f4cdbafcce25018` |
 | [實驗 2、3B 預測核對輸出](step3-scale-predictions-raw.txt) | `98461400e4f4e5ccc9895966f942b6b9de83c48881605c3ca914fafe6f4629c3` |
+| [實驗 2、3B 計分核對腳本](step3_scale_scoring.py) | `3b26551cb9623fe9fdf80a8376233e0cdfa42073ef661c728cf380802a29e720` |
+| [實驗 2、3B 計分核對輸出](step3-scale-scoring-raw.txt) | `5688267fddcfd915321c28b5fd0766bbbe314a2e680d29f3ccd39bde1881cd4b` |
