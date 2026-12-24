@@ -149,7 +149,7 @@ function NestedClasses({ data, base, n, corpus }: { data: Exp2; base: number; n:
   }, [corpus, data.dataset, info, k, t]);
   return (
     <>
-      <Legend items={[{ label: t("class with calibration texts", "有校準篇目的類別"), shape: "square" }, { label: t("class added for validation only", "只加入驗證的類別"), shape: "dot", tone: "gray" }, { label: t("enters at a larger n", "較大規模才加入"), shape: "dot", tone: "pale", small: true }]} />
+      <Legend items={[{ label: t("class with calibration texts", "有校準篇目的類別"), shape: "square" }, { label: t("class not used by fixed calibration", "固定校準未使用的類別"), shape: "dot", tone: "gray" }, { label: t("enters at a larger n", "較大規模才加入"), shape: "dot", tone: "pale", small: true }]} />
       <DotField label={t(`Classes of base ${base} at n = ${n}`, `基底 ${base} 在 n = ${n} 的類別`)} layout={layout} />
     </>
   );
@@ -200,7 +200,7 @@ function ScaleStudy({ stats, corpus }: { stats: Exp2Stats; corpus: Corpus }) {
                 <h3>{scope === "mean" ? t(`Mean of 100 bases, n = ${count(n)}`, `100 個基底平均，n = ${count(n)}`) : t(`Base t = ${base} only, n = ${count(n)}`, `僅基底 t = ${base}，n = ${count(n)}`)}</h3>
                 <div><span>{predictorName(t, "empirical")}</span><span className="big">{pct(now.actual, 2)}</span><span /></div>
                 <div><span>{predictorName(t, "fixed")}</span><span className="big">{pct(now.predicted, 2)}</span><span className="change muted">{t("error", "誤差")} {pp(now.errorPp)}</span></div>
-                <div><span>{t(`Growing, ${size.growing.texts} texts`, `隨類別增加，${size.growing.texts} 篇`)}</span><span className="big">{pct(growing.predicted, 2)}</span><span className="change muted">{t("error", "誤差")} {pp(growing.errorPp)}</span></div>
+                <div><span>{t(`Growing, ${size.growing.texts} texts`, `增量校準，${size.growing.texts} 篇`)}</span><span className="big">{pct(growing.predicted, 2)}</span><span className="change muted">{t("error", "誤差")} {pp(growing.errorPp)}</span></div>
               </div>
             </Block>
             <Block title={t("Reversal rate and error as classes are added", "類別增加時的反轉率與誤差")} figure={(
@@ -243,7 +243,7 @@ function ScaleResults({ stats, dataset, representation }: { stats: Exp2Stats; da
       below={(
         <>
           <Details summary={t("Where the error comes from: estimated against true parameters", "誤差從哪裡來：估計參數與真值")}>
-            <Legend items={[{ label: t("Fixed 100 texts", "固定 100 篇"), ...STYLE.fixed as { line: "solid" }, shape: "diamond" }, { label: t("Growing", "隨類別增加"), line: "dashed", shape: "ring" }]} />
+            <Legend items={[{ label: t("Fixed 100 texts", "固定 100 篇"), ...STYLE.fixed as { line: "solid" }, shape: "diamond" }, { label: t("Growing", "增量校準"), line: "dashed", shape: "ring" }]} />
             <div className="panels two">
               {(["dWRatio", "sPlusRatio"] as const).map((field) => (
                 <div key={field}><h4><>{field === "dWRatio" ? <Inline><Dw /></Inline> : <Inline><Splus /></Inline>} {t(": estimate ÷ true value", "：估計值 ÷ 真值")} <span className="muted">{datasetName(dataset)}, {representationName(t, representation)}</span></></h4>

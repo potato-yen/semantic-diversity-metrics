@@ -46,7 +46,7 @@ export const methodName = (t: Translate, method: Method | "fixed") => ({
 export const predictorName = (t: Translate, name: ScalePredictor | "empirical") => ({
   empirical: t("Observed", "實測"),
   fixed: t("Fixed 100 texts", "固定 100 篇"),
-  growing: t("Growing calibration", "校準隨類別增加"),
+  growing: t("Growing calibration", "增量校準"),
   known: t("Known parameters (diagnostic)", "參數已知（僅供診斷）"),
   fifty: t("Always 50%", "一律 50%"),
   carry: t("Carry the n = 600 rate", "沿用 n = 600 實測"),
