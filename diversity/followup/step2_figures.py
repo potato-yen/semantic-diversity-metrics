@@ -54,14 +54,15 @@ def plot_concentration(p2, directory):
                       label=label if i == 0 else None)
             gaps.text(row["mean_difference"] + 0.008, y, f"{row['mean_difference']:.3f}",
                       va="center", fontsize=9)
-    shares.text(0.5, 0, "Fixed by the design, not evidence", ha="center", va="center", fontsize=9.5,
+    shares.text(0.5, 0, "Never lower by design; strictly higher here\nbecause the vectors differ. Not evidence.",
+                ha="center", va="center", fontsize=9,
                 bbox={"facecolor": "white", "edgecolor": "#8a8a8a", "boxstyle": "round,pad=0.3"})
     shares.set_title("Share of pairs where concentrated copies score higher", fontsize=11)
     shares.set_xlabel("3,000 pairs per bar (5 representations × 3 rates × 2 versions × 100 bases)", fontsize=9)
     shares.set_yticks(range(len(SCORES)), SCORES.values())
     shares.xaxis.set_major_formatter(PercentFormatter(1))
     shares.set_xlim(0, 1.0)
-    gaps.set_title("Nearest neighbor gap (sign fixed by the design)", fontsize=11)
+    gaps.set_title("Nearest neighbor gap (never negative by design)", fontsize=11)
     gaps.set_xlabel("Mean cosine distance gap · 1 source per class, 50% duplicates", fontsize=9)
     gaps.set_yticks(range(len(METHODS)), [label for label, _ in METHODS.values()])
     gaps.set_xlim(0, 0.44)
@@ -87,7 +88,7 @@ def plot_direction(points, directory):
         style(ax, "y")
     everything, zoom = axes
     everything.set_title("All 10 points", fontsize=11)
-    everything.set_ylabel("Agreement of pairwise and q=∞ rises\n(300 uniform pairs, 95% interval)")
+    everything.set_ylabel("Pairwise and q=∞ agree on rise vs. no rise\n(300 uniform pairs, 95% interval)")
     zoom.set_title("Ratios above 0.98, enlarged", fontsize=11)
     zoom.set(xlim=(0.98, 1.0), ylim=(0.945, 1.003), xticks=(0.98, 0.985, 0.99, 0.995, 1.0))
     fig.supxlabel(r"Median $\|\bar{x}\|^2/\lambda_{\max}$ over 100 clean bases", fontsize=11)
