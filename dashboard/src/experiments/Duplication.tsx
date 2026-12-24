@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Circle, place } from "../components/Circle";
 import { Load, Segmented, Select } from "../components/controls";
 import { delta, fixed, percent as pct, score, signed } from "../components/format";
-import { CheckStatus, DataTable, Details, Figure, Note, PageHead, Section, Sources } from "../components/page";
+import { Block, CheckStatus, DataTable, Details, Note, PageHead, Section, Sources } from "../components/page";
 import { PairReadout, pairTip } from "../components/pairs";
 import { DeltaStrip, DirectionBar, RateTable } from "../components/plots";
 import { ReplacementMap } from "../components/ReplacementMap";
@@ -48,8 +48,8 @@ function ReversalDemo() {
     );
   };
   return (
-    <div className="device" data-testid="reversal">
-      <div>
+    <Block testId="reversal" figure={(
+      <>
         <Circle angles={angles} moving={moving ? REMOVED_INDEX : null}
           label={replaced ? t("The vector at −5° is gone. The vector at 65° now counts twice.", "−5° 的向量已移除，65° 的向量現在計算兩次。") : t("Six vectors at −25, −15, −5, 5, 15 and 65 degrees", "六個向量，角度為 −25、−15、−5、5、15、65 度")}>
           {others.map((angle) => {
@@ -67,9 +67,9 @@ function ReversalDemo() {
         <Legend items={progress > 0
           ? [{ label: t("distances lost with the removed vector", "隨移除點消失的距離"), line: "dotted", tone: "gray" }, { label: replaced ? t("distances counted twice", "計算兩次的距離") : t("distances of the moving vector", "移動中向量的距離"), line: "solid", tone: "accent" }]
           : [{ label: t("distances from −5° and 65° to the rest", "−5° 與 65° 到其他點的距離"), line: "solid", tone: "pale" }]} />
-      </div>
-      <div>
-        <div className="bench-actions">
+      </>
+    )}>
+        <div className="buttons">
           <button type="button" className="primary" disabled={moving || replaced} onClick={() => slide(1)}>{t("Replace −5° with a copy of 65°", "把 −5° 換成 65° 的複本")}</button>
           <button type="button" disabled={moving || !replaced} onClick={() => slide(0)}>{t("Reset", "重設")}</button>
         </div>
@@ -83,8 +83,7 @@ function ReversalDemo() {
             `相異向量少了一個，平均距離卻變大。−5° 的向量到其他點平均為 ${fixed(average(REMOVED_INDEX), 3)}，取代它的複本則為 ${fixed(average(SOURCE_INDEX), 3)}。`)
           : t("Five vectors huddle together and one stands apart. Remove one from the huddle and copy the one that stands apart.", "五個向量聚在一起，一個離群。從群中移除一個，再複製離群的那個。")}</p>
         <Note>{t("A synthetic example in two dimensions that shows the mechanism. It is not a real same-intent replacement.", "這是說明機制的二維人工示例，不是真實的同意圖替換。")}</Note>
-      </div>
-    </div>
+    </Block>
   );
 }
 
@@ -118,6 +117,7 @@ function Sampler({ data, corpus }: { data: CourseC; corpus: Corpus }) {
     const list = lists.data.ids[base.repeat - 1];
     return (position: number) => decodeId(list?.[position] as number, lists.data.offsets);
   }, [lists, base]);
+  const waiting = data.bases[(pairs[0] as CoursePair).base] as CourseC["bases"][number];
   const describe = (id: string) => { const p = byId.get(id) as CoursePair; return `${id.split("/")[1]} · n=${p.n} · ${p.percent}%`; };
   const domainPoints = useMemo(() => pairs.map((p) => p.delta[r]?.[m] as number), [pairs, r, m]);
 
@@ -128,35 +128,29 @@ function Sampler({ data, corpus }: { data: CourseC; corpus: Corpus }) {
         <Segmented label={t("Replaced", "替換比例")} value={ratio} onChange={setRatio} options={[...PERCENTS.map((value) => ({ value: value as RatioOption, label: `${value}%` })), { value: "all" as RatioOption, label: t("All", "全部") }]} />
         <Select label={t("Representation", "文字表示")} value={representation} onChange={setRepresentation} options={REPRESENTATIONS.map((value) => ({ value, label: REPRESENTATION_NAMES[value] }))} />
       </div>
-      <div className="device" data-testid="runner">
-        <div>
-          {current && base
-            ? <ReplacementMap key={current.id} corpus={corpus} intents={base.intents} perIntent={base.perIntent} replacements={current.replacements} idAt={idAt}
-                title={t(`Sentence positions of ${current.id}, built from ${base.id}`, `${current.id} 的句子位置，基底為 ${base.id}`)} />
-            : <p className="claim">{t("Draw a pair to see which sentences were removed and which were copied in their place.", "抽出一組配對，看哪些句子被移除、又由哪些句子的複本取代。")}</p>}
-          <Note>{t("Each mark is a position in the stored sentence list, grouped by intent. Position is not an embedding coordinate.", "每個標記是句子清單中的一個位置，依意圖分列。位置不是向量座標。")}</Note>
-        </div>
-        <div>
-          <RunnerControls runner={runner} unit={["pairs", "組配對"]} describe={describe} />
-          {current && <PairReadout names={names} rows={COURSE_METRICS.map((name, i) => ({ label: metricName(t, name), ...record(current, i) }))} />}
-          <DrawNote />
-        </div>
-      </div>
-      <Figure title={t(`Tally of the ${revealed.length} revealed pairs, ${REPRESENTATION_NAMES[representation]}`, `已揭曉 ${revealed.length} 組的累計，${REPRESENTATION_NAMES[representation]}`)}>
-        <div className="panels" data-testid="tally">
+      <Block testId="runner" below={<DrawNote />} figure={base && current
+        ? <ReplacementMap key={current.id} corpus={corpus} intents={base.intents} perIntent={base.perIntent} replacements={current.replacements} idAt={idAt}
+            title={t(`Sentence positions of ${current.id}, built from ${base.id}`, `${current.id} 的句子位置，基底為 ${base.id}`)} />
+        : <ReplacementMap corpus={corpus} intents={waiting.intents} perIntent={waiting.perIntent} replacements={[]}
+            title={t("A clean base before any pair is drawn", "尚未抽出配對時的乾淨基底")} />}>
+        <RunnerControls runner={runner} unit={["pairs", "組配對"]} describe={describe} />
+        {current && <PairReadout names={names} rows={COURSE_METRICS.map((name, i) => ({ label: metricName(t, name), ...record(current, i) }))} />}
+        <Note>{current ? "" : t("Draw a pair to see which sentences were removed and which were copied in their place. ", "抽出一組配對，看哪些句子被移除、又由哪些句子的複本取代。")}
+          {t("Each mark is a position in the stored sentence list, grouped by intent. Position is not an embedding coordinate.", "每個標記是句子清單中的一個位置，依意圖分列。位置不是向量座標。")}</Note>
+      </Block>
+      <Block title={t("Change caused by duplication, one mark per revealed pair", "重複造成的變化，每個標記是一組已揭曉的配對")}
+        figure={<DeltaStrip label={t(`Paired differences in ${metricName(t, metric)}`, `${metricName(t, metric)}的配對差值`)} format={delta} title={t("contaminated − clean", "污染 − 乾淨")}
+          domainPoints={domainPoints} selected={runner.state.selected} onSelect={runner.select}
+          points={revealed.map((pair) => { const row = record(pair, m); return { id: pair.id, delta: row.delta, direction: row.direction, tip: pairTip(t, describe(pair.id), names, row) }; })} />}>
+        <Segmented label={t("Metric", "指標")} value={metric} onChange={setMetric} options={COURSE_METRICS.map((value) => ({ value, label: metricShort(t, value) }))} />
+        <div className="tallies" data-testid="tally">
           {COURSE_METRICS.map((name, i) => {
             const found = tally(revealed.map((pair) => record(pair, i).direction));
-            return <div key={name}><h3>{metricName(t, name)}</h3><DirectionBar {...found} note={t("reversed", "反轉")} /></div>;
+            return <div key={name}><h4>{metricName(t, name)}</h4><DirectionBar {...found} note={t("reversed", "反轉")} /></div>;
           })}
         </div>
-      </Figure>
-      <Figure title={t("Change caused by duplication, one mark per revealed pair", "重複造成的變化，每個標記是一組已揭曉的配對")}
-        note={t("Right of the zero line, the score rose although 10% to 50% of the distinct sentences were lost.", "零線右側表示分數上升，儘管相異句子少了 10% 至 50%。")}>
-        <Segmented label={t("Metric", "指標")} value={metric} onChange={setMetric} options={COURSE_METRICS.map((value) => ({ value, label: metricShort(t, value) }))} />
-        <DeltaStrip label={t(`Paired differences in ${metricName(t, metric)}`, `${metricName(t, metric)}的配對差值`)} format={delta} title={t("contaminated − clean", "污染 − 乾淨")}
-          domainPoints={domainPoints} selected={runner.state.selected} onSelect={runner.select}
-          points={revealed.map((pair) => { const row = record(pair, m); return { id: pair.id, delta: row.delta, direction: row.direction, tip: pairTip(t, describe(pair.id), names, row) }; })} />
-      </Figure>
+        <Note>{t("Right of the zero line, the score rose although 10% to 50% of the distinct sentences were lost.", "零線右側表示分數上升，儘管相異句子少了 10% 至 50%。")}</Note>
+      </Block>
     </>
   );
 }
@@ -170,36 +164,41 @@ function Results({ data }: { data: CourseC }) {
   const r = repIndex(representation), m = courseMetricIndex(metric);
   const names: [string, string] = [t("clean", "乾淨"), t("contaminated", "污染")];
   const totals = COURSE_METRICS.map((name) => ({ name, ...data.totals[name] }));
+  const strip = data.pairs.map((pair) => ({
+    id: pair.id, reference: data.bases[pair.base]?.scores[r]?.[m] as number, compared: pair.scores[r]?.[m] as number, delta: pair.delta[r]?.[m] as number, direction: pair.direction[r]?.[m] as Direction,
+  }));
+  const seen = tally(strip.map((row) => row.direction));
   return (
     <>
-      <div className="panels" data-testid="totals">
-        {totals.map((row) => <div key={row.name}><h3>{metricName(t, row.name)}</h3><DirectionBar {...row} note={t("of 900 reversed", "反轉（共 900 組）")} /></div>)}
-      </div>
-      <Note>{t("900 pairs per metric: 2 sizes × 30 bases × 3 ratios × 5 representations. Comparisons built on the same base are correlated, so 900 is not a count of independent trials.",
-        "每個指標 900 組：2 種規模 × 30 個基底 × 3 個比例 × 5 種表示。同一基底衍生的比較彼此相關，900 不是獨立試驗的次數。")}</Note>
-      <Figure title={t("Reversal rate by representation, size and replaced share", "依表示、句數與替換比例的反轉率")}>
-        <Segmented label={t("Metric", "指標")} value={metric} onChange={setMetric} options={COURSE_METRICS.map((value) => ({ value, label: metricShort(t, value) }))} />
-        <RateTable caption={t(`${metricName(t, metric)}: share of 30 bases whose score rose`, `${metricName(t, metric)}：30 個基底中分數上升的比例`)}
+      <Block title={t("Reversal rate by representation, size and replaced share", "依表示、句數與替換比例的反轉率")}
+        figure={<RateTable caption={t(`${metricName(t, metric)}: share of 30 bases whose score rose`, `${metricName(t, metric)}：30 個基底中分數上升的比例`)}
           columns={cells.map((c) => `n=${c.n}, ${c.percent}%`)}
           rows={REPRESENTATIONS.map((name) => ({
             label: REPRESENTATION_NAMES[name],
             cells: cells.map((cell) => { const row = summary.find((s) => s.representation === name && s.n === cell.n && s.percent === cell.percent); if (!row) throw new Error("Missing summary cell"); return { rate: row.increase / row.count, text: pct(row.increase / row.count, 0), detail: `${row.increase}/${row.count}` }; }),
-          }))} />
-      </Figure>
-      <Figure title={t("All paired differences for one representation", "單一表示的全部配對差值")}>
-        <Select label={t("Representation", "文字表示")} value={representation} onChange={setRepresentation} options={REPRESENTATIONS.map((value) => ({ value, label: REPRESENTATION_NAMES[value] }))} />
-        <DeltaStrip label={t(`180 paired differences, ${REPRESENTATION_NAMES[representation]}, ${metricName(t, metric)}`, `180 組配對差值，${REPRESENTATION_NAMES[representation]}，${metricName(t, metric)}`)} format={delta} title={t("contaminated − clean", "污染 − 乾淨")}
-          points={data.pairs.map((pair) => {
-            const row = { reference: data.bases[pair.base]?.scores[r]?.[m] as number, compared: pair.scores[r]?.[m] as number, delta: pair.delta[r]?.[m] as number, direction: pair.direction[r]?.[m] as Direction };
-            return { id: pair.id, delta: row.delta, direction: row.direction, tip: pairTip(t, pair.id, names, row) };
-          })} />
-      </Figure>
+          }))} />}>
+        <Segmented label={t("Metric", "指標")} value={metric} onChange={setMetric} options={COURSE_METRICS.map((value) => ({ value, label: metricShort(t, value) }))} />
+        <div className="tallies" data-testid="totals">
+          {totals.map((row) => <div key={row.name}><h4>{metricName(t, row.name)}</h4><DirectionBar {...row} note={t("of 900", "，共 900 組")} /></div>)}
+        </div>
+        <Note>{t("900 pairs per metric: 2 sizes × 30 bases × 3 ratios × 5 representations. Comparisons built on the same base are correlated, so 900 is not a count of independent trials.",
+          "每個指標 900 組：2 種規模 × 30 個基底 × 3 個比例 × 5 種表示。同一基底衍生的比較彼此相關，900 不是獨立試驗的次數。")}</Note>
+      </Block>
+      <Block title={t(`All paired differences for one representation, ${metricName(t, metric)}`, `單一表示的全部配對差值，${metricName(t, metric)}`)}
+        figure={<DeltaStrip label={t(`180 paired differences, ${REPRESENTATION_NAMES[representation]}, ${metricName(t, metric)}`, `180 組配對差值，${REPRESENTATION_NAMES[representation]}，${metricName(t, metric)}`)} format={delta} title={t("contaminated − clean", "污染 − 乾淨")}
+          points={strip.map((row) => ({ id: row.id, delta: row.delta, direction: row.direction, tip: pairTip(t, row.id, names, row) }))} />}
+        below={(
       <Details summary={t("Table: every condition", "表格：所有條件")}>
-        <DataTable caption={metricName(t, metric)} rows={summary} columns={[
-          { head: t("Representation", "文字表示"), cell: (s) => REPRESENTATION_NAMES[s.representation] }, { head: "n", cell: (s) => s.n, numeric: true }, { head: t("Replaced", "替換"), cell: (s) => `${s.percent}%`, numeric: true },
-          { head: "↑", cell: (s) => s.increase, numeric: true }, { head: "＝", cell: (s) => s.tie, numeric: true }, { head: "↓", cell: (s) => s.decrease, numeric: true },
-          { head: t("Mean change", "平均變化"), cell: (s) => delta(s.meanDelta), numeric: true }, { head: t("SD of changes", "變化的標準差"), cell: (s) => score(s.sdDelta), numeric: true }]} />
-      </Details>
+            <DataTable caption={metricName(t, metric)} rows={summary} columns={[
+              { head: t("Representation", "文字表示"), cell: (s) => REPRESENTATION_NAMES[s.representation] }, { head: "n", cell: (s) => s.n, numeric: true }, { head: t("Replaced", "替換"), cell: (s) => `${s.percent}%`, numeric: true },
+              { head: "↑", cell: (s) => s.increase, numeric: true }, { head: "＝", cell: (s) => s.tie, numeric: true }, { head: "↓", cell: (s) => s.decrease, numeric: true },
+              { head: t("Mean change", "平均變化"), cell: (s) => delta(s.meanDelta), numeric: true }, { head: t("SD of changes", "變化的標準差"), cell: (s) => score(s.sdDelta), numeric: true }]} />
+          </Details>
+        )}>
+        <Select label={t("Representation", "文字表示")} value={representation} onChange={setRepresentation} options={REPRESENTATIONS.map((value) => ({ value, label: REPRESENTATION_NAMES[value] }))} />
+        <DirectionBar {...seen} note={t("of 180", "，共 180 組")} />
+        <Note>{t("Every mark is one base at one size and one ratio. Blue marks rose although distinct sentences were lost.", "每個標記是一個基底在一種句數與比例下的結果。藍色表示相異句子變少，分數卻上升。")}</Note>
+      </Block>
     </>
   );
 }

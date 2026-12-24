@@ -1,5 +1,3 @@
-.figure { margin-top: var(--s3); min-width: 0; }
-.figure > figcaption { margin-bottom: 10px; font-weight: 500; }
 .plot, .field { position: relative; width: 100%; min-width: 0; }
 .plot svg, .field svg { display: block; overflow: visible; }
 .field [role="listbox"]:focus-visible { outline-offset: 6px; }
@@ -39,12 +37,8 @@ svg text { fill: var(--ink); font-size: 13px; }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 10px; padding: 0; list-style: none; color: var(--ink-2); font-size: 13px; }
 .legend li { display: flex; align-items: center; gap: 6px; }
 
-/* Experimental devices: apparatus on the left, accumulated record on the right */
-.device { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: var(--s3) var(--s4); align-items: start; }
-.device > * { min-width: 0; }
 .panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3) 32px; }
 .panels.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.panels.five { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
 .panels > * { min-width: 0; }
 .runner { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: var(--s2); }
 .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -54,8 +48,6 @@ svg text { fill: var(--ink); font-size: 13px; }
 .history .dropdown { flex: 1; }
 .history .dropdown > button { min-height: 40px; }
 .history > button { min-width: 40px; padding: 0; }
-.record { margin-top: var(--s2); }
-.record h3 { margin-bottom: 6px; }
 .readout { display: grid; gap: 0; }
 .readout > h3 { margin-bottom: 8px; }
 .readout > div { display: grid; grid-template-columns: minmax(0, 1.3fr) auto minmax(84px, auto); gap: 4px 14px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; }
@@ -63,6 +55,22 @@ svg text { fill: var(--ink); font-size: 13px; }
 .readout .change { text-align: right; white-space: nowrap; }
 /* Blocks: figure left, controls, numbers and notes right, with the same column edges throughout */
 .block > h3 { margin-bottom: 16px; font-size: 18px; }
+.block-side h4 { margin: 0 0 -8px; font-size: 14px; font-weight: 500; }
+.block-side .runner { margin: 0; }
+.block-side .buttons { gap: 7px; }
+.block-side .buttons button { padding: 0 10px; font-size: 15px; }
+.block-side .claim { margin: 0; font-size: 14px; }
+.block-side .checks { flex-direction: column; margin: 0; }
+.block-side .checks legend { float: none; line-height: 1.6; }
+.block-side .table-block, .block-figure > .table-block:first-child { margin-top: 0; }
+.block-row + .note { margin-top: 22px; }
+.block-figure h4 { margin: 0 0 4px; font-size: 14px; font-weight: 500; }
+.tallies { display: grid; gap: 12px; }
+.tallies h4 { margin: 0 0 5px; }
+.side-text { color: var(--ink-2); font-size: 14px; }
+.side-text p + p, .side-text .math + p { margin-top: 10px; }
+.side-text .math { min-height: 0; font-size: 17px; }
+.controls + .block, .check + .block, .intro + .block { margin-top: 0; }
 .block + .block { margin-top: 44px; padding-top: 26px; border-top: 1px solid var(--line); }
 .block-row { display: grid; grid-template-columns: minmax(0, 718fr) minmax(250px, 364fr); gap: 38px; align-items: start; }
 .block-row > * { min-width: 0; }
@@ -110,7 +118,6 @@ svg text { fill: var(--ink); font-size: 13px; }
 .intent-card q { display: block; margin-bottom: 12px; font-size: 19px; line-height: 1.45; }
 .next { display: block; margin-top: 64px; padding-top: 18px; border-top: 1px solid var(--ink); font-size: 24px; font-weight: 600; text-decoration: none; }
 .next:hover { text-decoration: underline; }
-.bench-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: var(--s3); }
 .circle { display: block; width: 100%; max-width: 340px; margin: 0 auto; }
 .circle .ring { fill: none; stroke: var(--line); }
 .circle .chord { stroke: var(--ink); stroke-width: 1; opacity: 0.28; }
@@ -143,15 +150,17 @@ math { font-family: "STIX Two Math", "Cambria Math", math, serif; }
 .landing a.enter { margin-top: 34px; padding: 14px 28px; border-radius: 14px; background: var(--ink); color: var(--bg); text-decoration: none; font-weight: 500; pointer-events: auto; }
 .landing a.enter:hover { background: color-mix(in srgb, var(--ink) 82%, var(--bg)); }
 
-@media (max-width: 1100px) { .panels { gap: var(--s3) 22px; } .device { gap: var(--s3); } }
+/* Small charts need the full width before the side column can sit beside them. */
+@media (max-width: 1080px) { .block-row { grid-template-columns: minmax(0, 1fr); gap: 22px; } .block-side { max-width: 460px; } }
+@media (max-width: 1100px) { .panels { gap: var(--s3) 22px; } }
 @media (max-width: 760px) {
-  .bench, .lab, .block-row { grid-template-columns: minmax(0, 1fr); gap: 26px; }
-  .device, .panels, .panels.two, .panels.five { grid-template-columns: minmax(0, 1fr); }
+  .bench, .lab { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .panels, .panels.two { grid-template-columns: minmax(0, 1fr); }
   .buttons button { flex: 1 1 calc(50% - 8px); }
   .readout > div { grid-template-columns: minmax(0, 1fr) auto; }
   .readout .change { grid-column: 2; }
 }
-.sliders { display: grid; gap: 16px; margin-bottom: var(--s3); }
+.sliders { display: grid; gap: 14px; }
 .checks { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: var(--s3) 0 12px; border: 0; font-size: 14px; }
 .over { stroke: var(--bg); stroke-width: 4px; paint-order: stroke; }
 .checks legend { float: left; margin-right: 20px; line-height: 32px; color: var(--ink-2); }
@@ -159,4 +168,4 @@ math { font-family: "STIX Two Math", "Cambria Math", math, serif; }
 .checks input { width: 17px; height: 17px; accent-color: var(--ink); }
 h3.part { margin: var(--s4) 0 10px; font-size: 20px; }
 .claim p + p { margin-top: 8px; }
-@media (max-width: 560px) { .multiples { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 10px; } }
+@media (max-width: 560px) { .multiples { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 10px; } .multiples.roomy { grid-template-columns: minmax(0, 1fr); } }

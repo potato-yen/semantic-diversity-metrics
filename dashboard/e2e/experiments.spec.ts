@@ -274,7 +274,7 @@ test("predictions come first and never outlive their question", async ({ page })
 
 test("step 3 separates datasets, parts and unfinished checks", async ({ page }) => {
   await open(page, "formula");
-  await expect(page.getByTestId("exp2-primary")).toContainText("−4.29 pp, 95% interval [−4.39, −4.20]");
+  await expect(page.getByTestId("exp2-primary")).toContainText("−4.29 pp95% interval [−4.39, −4.20]");
   await choose(page, "Texts, n", "4,500", "#scale");
   await expect(page.getByTestId("scale-readout")).toContainText("44.69%");
   await choose(page, "Dataset", "WOS", "#scale");

@@ -22,8 +22,8 @@ export function IntentGrid({ corpus, label, lit, perIntent, order, selected, onS
   const layout = useCallback((width: number): FieldLayout => {
     const side = width >= 460;
     const start = side ? 142 : 0;
-    const cell = Math.min(34, (width - start) / 15);
-    const row = side ? Math.min(34, Math.max(26, cell)) : 40;
+    const cell = Math.min(38, (width - start) / 15);
+    const row = side ? Math.min(36, Math.max(26, cell)) : 40;
     const dots: Dot[] = [];
     // Without a sample to light up, the grid is a browser: it marks the chosen intent and its domain.
     const row0 = lit || selected == null ? -1 : Math.floor(selected / 15);

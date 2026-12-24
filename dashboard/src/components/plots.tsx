@@ -203,7 +203,7 @@ export function DeltaStrip({ label, points, selected, onSelect, format, title, d
       bins.set(key, [...(bins.get(key) ?? []), point]);
     }
     const tallest = Math.max(1, ...[...bins.values()].map((group) => group.length));
-    const plot = 170, step = Math.min(9, plot / tallest), base = plot + 14;
+    const plot = 215, step = Math.min(9, plot / tallest), base = plot + 14;
     const dots: Dot[] = [...bins].sort((a, b) => a[0] - b[0]).flatMap(([key, group]) =>
       [...group].sort((a, b) => a.delta - b.delta).map((point, i): Dot => ({
         key: point.id, x: key * bin, y: base - step * (i + 0.5), r: Math.min(3.8, Math.max(1.6, step * 0.42)),

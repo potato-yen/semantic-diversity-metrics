@@ -44,9 +44,6 @@ export function Section({ id, title, intro, children }: { id: string; title: str
   );
 }
 
-export function Figure({ title, children, note }: { title: ReactNode; children: ReactNode; note?: ReactNode }) {
-  return <figure className="figure"><figcaption>{title}</figcaption>{children}{note && <div className="note">{note}</div>}</figure>;
-}
 /**
  * One idea per block: a title, the figure on the left, and its controls, numbers and notes on the
  * right. The column edges are the same in every block. Only wide tables go below, at full width.

@@ -55,7 +55,7 @@ export function ReplacementMap({ corpus, intents, perIntent, replacements, idAt,
     <div>
       <Legend items={[
         { label: t("unchanged", "未變動"), shape: "dot", tone: "pale" }, { label: t("removed", "已移除"), shape: "cross", tone: "gray" },
-        { label: t(`source, now ${counts}`, `來源，現在 ${counts}`), shape: "dot", tone: "ink" }]} />
+        { label: counts ? t(`source, now ${counts}`, `來源，現在 ${counts}`) : t("source", "來源"), shape: "dot", tone: "ink" }]} />
       <DotField label={title} layout={layout} selected={selected} onSelect={setSelected} />
       {idAt && replacements.length > 0 && (
         <Details summary={t(`All ${replacements.length} replacements`, `全部 ${replacements.length} 筆替換`)}>

@@ -3,9 +3,9 @@ import { DrawNote, RunnerControls } from "../components/RunnerControls";
 import { Load, Segmented, Select } from "../components/controls";
 import { fixed, score } from "../components/format";
 import { IntentGrid } from "../components/IntentGrid";
-import { CheckStatus, DataTable, Details, Figure, Note, PageHead, Section, Sources } from "../components/page";
+import { Block, CheckStatus, DataTable, Details, Note, PageHead, Section, Sources, Values } from "../components/page";
 import { LevelPlot } from "../components/plots";
-import { extent } from "../components/chart";
+import { extent, Legend } from "../components/chart";
 import { COURSE_METRICS, REPRESENTATIONS, type Corpus, type CourseAB, type CourseMetric, type LevelSubset, type Representation } from "../data/contracts";
 import { useData } from "../data/load";
 import { courseMetricIndex, mean, one, repIndex, rows } from "../data/select";
@@ -45,47 +45,46 @@ function Sampler({ experiment, data, corpus }: { experiment: Experiment; data: C
         <Segmented label={t("Sentences in the subset", "子集句數")} value={n} onChange={setN} options={SIZES.map((value) => ({ value, label: value }))} />
         <Select label={t("Representation", "文字表示")} value={representation} onChange={setRepresentation} options={REPRESENTATIONS.map((value) => ({ value, label: REPRESENTATION_NAMES[value] }))} />
       </div>
-      <div className="device" data-testid="runner">
-        <div>
-          <IntentGrid key={`${n}-${level}-${current?.id ?? "none"}`} corpus={corpus} lit={lit} order={order} {...(current ? { perIntent: current.perIntent } : {})}
-            label={current ? t(`Intents in subset ${current.id}`, `子集 ${current.id} 的意圖`) : t("No subset drawn. All 150 intents are unlit.", "尚未抽出子集，150 個意圖都未亮起。")} />
-          <Note>{current
-            ? t(`Subset ${current.id}, seed ${current.seed}: ${current.intents.length} intents × ${current.perIntent} sentences = ${current.n}. Each lit dot is an intent, not a sentence.`,
-              `子集 ${current.id}，種子 ${current.seed}：${current.intents.length} 個意圖 × ${current.perIntent} 句 = ${current.n} 句。每個亮點是一個意圖，不是一句話。`)
-            : t("Draw a subset to light up the intents it used.", "抽出一份子集，看它用了哪些意圖。")}</Note>
+      <Block testId="runner" below={<DrawNote />} figure={(
+        <IntentGrid key={`${n}-${level}-${current?.id ?? "none"}`} corpus={corpus} lit={lit} order={order} {...(current ? { perIntent: current.perIntent } : {})}
+          label={current ? t(`Intents in subset ${current.id}`, `子集 ${current.id} 的意圖`) : t("No subset drawn. All 150 intents are unlit.", "尚未抽出子集，150 個意圖都未亮起。")} />
+      )}>
+        <RunnerControls runner={runner} unit={["subsets at this level", "份此條件的子集"]} describe={(id) => id} />
+        <div className="readout" data-testid="readout">
+          {COURSE_METRICS.map((metric) => {
+            const seen = runner.state.revealed.map((id) => valueOf(byId.get(id) as LevelSubset, representation, metric));
+            return (
+              <div key={metric}>
+                <span>{metricName(t, metric)}</span>
+                <span className="big">{current ? score(valueOf(current, representation, metric)) : "–"}</span>
+                <span className="change muted">{seen.length ? t(`mean ${score(mean(seen) as number)}`, `平均 ${score(mean(seen) as number)}`) : ""}</span>
+              </div>
+            );
+          })}
         </div>
-        <div>
-          <RunnerControls runner={runner} unit={["subsets at this level", "份此條件的子集"]} describe={(id) => id} />
-          <div className="readout" data-testid="readout">
-            {COURSE_METRICS.map((metric) => {
-              const seen = runner.state.revealed.map((id) => valueOf(byId.get(id) as LevelSubset, representation, metric));
-              return (
-                <div key={metric}>
-                  <span>{metricName(t, metric)}</span>
-                  <span className="big">{current ? score(valueOf(current, representation, metric)) : "–"}</span>
-                  <span className="change muted">{seen.length ? t(`mean ${score(mean(seen) as number)}`, `平均 ${score(mean(seen) as number)}`) : ""}</span>
-                </div>
-              );
-            })}
+        <Note>{current
+          ? t(`Subset ${current.id}, seed ${current.seed}: ${current.intents.length} intents × ${current.perIntent} sentences = ${current.n}. Each lit dot is an intent, not a sentence.`,
+            `子集 ${current.id}，種子 ${current.seed}：${current.intents.length} 個意圖 × ${current.perIntent} 句 = ${current.n} 句。每個亮點是一個意圖，不是一句話。`)
+          : t("Draw a subset to light up the intents it used.", "抽出一份子集，看它用了哪些意圖。")}</Note>
+      </Block>
+      <Block title={t(`What you have drawn so far, n = ${n}, ${REPRESENTATION_NAMES[representation]}`, `目前抽到的子集，n = ${n}，${REPRESENTATION_NAMES[representation]}`)}
+        figure={(
+          <div className="multiples roomy">
+            {COURSE_METRICS.map((metric) => (
+              <div key={metric}>
+                <h4>{metricShort(t, metric)}</h4>
+                <LevelPlot label={t(`${metricName(t, metric)} of ${drawn.length} drawn subsets by level`, `已抽出 ${drawn.length} 份子集的${metricName(t, metric)}`)}
+                  levels={levels} xTitle={what} highlight={current?.id ?? null}
+                  domain={extent(pool.map((s) => valueOf(s, representation, metric)))}
+                  points={drawn.map((s) => ({ id: s.id, level: s.level, value: valueOf(s, representation, metric) }))}
+                  means={levels.flatMap((value) => { const m = mean(drawn.filter((s) => s.level === value).map((s) => valueOf(s, representation, metric))); return m === null ? [] : [{ level: value, mean: m }]; })} />
+              </div>
+            ))}
           </div>
-          <DrawNote />
-        </div>
-      </div>
-      <Figure title={t(`What you have drawn so far, n = ${n}, ${REPRESENTATION_NAMES[representation]}`, `目前抽到的子集，n = ${n}，${REPRESENTATION_NAMES[representation]}`)}
-        note={t("Change the level and keep drawing to fill the other columns. Each level is drawn on its own; nobody added intents to one growing subset.", "切換條件後繼續抽，就能填滿其他欄。每個條件各自獨立抽樣，不是在同一份子集上逐步增加。")}>
-        <div className="panels">
-          {COURSE_METRICS.map((metric) => (
-            <div key={metric}>
-              <h3>{metricName(t, metric)}</h3>
-              <LevelPlot label={t(`${metricName(t, metric)} of ${drawn.length} drawn subsets by level`, `已抽出 ${drawn.length} 份子集的${metricName(t, metric)}`)}
-                levels={levels} xTitle={what} highlight={current?.id ?? null}
-                domain={extent(pool.map((s) => valueOf(s, representation, metric)))}
-                points={drawn.map((s) => ({ id: s.id, level: s.level, value: valueOf(s, representation, metric) }))}
-                means={levels.flatMap((value) => { const m = mean(drawn.filter((s) => s.level === value).map((s) => valueOf(s, representation, metric))); return m === null ? [] : [{ level: value, mean: m }]; })} />
-            </div>
-          ))}
-        </div>
-      </Figure>
+        )}>
+        <Values rows={levels.map((value) => ({ label: `${what} ${value}`, value: t(`${drawn.filter((s) => s.level === value).length} / 30 drawn`, `已抽 ${drawn.filter((s) => s.level === value).length} / 30`) }))} />
+        <Note>{t("Change the level and keep drawing to fill the other columns. Each level is drawn on its own; nobody added intents to one growing subset.", "切換條件後繼續抽，就能填滿其他欄。每個條件各自獨立抽樣，不是在同一份子集上逐步增加。")}</Note>
+      </Block>
     </>
   );
 }
@@ -98,38 +97,43 @@ function Results({ experiment, data }: { experiment: Experiment; data: CourseAB 
   const what = experiment === "A" ? t("Intents", "意圖數") : t("Domains", "領域數");
   const key = { n, experiment, metric };
   return (
-    <>
-      <div className="controls">
+    <Block title={t(`${metricName(t, metric)} by condition, n = ${n}`, `各條件的${metricName(t, metric)}，n = ${n}`)}
+      figure={(
+        <div className="multiples roomy">
+          {REPRESENTATIONS.map((representation) => {
+            const points = data.subsets.filter((s) => s.experiment === experiment && s.n === n).map((s) => ({ id: s.id, level: s.level, value: valueOf(s, representation, metric) }));
+            const means = rows(data.summary).filter((r) => r.experiment === experiment && r.n === n && r.metric === metric && r.representation === representation);
+            return (
+              <div key={representation}><h4>{REPRESENTATION_NAMES[representation]}</h4>
+                <LevelPlot label={t(`${REPRESENTATION_NAMES[representation]}: ${means.map((m) => `${m.level}: ${score(m.mean)}`).join(", ")}`, `${REPRESENTATION_NAMES[representation]}：${means.map((m) => `${m.level}：${score(m.mean)}`).join("，")}`)}
+                  levels={levels} xTitle={what} points={points} means={means}
+                  domain={extent([...points.map((p) => p.value), ...means.flatMap((m) => [m.mean - m.sd, m.mean + m.sd])])} height={210} />
+              </div>
+            );
+          })}
+          <div className="multiples-legend"><Legend items={[{ label: t("one subset", "一份子集"), shape: "dot", tone: "gray", small: true }, { label: t("mean ± 1 sample SD", "平均 ± 1 個樣本標準差"), shape: "dot", line: "solid" }]} /></div>
+        </div>
+      )}
+      below={(
+      <Details summary={t("Table: means, standard deviations and adjacent Cliff's δ", "表格：平均、標準差與相鄰條件的 Cliff's δ")}>
+          <DataTable caption={`${metricName(t, metric)}, n = ${n}`}
+            rows={rows(data.summary).filter((r) => r.experiment === experiment && r.n === n && r.metric === metric).sort((a, b) => repIndex(a.representation) - repIndex(b.representation) || a.level - b.level)}
+            columns={[
+              { head: t("Representation", "文字表示"), cell: (r) => REPRESENTATION_NAMES[r.representation] },
+              { head: what, cell: (r) => r.level, numeric: true }, { head: t("Subsets", "子集數"), cell: (r) => r.count, numeric: true },
+              { head: t("Mean", "平均"), cell: (r) => score(r.mean), numeric: true }, { head: t("Sample SD", "樣本標準差"), cell: (r) => score(r.sd), numeric: true },
+              { head: t("Cliff's δ against the level below", "與前一條件的 Cliff's δ"), numeric: true, cell: (r) => { const lower = levels[levels.indexOf(r.level) - 1]; return lower === undefined ? "–" : fixed(one(data.cliffs, { ...key, representation: r.representation, lower, higher: r.level }).delta, 3); } },
+            ]} />
+        </Details>
+      )}>
+      <div className="side-controls">
         <Segmented label={t("Metric", "指標")} value={metric} onChange={setMetric} options={COURSE_METRICS.map((value) => ({ value, label: metricShort(t, value) }))} />
         <Segmented label={t("Sentences in the subset", "子集句數")} value={n} onChange={setN} options={SIZES.map((value) => ({ value, label: value }))} />
       </div>
-      <div className="panels five">
-        {REPRESENTATIONS.map((representation) => {
-          const points = data.subsets.filter((s) => s.experiment === experiment && s.n === n).map((s) => ({ id: s.id, level: s.level, value: valueOf(s, representation, metric) }));
-          const means = rows(data.summary).filter((r) => r.experiment === experiment && r.n === n && r.metric === metric && r.representation === representation);
-          const rho = one(data.spearman, { ...key, representation }).rho;
-          return (
-            <Figure key={representation} title={<>{REPRESENTATION_NAMES[representation]} <span className="muted">ρ = {rho === null ? "–" : fixed(rho, 2)}</span></>}>
-              <LevelPlot label={t(`${REPRESENTATION_NAMES[representation]}: ${means.map((m) => `${m.level}: ${score(m.mean)}`).join(", ")}`, `${REPRESENTATION_NAMES[representation]}：${means.map((m) => `${m.level}：${score(m.mean)}`).join("，")}`)}
-                levels={levels} xTitle={what} points={points} means={means}
-                domain={extent([...points.map((p) => p.value), ...means.flatMap((m) => [m.mean - m.sd, m.mean + m.sd])])} height={220} />
-            </Figure>
-          );
-        })}
-      </div>
-      <Note>{t("Small dots are the 30 subsets of each level, black dots their mean, bars ±1 sample standard deviation (not a confidence interval). Each panel has its own scale, because raw scores cannot be compared across representations. ρ is Spearman's correlation between the level and the mean.",
-        "小點是每個條件的 30 份子集，黑點是平均，線段是 ±1 個樣本標準差（不是信賴區間）。不同表示的原始分數不能互相比較，因此每張圖各有刻度。ρ 是條件與平均分數的 Spearman 相關。")}</Note>
-      <Details summary={t("Table: means, standard deviations and adjacent Cliff's δ", "表格：平均、標準差與相鄰條件的 Cliff's δ")}>
-        <DataTable caption={`${metricName(t, metric)}, n = ${n}`}
-          rows={rows(data.summary).filter((r) => r.experiment === experiment && r.n === n && r.metric === metric).sort((a, b) => repIndex(a.representation) - repIndex(b.representation) || a.level - b.level)}
-          columns={[
-            { head: t("Representation", "文字表示"), cell: (r) => REPRESENTATION_NAMES[r.representation] },
-            { head: what, cell: (r) => r.level, numeric: true }, { head: t("Subsets", "子集數"), cell: (r) => r.count, numeric: true },
-            { head: t("Mean", "平均"), cell: (r) => score(r.mean), numeric: true }, { head: t("Sample SD", "樣本標準差"), cell: (r) => score(r.sd), numeric: true },
-            { head: t("Cliff's δ against the level below", "與前一條件的 Cliff's δ"), numeric: true, cell: (r) => { const lower = levels[levels.indexOf(r.level) - 1]; return lower === undefined ? "–" : fixed(one(data.cliffs, { ...key, representation: r.representation, lower, higher: r.level }).delta, 3); } },
-          ]} />
-      </Details>
-    </>
+      <Values rows={REPRESENTATIONS.map((representation) => { const rho = one(data.spearman, { ...key, representation }).rho; return { label: `ρ, ${REPRESENTATION_NAMES[representation]}`, value: rho === null ? "–" : fixed(rho, 2) }; })} />
+      <Note>{t("ρ is Spearman's correlation between the level and the mean. The bars are standard deviations, not confidence intervals. Each panel has its own scale, because raw scores cannot be compared across representations.",
+        "ρ 是條件與平均分數的 Spearman 相關。線段是標準差，不是信賴區間。不同表示的原始分數不能互相比較，因此每張圖各有刻度。")}</Note>
+    </Block>
   );
 }
 
