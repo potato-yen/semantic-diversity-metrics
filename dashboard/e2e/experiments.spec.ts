@@ -230,7 +230,7 @@ for (const width of [320, 390, 768, 1360]) {
       await choose(page, "Replaced", ratio, section);
       const each = (Number(n) / 10) * (parseInt(ratio) / 100);
       await expect(page.locator(section)).toContainText(`Three sources · ×${1 + each / 3} each`);
-      await expect(page.locator(section)).toContainText(`One source · ×${1 + each} each`);
+      await expect(page.locator(section)).toContainText(`One source · ×${1 + each}`);
       for (let i = 0; i < 10; i += 1) {
         await pick(page.locator(section), "Intent", i);
         expect(await labelProblems(page, section), `${n} ${ratio} intent ${i}`).toEqual([]);

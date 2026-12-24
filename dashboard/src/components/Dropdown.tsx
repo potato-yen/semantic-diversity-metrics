@@ -83,7 +83,7 @@ export function Dropdown<V extends string | number>({ labelledBy, label, value, 
       </button>
       {open && (
         <ul ref={list} id={`${id}-list`} role="listbox" aria-labelledby={labelledBy} aria-label={label}
-          onPointerDown={(event) => event.preventDefault()}>
+          onPointerDown={(event) => event.preventDefault()} onMouseDown={(event) => event.preventDefault()}>
           {options.map((option, i) => (
             <li key={String(option.value)} id={`${id}-${i}`} role="option" aria-selected={i === chosen} className={i === active ? "active" : undefined}
               onPointerMove={() => setActive(i)} onClick={() => pick(i)}>{option.label}</li>

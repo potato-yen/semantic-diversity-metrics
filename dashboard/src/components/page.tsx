@@ -76,7 +76,7 @@ export function DataTable<Row>({ caption, columns, rows, limit = 400 }: { captio
   return (
     <TableScroll label={caption}>
       <table>
-        <caption>{caption}</caption>
+        <caption><span>{caption}</span></caption>
         <thead><tr>{columns.map((column) => <th key={column.head} scope="col" className={column.numeric ? "numeric" : undefined}>{column.head}</th>)}</tr></thead>
         <tbody>
           {rows.slice(0, limit).map((row, i) => (

@@ -277,7 +277,7 @@ export function RateTable({ caption, columns, rows, max = 0.5 }: {
   return (
     <TableScroll label={caption}>
       <table className="rates">
-        <caption>{caption}</caption>
+        <caption><span>{caption}</span></caption>
         <thead><tr><td />{columns.map((column) => <th key={column} scope="col">{column}</th>)}</tr></thead>
         <tbody>
           {rows.map((row) => (

@@ -14,12 +14,12 @@ import { ARRANGEMENTS, METRICS, PERCENTS, REPRESENTATIONS, type Arrangement, typ
 import { useData } from "../data/load";
 import { decodeId, filterPairs, identicalToUniform, one, p1Record, p2Record, rows, STEP1_PAIRS, tally, type PairKey, type PairRecord, type PercentFilter, type SizeFilter } from "../data/select";
 import { arrangementName, kindName, metricName, metricShort, REPRESENTATION_NAMES } from "../i18n/labels";
-import { useT } from "../i18n/locale";
+import { useT, type Translate } from "../i18n/locale";
 import { useRunner } from "../runner/useRunner";
 
 const PAIRS = new Map(STEP1_PAIRS.map((pair) => [pair.id, pair]));
 const pairOf = (id: string) => PAIRS.get(id) as PairKey;
-const describe = (id: string) => { const p = pairOf(id); return `n=${p.n} · ${p.percent}% · base ${p.base}`; };
+const describeIn = (t: Translate) => (id: string) => { const p = pairOf(id); return `n=${p.n} · ${p.percent}% · ${t("base", "基底")} ${p.base}`; };
 
 interface Lens { representation: Representation; metric: Metric; kind: Kind }
 function LensControls({ lens, setLens }: { lens: Lens; setLens: (lens: Lens) => void }) {
@@ -47,6 +47,7 @@ function Wall({ pairs, records, selected, onSelect, sorted }: {
   pairs: PairKey[]; records: Map<string, PairRecord>; selected: string | null; onSelect: (id: string) => void; sorted: boolean;
 }) {
   const t = useT();
+  const describe = useMemo(() => describeIn(t), [t]);
   const layout = useCallback((width: number): FieldLayout => {
     const groups = new Map<string, PairKey[]>();
     for (const pair of pairs) groups.set(`${pair.n}/${pair.percent}`, [...(groups.get(`${pair.n}/${pair.percent}`) ?? []), pair]);
@@ -76,7 +77,7 @@ function Wall({ pairs, records, selected, onSelect, sorted }: {
       height: Math.ceil(groups.size / columns) * (block + 46) - 14, dots,
       decoration: titles.map((title) => <g key={title.text}><text className="row-label" x={title.x} y={title.y}>{title.text}</text><text x={title.x + block} y={title.y} textAnchor="end">{title.count}</text></g>),
     };
-  }, [pairs, records, sorted, t]);
+  }, [describe, pairs, records, sorted, t]);
   return <DotField label={t(`${pairs.length} stored pairs, ${records.size} revealed`, `${pairs.length} 組已存配對，已揭曉 ${records.size} 組`)} layout={layout} selected={selected} onSelect={onSelect} reach={14} />;
 }
 
@@ -98,6 +99,7 @@ const relative = (value: number) => `${value > 0 ? "+" : ""}${fixed(value * 100,
 
 function MemoryWall({ stats, corpus }: { stats: Step1Stats; corpus: Corpus }) {
   const t = useT();
+  const describe = useMemo(() => describeIn(t), [t]);
   const [lens, setLens] = useState<Lens>({ representation: "qwen4b", metric: "pairwise", kind: "raw" });
   const [arrangement, setArrangement] = useState<Arrangement>("uniform");
   const [n, setN] = useState<SizeFilter>("all");
@@ -156,6 +158,7 @@ function useSample(pair: PairKey) {
 }
 function PairMap({ pair, arrangement, corpus }: { pair: PairKey; arrangement: Arrangement; corpus: Corpus }) {
   const t = useT();
+  const describe = useMemo(() => describeIn(t), [t]);
   const samples = useSample(pair);
   return (
     <Load files={[samples]}>{(data) => {
@@ -209,6 +212,7 @@ function P1Results({ stats }: { stats: Step1Stats }) {
 /** The three lists of one intent: same removals, same distinct sentences, different copy counts. */
 function ArrangementStrips({ pair, corpus }: { pair: PairKey; corpus: Corpus }) {
   const t = useT();
+  const describe = useMemo(() => describeIn(t), [t]);
   const samples = useSample(pair);
   const [c, setC] = useState(0);
   const record = samples.status === "ready" ? samples.data.records.find((r) => r.t === pair.t && r.percent === pair.percent) : undefined;
@@ -226,8 +230,6 @@ function ArrangementStrips({ pair, corpus }: { pair: PairKey; corpus: Corpus }) 
         return {
           key: `${name}/${i}`, x: side + cell * ((i % columns) + 0.5), y: a * row + (side ? 22 : 42) + Math.floor(i / columns) * 24,
           r: gone ? 3 : many ? Math.min(3 + many * 0.5, cell * 0.42) : Math.min(2.8, cell * 0.25), shape: gone ? "cross" : "dot", tone: gone ? "gray" : many ? "ink" : "pale",
-          // The row title already gives the count, so crowded rows need no label on each mark.
-          ...(many && cell >= 22 ? { badge: `×${many}` } : {}),
           tip: { title: `${arrangementName(t, name)}, ${t("position", "位置")} ${i}`, rows: [{ label: t("Copies in the set", "集合中的份數"), value: gone ? t("removed", "已移除") : `×${many ?? 1}` }] },
         };
       });
@@ -235,7 +237,7 @@ function ArrangementStrips({ pair, corpus }: { pair: PairKey; corpus: Corpus }) 
     return { height: row * 3 + (side ? 8 : 0), dots, decoration: ARRANGEMENTS.map((name, a) => {
       // Replacements per intent are always a multiple of three, so every source in a row has the same count.
       const each = removed.length ? 1 + removed.length / (name === "uniform" ? removed.length : Number(name)) : 1;
-      return <text key={name} className="row-label" x={0} y={a * row + (side ? 22 : 14)} dy="0.35em">{arrangementName(t, name)} {t(`· ×${each} each`, `· 各 ×${each}`)}</text>;
+      return <text key={name} className="row-label" x={0} y={a * row + (side ? 22 : 14)} dy="0.35em">{arrangementName(t, name)} {name === "1" ? `· ×${each}` : t(`· ×${each} each`, `· 各 ×${each}`)}</text>;
     }) };
   }, [record, b, c, t]);
   return (
@@ -251,6 +253,7 @@ function ArrangementStrips({ pair, corpus }: { pair: PairKey; corpus: Corpus }) 
 
 function Concentration({ stats, corpus }: { stats: Step1Stats; corpus: Corpus }) {
   const t = useT();
+  const describe = useMemo(() => describeIn(t), [t]);
   const [lens, setLens] = useState<Lens>({ representation: "qwen4b", metric: "pairwise", kind: "raw" });
   const [arrangement, setArrangement] = useState<"3" | "1">("1");
   const [n, setN] = useState<SizeFilter>("all");

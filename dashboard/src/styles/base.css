@@ -119,6 +119,8 @@ td code { white-space: nowrap; }
 td code.wrap { display: block; min-width: 260px; white-space: normal; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
 caption { padding-bottom: 8px; color: var(--ink-2); text-align: left; }
+/* A table wider than the screen must not carry its caption out of view. */
+.table-scroll caption > span { position: sticky; left: 0; display: inline-block; max-width: min(100%, calc(100vw - 32px)); }
 th, td { padding: 8px 14px 8px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; font-weight: 400; }
 thead th { border-bottom-color: var(--ink); color: var(--ink-2); vertical-align: bottom; }
 .numeric { text-align: right; white-space: nowrap; }

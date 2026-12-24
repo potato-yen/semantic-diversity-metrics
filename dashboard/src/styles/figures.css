@@ -9,7 +9,7 @@ svg text { fill: var(--ink); font-size: 13px; }
 .row-label.on { fill: var(--ink); }
 .row-label { fill: var(--ink-2); font-size: 13px; }
 .tone-ink { --tone: var(--ink); } .tone-gray { --tone: var(--gray); } .tone-pale { --tone: var(--mid); }
-.tone-accent { --tone: var(--accent); } .tone-ghost { --tone: var(--gray); }
+.tone-accent { --tone: var(--accent); }
 .stroke { stroke: var(--tone); stroke-width: 2; fill: none; }
 .stroke.dashed { stroke-dasharray: 7 5; } .stroke.dotted { stroke-dasharray: 2 4; }
 .stroke.open { stroke-width: 1.6; }
@@ -30,16 +30,13 @@ svg text { fill: var(--ink); font-size: 13px; }
 @keyframes appear { from { fill: var(--line); stroke: var(--line); } }
 .dot.solid { fill: var(--tone); }
 .dot.open { fill: none; stroke: var(--tone); stroke-width: 1.4; }
-.dot.tone-ghost { stroke-dasharray: 2 2; }
-.badge { font-size: 11px; font-weight: 600; }
 .selected { fill: none; stroke: var(--ink); stroke-width: 1.5; }
 .cursor { fill: none; stroke: var(--accent); stroke-width: 2; }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 10px; padding: 0; list-style: none; color: var(--ink-2); font-size: 13px; }
 .legend li { display: flex; align-items: center; gap: 6px; }
 
-.panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3) 32px; }
-.panels.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.panels > * { min-width: 0; }
+.panels.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3) 32px; }
+.panels.two > * { min-width: 0; }
 .runner { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: var(--s2); }
 .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
 .progress { font-size: 14px; color: var(--ink-2); }
@@ -61,7 +58,7 @@ svg text { fill: var(--ink); font-size: 13px; }
 .block-side .buttons button { padding: 0 10px; font-size: 15px; }
 .block-side .claim { margin: 0; font-size: 14px; }
 .block-side .checks { flex-direction: column; margin: 0; }
-.block-side .checks legend { float: none; line-height: 1.6; }
+.block-side .checks legend { color: var(--ink-2); }
 .block-side .table-block, .block-figure > .table-block:first-child { margin-top: 0; }
 .block-row + .note { margin-top: 22px; }
 .block-figure h4 { margin: 0 0 4px; font-size: 14px; font-weight: 500; }
@@ -152,20 +149,19 @@ math { font-family: "STIX Two Math", "Cambria Math", math, serif; }
 
 /* Small charts need the full width before the side column can sit beside them. */
 @media (max-width: 1080px) { .block-row { grid-template-columns: minmax(0, 1fr); gap: 22px; } .block-side { max-width: 460px; } }
-@media (max-width: 1100px) { .panels { gap: var(--s3) 22px; } }
+@media (max-width: 1100px) { .panels.two { gap: var(--s3) 22px; } }
 @media (max-width: 760px) {
   .bench, .lab { grid-template-columns: minmax(0, 1fr); gap: 26px; }
-  .panels, .panels.two { grid-template-columns: minmax(0, 1fr); }
-  .buttons button { flex: 1 1 calc(50% - 8px); }
+  .panels.two { grid-template-columns: minmax(0, 1fr); }
+  .buttons button { flex: 1 1 auto; }
   .readout > div { grid-template-columns: minmax(0, 1fr) auto; }
   .readout .change { grid-column: 2; }
 }
 .sliders { display: grid; gap: 14px; }
 .checks { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: var(--s3) 0 12px; border: 0; font-size: 14px; }
 .over { stroke: var(--bg); stroke-width: 4px; paint-order: stroke; }
-.checks legend { float: left; margin-right: 20px; line-height: 32px; color: var(--ink-2); }
+.checks legend { color: var(--ink-2); }
 .checks label { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; }
 .checks input { width: 17px; height: 17px; accent-color: var(--ink); }
 h3.part { margin: var(--s4) 0 10px; font-size: 20px; }
-.claim p + p { margin-top: 8px; }
 @media (max-width: 560px) { .multiples { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 10px; } .multiples.roomy { grid-template-columns: minmax(0, 1fr); } }
