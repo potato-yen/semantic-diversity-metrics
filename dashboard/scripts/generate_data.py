@@ -29,7 +29,7 @@ PUBLIC = ROOT / "dashboard/public/data"
 CORPUS = "dashboard/source/clinc150-corpus.json"
 REPOSITORY = "https://github.com/potato-yen/semantic-diversity-metrics"
 # Research commit the site describes. Update it together with the sources, never to HEAD.
-REVISION = "b2479dc87e0465f24817f882088dee5f884c7dee"
+REVISION = "2b050bca2a5ab8997f88e9beac2855334ffc19c1"
 
 # Verification state of each scored package. A record is pinned by hash, so an updated record
 # stops the build until a person has read it and changed the status here.
@@ -47,7 +47,7 @@ RECORD_HASHES = {
     RECORDS + "course.md": "16567062e27f62dcac8bf256eafed970cba09a12225df15993a1ed9cd69928e1",
     RECORDS + "step1.md": "bcc64df967b705ece03785dc89404fc495797679d1ad5e1f6a3e4f27e8d598ee",
     RECORDS + "step2.md": "42f3d8ffa12d7eef14cd1b5bfb5951554416e65f6ac55d25a6ae7e0eef9b1184",
-    RECORDS + "step3.md": "92358e3a87cebe6768e0bdf184c3fb5fd7c97073ab335a891028bbb75aad2927",
+    RECORDS + "step3.md": "8834f2630831c8554f5e02403ea87a226a318795083d1583b11058fad2ef1395",
 }
 RUNS = {
     "course": "outputs/followup/course/run.json",

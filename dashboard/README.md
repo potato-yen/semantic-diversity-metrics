@@ -35,7 +35,7 @@ npx playwright install chromium webkit && npm run test:e2e
 | `source/clinc150-corpus.json` | 意圖、清洗後句數與每個意圖三句例句 |
 | `src/data/contracts.ts` | 每個 JSON 的型別與單位 |
 
-- 目前對應研究版本 `b2479dc`。各來源的 SHA-256 列於 `public/data/manifest.json`。
+- 目前對應研究版本 `2b050bc`。各來源的 SHA-256 列於 `public/data/manifest.json`。
 - 機率一律為 0–1，名稱以 `Pp` 結尾者為百分點。`delta` 一律為污染減乾淨，或集中減均勻。
 - 缺列、重複、錯誤配對、單位或正負號不符時，生成器會停止，不會更動已有的 JSON。
 

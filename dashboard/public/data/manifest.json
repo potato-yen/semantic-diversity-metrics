@@ -2,7 +2,7 @@
  "schema": "manifest@1",
  "schemaVersion": 1,
  "repository": "https://github.com/potato-yen/semantic-diversity-metrics",
- "sourceRevision": "b2479dc87e0465f24817f882088dee5f884c7dee",
+ "sourceRevision": "2b050bca2a5ab8997f88e9beac2855334ffc19c1",
  "status": {
   "course": {
    "scored": true,
@@ -162,7 +162,7 @@
   "docs/followup/verification/course.md": "16567062e27f62dcac8bf256eafed970cba09a12225df15993a1ed9cd69928e1",
   "docs/followup/verification/step1.md": "bcc64df967b705ece03785dc89404fc495797679d1ad5e1f6a3e4f27e8d598ee",
   "docs/followup/verification/step2.md": "42f3d8ffa12d7eef14cd1b5bfb5951554416e65f6ac55d25a6ae7e0eef9b1184",
-  "docs/followup/verification/step3.md": "92358e3a87cebe6768e0bdf184c3fb5fd7c97073ab335a891028bbb75aad2927",
+  "docs/followup/verification/step3.md": "8834f2630831c8554f5e02403ea87a226a318795083d1583b11058fad2ef1395",
   "outputs/extension-4b/samples.jsonl": "17ab977ae67b4c33449b1a09430971d83b0209164713409eb611ef2dcc4abf3a",
   "outputs/followup/E1/totals.csv": "ccc51b4e7aaa34536226fc1f26111b33958ad78275238d21e6223855ca506a8d",
   "outputs/followup/E2/summary.csv": "3d0a83d2ac25b64ea5a0ca1305c04d7a6dbf0cb63329322f521fec0386f1ba4d",
