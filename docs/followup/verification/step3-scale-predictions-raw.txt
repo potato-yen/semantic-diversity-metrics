@@ -1,0 +1,314 @@
+Independent verification raw log: Step 3 experiments 2 and 3B sample lists and predictions
+Date (UTC): 2026-12-24
+Worktree commit: 3786e52cecf15ccc22d4c580536bc099044e0ffd (branch step3-formula)
+Paths anonymized: $REPO (read-only repo), $DATA_ROOT ($REPO/data), $SNAPSHOT_DIR (scratch), $CLONE (throwaway clone), <WORKTREE> (worktree root).
+
+========================================================================
+ENVIRONMENT
+========================================================================
+Python: 3.12.13 (Clang 22.1.3, macOS-27.3-arm64-arm-64bit, 8 logical CPUs)
+Packages: numpy 2.5.5, scipy 1.18.1, scikit-learn 1.10.0, pandas 3.1.2, torch 2.15.0, transformers 4.57.6, sentence-transformers 5.7.0
+
+========================================================================
+PRE-RUN CACHE SHA-256 (16 cache files + clean.jsonl)
+========================================================================
+$ shasum -a 256 $DATA_ROOT/followup/clinc150-fp32/{minilm,bge,qwen06b,qwen4b}/{row_ids.json,vectors.npy} \
+                $DATA_ROOT/followup/wos-fp32/{minilm,bge,qwen06b,qwen4b}/{row_ids.json,vectors.npy} \
+                $DATA_ROOT/processed/clean.jsonl
+Exit code: 0
+e98df3d93cc028a6101a6785d461bd89bbce6e71fedf50b15ab1e338e11f386d  $DATA_ROOT/followup/clinc150-fp32/minilm/row_ids.json
+fbb26b2107e82410c970b9f3d643e84ee744bf99cddc4ee7fad30a922391792e  $DATA_ROOT/followup/clinc150-fp32/minilm/vectors.npy
+e98df3d93cc028a6101a6785d461bd89bbce6e71fedf50b15ab1e338e11f386d  $DATA_ROOT/followup/clinc150-fp32/bge/row_ids.json
+7a87857068309e55e60eacc5278fec80817d2c56e62fb10a44e1e9f0c971fcdd  $DATA_ROOT/followup/clinc150-fp32/bge/vectors.npy
+e98df3d93cc028a6101a6785d461bd89bbce6e71fedf50b15ab1e338e11f386d  $DATA_ROOT/followup/clinc150-fp32/qwen06b/row_ids.json
+d5e249eb5c5117a9e884c9d9b279876b4ffc311d23a0fc7e882b5abf33574204  $DATA_ROOT/followup/clinc150-fp32/qwen06b/vectors.npy
+e98df3d93cc028a6101a6785d461bd89bbce6e71fedf50b15ab1e338e11f386d  $DATA_ROOT/followup/clinc150-fp32/qwen4b/row_ids.json
+50de840ef69f19cad013659e2a277811ad87c612cd5ffb13d7bc75cb198e679d  $DATA_ROOT/followup/clinc150-fp32/qwen4b/vectors.npy
+e25be8349304a718350b292a4e702b5e32d610195aaa58b0d5eb9536cac7bbd5  $DATA_ROOT/followup/wos-fp32/minilm/row_ids.json
+89970607aa36d7c1cc80c1dd1ae61b77dab1912010c605bd56a5d52828414d35  $DATA_ROOT/followup/wos-fp32/minilm/vectors.npy
+e25be8349304a718350b292a4e702b5e32d610195aaa58b0d5eb9536cac7bbd5  $DATA_ROOT/followup/wos-fp32/bge/row_ids.json
+d393bd36bf07a56b95f4251ea66f5e6556df0a7d4917025b354d5a5f05de7b19  $DATA_ROOT/followup/wos-fp32/bge/vectors.npy
+e25be8349304a718350b292a4e702b5e32d610195aaa58b0d5eb9536cac7bbd5  $DATA_ROOT/followup/wos-fp32/qwen06b/row_ids.json
+8066337c0b9b151f4079fee23bf0a10edd8b3124c1294a9ffab790efd2e109a4  $DATA_ROOT/followup/wos-fp32/qwen06b/vectors.npy
+e25be8349304a718350b292a4e702b5e32d610195aaa58b0d5eb9536cac7bbd5  $DATA_ROOT/followup/wos-fp32/qwen4b/row_ids.json
+ea4d08c8100c95ac6d457f3988502796300f06b1e771fc5f1cbed427d1474f1d  $DATA_ROOT/followup/wos-fp32/qwen4b/vectors.npy
+5e5ddc10a7c706256a257ba068f8cf62038f04e01b620f8a454f57fd405a0f37  $DATA_ROOT/processed/clean.jsonl
+
+========================================================================
+PART A + PART B.1 (CLEAN-ROOM GENERATE + SHA-256 SNAPSHOT BEFORE OPENING predictions.csv)
+========================================================================
+$ uv run --frozen python docs/followup/verification/step3_scale_predictions.py \
+    --worktree . --data-root $DATA_ROOT --snapshot-dir $SNAPSHOT_DIR --mode generate
+Exit code: 0
+Duration: 45s (script elapsed_seconds: 38.649)
+{
+  "mode": "generate",
+  "part_a": {
+    "populations": {
+      "clinc150_rows": 22491,
+      "clinc150_domains": 10,
+      "clinc150_intents": 150,
+      "wos_eligible_rows": 20917,
+      "wos_quota70_y": 95,
+      "wos_quota70_by_domain": [15, 14, 19, 9, 11, 18, 9],
+      "wos_quota100_y": 81,
+      "wos_quota100_by_domain": [15, 14, 17, 9, 11, 7, 8]
+    },
+    "replays": [
+      {"name": "exp2_clinc150", "bases": 100, "replay_mismatches": 0, "invariant_errors": 0, "first_errors": []},
+      {"name": "exp2_wos", "bases": 100, "replay_mismatches": 0, "invariant_errors": 0, "first_errors": []},
+      {"name": "exp3b_wos", "bases": 100, "replay_mismatches": 0, "invariant_errors": 0, "first_errors": []}
+    ],
+    "overlaps": [
+      {"file": "overlap.csv", "rows": 7, "mismatches": 0, "max_float_diff": 0.0},
+      {"file": "overlap.csv", "rows": 1, "mismatches": 0, "max_float_diff": 0.0}
+    ]
+  },
+  "part_b_snapshot": {
+    "exp2_snapshot_sha256": "5d900f8092893bbe7bb6d6bf6be23ef214f1762dfced06795ce34913b8d37ea3",
+    "exp3b_snapshot_sha256": "9ef3a6ad6b6fa20f61f9ba78b33e799c7fe3fce086e6162a5ef9c4d275bed115"
+  },
+  "elapsed_seconds": 38.649
+}
+
+========================================================================
+PART B.2, B.3, B.4 (COMPARE SNAPSHOT VS FROZEN predictions.csv, ISOLATION, DEFECTS)
+========================================================================
+$ uv run --frozen python docs/followup/verification/step3_scale_predictions.py \
+    --worktree . --data-root $DATA_ROOT --snapshot-dir $SNAPSHOT_DIR --mode compare
+Exit code: 0
+Duration: 6s (script elapsed_seconds: 5.841)
+{
+  "mode": "compare",
+  "part_b_snapshot_verified": {
+    "exp2_snapshot_sha256": "5d900f8092893bbe7bb6d6bf6be23ef214f1762dfced06795ce34913b8d37ea3",
+    "exp3b_snapshot_sha256": "9ef3a6ad6b6fa20f61f9ba78b33e799c7fe3fce086e6162a5ef9c4d275bed115"
+  },
+  "part_b_compare": [
+    {
+      "label": "exp2",
+      "frozen_columns": ["dataset", "n", "setting", "representation", "t", "percent", "d_w", "s_plus", "predicted"],
+      "frozen_row_count": 21000,
+      "own_row_count": 21000,
+      "duplicate_frozen_keys": 0,
+      "missing_in_frozen": 0,
+      "extra_in_frozen": 0,
+      "exact_order_match_with_own_default_order": true,
+      "first_3_frozen_keys": [
+        "('clinc150', 600, 'fixed', 'tfidf', 0, 10)",
+        "('clinc150', 600, 'fixed', 'tfidf', 0, 30)",
+        "('clinc150', 600, 'fixed', 'tfidf', 0, 50)"
+      ],
+      "max_abs_diff": {
+        "d_w": 2.220446049250313e-16,
+        "s_plus": 2.0816681711721685e-17,
+        "predicted": 4.163336342344337e-16
+      },
+      "max_diff_over_tol": {
+        "d_w": 2.4438440097712114e-08,
+        "s_plus": 7.800623673421848e-08,
+        "predicted": 4.571269261018617e-07
+      },
+      "exceed_tolerance_count": {"d_w": 0, "s_plus": 0, "predicted": 0},
+      "fixed_vs_growing_n600_pairs": 3000,
+      "fixed_vs_growing_n600_own_max_diff": 0.0,
+      "fixed_vs_growing_n600_frozen_max_diff": 0.0
+    },
+    {
+      "label": "exp3b",
+      "frozen_columns": ["dataset", "n", "per_class", "representation", "t", "percent", "d_w", "s_plus", "predicted"],
+      "frozen_row_count": 4500,
+      "own_row_count": 4500,
+      "duplicate_frozen_keys": 0,
+      "missing_in_frozen": 0,
+      "extra_in_frozen": 0,
+      "exact_order_match_with_own_default_order": true,
+      "first_3_frozen_keys": [
+        "('wos', 600, 10, 'tfidf', 0, 10)",
+        "('wos', 600, 10, 'tfidf', 0, 30)",
+        "('wos', 600, 10, 'tfidf', 0, 50)"
+      ],
+      "max_abs_diff": {
+        "d_w": 2.220446049250313e-16,
+        "s_plus": 2.0816681711721685e-17,
+        "predicted": 4.0245584642661925e-16
+      },
+      "max_diff_over_tol": {
+        "d_w": 2.436060470994017e-08,
+        "s_plus": 9.315170897635857e-08,
+        "predicted": 3.942639121471381e-07
+      },
+      "exceed_tolerance_count": {"d_w": 0, "s_plus": 0, "predicted": 0}
+    }
+  ],
+  "part_b_isolation": {
+    "representations": ["minilm", "bge"],
+    "datasets": ["clinc150 (exp2)", "wos (exp2)", "wos (exp3b)"],
+    "bases_per_dataset": 100,
+    "total_calibrations_checked": 3400,
+    "bitwise_mismatches": 0
+  },
+  "part_b_defects": [
+    {"defect": "wrong_seed (600001 vs 600000 on exp2 clinc t=0)", "caught": true},
+    {"defect": "one_swapped_calibration_id (exp2 clinc minilm t=0 n=600)", "caught": true, "max_diff": 0.013591059672779293},
+    {"defect": "last_instead_of_first_c (exp3b wos minilm t=0 c=10)", "caught": true, "max_diff": 0.011401224583578284},
+    {"defect": "(N-1)/N_omitted (s_minus vs s_plus on exp2 clinc minilm t=0 n=600)", "caught": true, "s_plus_diff": 0.00026531583723992183, "pred_30_diff": 0.0011742123521492065},
+    {"defect": "wrong_target_n (1200 vs 600 on exp2 clinc minilm t=0)", "caught": true, "max_pred_diff": 0.04390638601176344}
+  ],
+  "elapsed_seconds": 5.841
+}
+
+========================================================================
+PART C.1 (CLEAN CLONE REPRODUCTION AT c2673ea)
+========================================================================
+$ git clone --no-local --branch step3-formula $REPO $CLONE
+$ cd $CLONE && git checkout -B step3-formula c2673ea
+$ mkdir -p data/followup && ln -s $DATA_ROOT/{raw,processed} data/ && ln -s $DATA_ROOT/followup/{wos,clinc150-fp32,wos-fp32} data/followup/
+$ uv sync --locked
+$ uv run --frozen python -m diversity.followup.step3_scale sample
+$ git add outputs/followup/step3/exp2-samples outputs/followup/step3/exp3b-samples
+$ git -c user.name="Verifier" -c user.email="<local-placeholder>" commit -m "Reproduce step3 scale sample lists"
+$ uv run --frozen python -m diversity.followup.step3_scale predict
+Exit code: 0
+Duration: 36s
+
+Byte-for-byte comparison (cmp -s vs worktree at 3786e52):
+IDENTICAL: outputs/followup/step3/exp2-samples/clinc150-validation.jsonl
+IDENTICAL: outputs/followup/step3/exp2-samples/clinc150-calibration.jsonl
+IDENTICAL: outputs/followup/step3/exp2-samples/wos-validation.jsonl
+IDENTICAL: outputs/followup/step3/exp2-samples/wos-calibration.jsonl
+IDENTICAL: outputs/followup/step3/exp2-samples/overlap.csv
+IDENTICAL: outputs/followup/step3/exp3b-samples/validation.jsonl
+IDENTICAL: outputs/followup/step3/exp3b-samples/calibration.jsonl
+IDENTICAL: outputs/followup/step3/exp3b-samples/overlap.csv
+IDENTICAL: outputs/followup/step3/exp2-predictions/predictions.csv
+IDENTICAL: outputs/followup/step3/exp3b-predictions/predictions.csv
+
+run.json field-by-field comparison:
+--- outputs/followup/step3/exp2-samples/run.json ---
+  EQUAL: command, environment, git_commit, input_sha256, seed, seed_note, settings, stage
+  DIFF: started_utc (repro=2026-12-24T13:50:15.650228+00:00 vs frozen=2026-12-24T13:42:46.270886+00:00)
+  DIFF: seconds (repro=2.0502462920267135 vs frozen=2.1291066250414588)
+  DIFF: peak_rss_bytes (repro=339116032 vs frozen=307789824)
+--- outputs/followup/step3/exp3b-samples/run.json ---
+  EQUAL: command, environment, git_commit, input_sha256, seed, seed_note, settings, stage
+  DIFF: started_utc (repro=2026-12-24T13:50:15.650228+00:00 vs frozen=2026-12-24T13:42:46.270886+00:00)
+  DIFF: seconds (repro=0.2164393329876475 vs frozen=0.25112833303865045)
+  DIFF: peak_rss_bytes (repro=339116032 vs frozen=307789824)
+--- outputs/followup/step3/exp2-predictions/run.json ---
+  EQUAL: command, environment, seed, seed_note, settings, stage
+  DIFF: git_commit (repro=3a40808e751dbdbaf374e33e22cc2a685f6b66c7 vs frozen=a438d6c87fe016ba91fe087852e5f8f3417833ac)
+  DIFF: stage_commits (repro local samples commit 3a40808... vs frozen a438d6c...)
+  DIFF: input_sha256 (13/15 keys equal; only exp2-samples/run.json and exp2-samples/SHA256SUMS differ due to runtime metadata)
+  DIFF: started_utc (repro=2026-12-24T13:50:18.964366+00:00 vs frozen=2026-12-24T13:42:52.910764+00:00)
+  DIFF: seconds (repro=0.948167624999769 vs frozen=0.9432006669812836)
+  DIFF: peak_rss_bytes (repro=1927741440 vs frozen=1883439104)
+--- outputs/followup/step3/exp3b-predictions/run.json ---
+  EQUAL: command, environment, seed, seed_note, settings, stage
+  DIFF: git_commit (repro=3a40808e751dbdbaf374e33e22cc2a685f6b66c7 vs frozen=a438d6c87fe016ba91fe087852e5f8f3417833ac)
+  DIFF: stage_commits (repro local samples commit 3a40808... vs frozen a438d6c...)
+  DIFF: input_sha256 (9/11 keys equal; only exp3b-samples/run.json and exp3b-samples/SHA256SUMS differ due to runtime metadata)
+  DIFF: started_utc (repro=2026-12-24T13:50:18.964366+00:00 vs frozen=2026-12-24T13:42:52.910764+00:00)
+  DIFF: seconds (repro=0.20517270802520216 vs frozen=0.20454949996201321)
+  DIFF: peak_rss_bytes (repro=1928331264 vs frozen=1883439104)
+
+========================================================================
+PART C.2 (UNIT TESTS AT 3786e52)
+========================================================================
+$ uv run --frozen python -m unittest discover -s tests -v
+Exit code: 0
+Ran 122 tests in 2.152s
+OK
+
+========================================================================
+PART C.3 (GIT HISTORY, FREEZE, NO RESULTS/VECTORS/TEXT, SHA256SUMS)
+========================================================================
+$ git log --oneline a307bee^..3786e52
+Exit code: 0
+3786e52 data(followup): freeze all step 3 experiment 2 and 3B predictions before scoring
+a438d6c data(followup): freeze step 3 experiment 2 and 3B bases and splits, IDs only
+c2673ea feat(followup): add step 3 experiment 2 and 3B sampling, prediction and gated scoring with tests
+bc55377 docs(followup): note why 3B runs and fix step 3 scale interfaces before any sampling
+a307bee docs(followup): record independent verification of step 3 experiments 1 and 3A
+
+$ git diff --name-status a307bee..3786e52
+Exit code: 0
+M	.gitignore
+A	diversity/followup/step3_scale.py
+M	docs/followup/protocol-step3.md
+A	outputs/followup/step3/exp2-predictions/SHA256SUMS
+A	outputs/followup/step3/exp2-predictions/predictions.csv
+A	outputs/followup/step3/exp2-predictions/run.json
+A	outputs/followup/step3/exp2-samples/SHA256SUMS
+A	outputs/followup/step3/exp2-samples/clinc150-calibration.jsonl
+A	outputs/followup/step3/exp2-samples/clinc150-validation.jsonl
+A	outputs/followup/step3/exp2-samples/overlap.csv
+A	outputs/followup/step3/exp2-samples/run.json
+A	outputs/followup/step3/exp2-samples/wos-calibration.jsonl
+A	outputs/followup/step3/exp2-samples/wos-validation.jsonl
+A	outputs/followup/step3/exp3b-predictions/SHA256SUMS
+A	outputs/followup/step3/exp3b-predictions/predictions.csv
+A	outputs/followup/step3/exp3b-predictions/run.json
+A	outputs/followup/step3/exp3b-samples/SHA256SUMS
+A	outputs/followup/step3/exp3b-samples/calibration.jsonl
+A	outputs/followup/step3/exp3b-samples/overlap.csv
+A	outputs/followup/step3/exp3b-samples/run.json
+A	outputs/followup/step3/exp3b-samples/validation.jsonl
+A	tests/test_step3_scale.py
+
+$ git ls-tree -r --name-only 3786e52 | grep -E 'exp2-results|exp3b-results|raw/|\.npy$|clean\.jsonl|WebOfScience'
+Exit code: 1 (no matches)
+
+JSONL key audit across all 6 sample files:
+top_keys = ['classes', 'seed', 't']
+cls_keys = ['domain', 'ids', 'label']
+(No abstract or sentence text fields present.)
+
+$ shasum -a 256 -c SHA256SUMS (in exp1, exp3a, exp2-samples, exp3b-samples, exp2-predictions, exp3b-predictions)
+Exit code: 0
+exp1: 5/5 OK
+exp3a: 4/4 OK
+exp2-samples: 6/6 OK
+exp3b-samples: 4/4 OK
+exp2-predictions: 2/2 OK
+exp3b-predictions: 2/2 OK
+
+========================================================================
+PART C.4 (SCORE REFUSAL CHECK WITHOUT --confirmed)
+========================================================================
+$ uv run --frozen python -m diversity.followup.step3_scale score
+Exit code: 1
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "<WORKTREE>/diversity/followup/step3_scale.py", line 745, in <module>
+    main()
+  File "<WORKTREE>/diversity/followup/step3_scale.py", line 739, in main
+    score(arguments.confirmed)
+  File "<WORKTREE>/diversity/followup/step3_scale.py", line 648, in score
+    raise ValueError("Scoring needs --confirmed after the researcher has confirmed the predictions")
+ValueError: Scoring needs --confirmed after the researcher has confirmed the predictions
+
+========================================================================
+PART C.5 (POST-RUN CACHE SHA-256 — ALL 16 FILES IDENTICAL TO PRE-RUN)
+========================================================================
+$ shasum -a 256 $DATA_ROOT/followup/clinc150-fp32/{minilm,bge,qwen06b,qwen4b}/{row_ids.json,vectors.npy} \
+                $DATA_ROOT/followup/wos-fp32/{minilm,bge,qwen06b,qwen4b}/{row_ids.json,vectors.npy}
+Exit code: 0
+e98df3d93cc028a6101a6785d461bd89bbce6e71fedf50b15ab1e338e11f386d  $DATA_ROOT/followup/clinc150-fp32/minilm/row_ids.json
+fbb26b2107e82410c970b9f3d643e84ee744bf99cddc4ee7fad30a922391792e  $DATA_ROOT/followup/clinc150-fp32/minilm/vectors.npy
+e98df3d93cc028a6101a6785d461bd89bbce6e71fedf50b15ab1e338e11f386d  $DATA_ROOT/followup/clinc150-fp32/bge/row_ids.json
+7a87857068309e55e60eacc5278fec80817d2c56e62fb10a44e1e9f0c971fcdd  $DATA_ROOT/followup/clinc150-fp32/bge/vectors.npy
+e98df3d93cc028a6101a6785d461bd89bbce6e71fedf50b15ab1e338e11f386d  $DATA_ROOT/followup/clinc150-fp32/qwen06b/row_ids.json
+d5e249eb5c5117a9e884c9d9b279876b4ffc311d23a0fc7e882b5abf33574204  $DATA_ROOT/followup/clinc150-fp32/qwen06b/vectors.npy
+e98df3d93cc028a6101a6785d461bd89bbce6e71fedf50b15ab1e338e11f386d  $DATA_ROOT/followup/clinc150-fp32/qwen4b/row_ids.json
+50de840ef69f19cad013659e2a277811ad87c612cd5ffb13d7bc75cb198e679d  $DATA_ROOT/followup/clinc150-fp32/qwen4b/vectors.npy
+e25be8349304a718350b292a4e702b5e32d610195aaa58b0d5eb9536cac7bbd5  $DATA_ROOT/followup/wos-fp32/minilm/row_ids.json
+89970607aa36d7c1cc80c1dd1ae61b77dab1912010c605bd56a5d52828414d35  $DATA_ROOT/followup/wos-fp32/minilm/vectors.npy
+e25be8349304a718350b292a4e702b5e32d610195aaa58b0d5eb9536cac7bbd5  $DATA_ROOT/followup/wos-fp32/bge/row_ids.json
+d393bd36bf07a56b95f4251ea66f5e6556df0a7d4917025b354d5a5f05de7b19  $DATA_ROOT/followup/wos-fp32/bge/vectors.npy
+e25be8349304a718350b292a4e702b5e32d610195aaa58b0d5eb9536cac7bbd5  $DATA_ROOT/followup/wos-fp32/qwen06b/row_ids.json
+8066337c0b9b151f4079fee23bf0a10edd8b3124c1294a9ffab790efd2e109a4  $DATA_ROOT/followup/wos-fp32/qwen06b/vectors.npy
+e25be8349304a718350b292a4e702b5e32d610195aaa58b0d5eb9536cac7bbd5  $DATA_ROOT/followup/wos-fp32/qwen4b/row_ids.json
+ea4d08c8100c95ac6d457f3988502796300f06b1e771fc5f1cbed427d1474f1d  $DATA_ROOT/followup/wos-fp32/qwen4b/vectors.npy
+Diff pre vs post: 0 differences across all 16 files.

@@ -1,0 +1,234 @@
+# Independent Verification Raw Log: Step 3 Experiments 2 and 3B Official Scoring Run
+# Paths sanitized: <REPO> (read-only main repository), <WORKTREE> (step3-formula worktree), <SCRATCH> (verifier scratch directory).
+# No sentence or abstract text, no personal paths, no email addresses.
+
+================================================================================
+1. ENVIRONMENT
+================================================================================
+OS: macOS (Darwin 27.3.0 arm64)
+CPU: Apple M1 (8 logical CPUs)
+Memory: 16 GiB (17,179,869,184 bytes)
+Python: 3.12.13 (via uv sync --locked)
+Packages: numpy 2.5.5, scipy 1.18.1, scikit-learn 1.10.0, pandas 3.1.2
+
+Command: uv sync --locked
+Output:
+Resolved 63 packages in 16ms
+Installed 42 packages in 1.04s
+Exit code: 0
+
+================================================================================
+2. BLIND RECOMPUTATION — ATTEMPT 1 (INTERRUPTED, NO SNAPSHOT SAVED)
+================================================================================
+Note: Attempt 1 was launched as a harness background task (workers=4,
+VECLIB_MAXIMUM_THREADS=2 OPENBLAS_NUM_THREADS=2, caffeinate -i) and was killed
+at 2026-12-25 00:19:11 +08:00 when the turn ended and the session closed.
+Completed before interruption:
+  [exp2-clinc150 n=600]  100/100 done in 84.3s  (peak RSS 1.98 GiB)
+  [exp2-clinc150 n=1200] 100/100 done in 197.2s (peak RSS 1.98 GiB)
+  [exp2-clinc150 n=2400] 100/100 done in 367.0s (peak RSS 1.98 GiB)
+  [exp2-clinc150 n=4500] 100/100 done in 710.3s (peak RSS 2.08 GiB)
+  [exp2-wos n=600]       100/100 done in 110.0s (peak RSS 2.13 GiB)
+  [exp2-wos n=1200]      100/100 done in 248.0s (peak RSS 2.20 GiB)
+  [exp2-wos n=2400]      in progress when terminated; exp3b-wos not started.
+No snapshot was written. Official exp2-results/ and exp3b-results/ remained unopened.
+Exit status: terminated (session closed on turn end).
+
+================================================================================
+3. BLIND RECOMPUTATION — ATTEMPT 2 (DETACHED WITH CHECKPOINTS, COMPLETED)
+================================================================================
+Algorithm: norm-of-weighted-sum scoring route
+  pairwise(w) = (n - ||sum_i w_i x_i||^2 / n) / (n - 1)
+  clean = pairwise(1), drop = clean - pairwise(w), tol = 1e-10 + 1e-8 * |clean|
+  Single RNG stream per cell: default_rng(seed).random((10000, G, 60)) in 20 batches of 500.
+  Validation parameters: within-class d_w from 60x60 blocks; s_plus from a_i^+ = 1 - <x_i, sum_j x_j>/n.
+  All 12,000 cells (120,000,000 draws across 5 representations). Blind: exp2-results/ and exp3b-results/ unopened.
+
+Command (launched detached with start_new_session=True, VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1):
+caffeinate -i .venv/bin/python <SCRATCH>/blind_compute.py \
+  --repo <REPO> --worktree <WORKTREE> \
+  --snapshot-out <SCRATCH>/blind_snapshot.npz \
+  --summary-out <SCRATCH>/blind_summary.json \
+  --ckpt-dir <SCRATCH>/checkpoints --workers 6
+
+Output:
+Blind recomputation started. workers=6
+Loading CLINC150 vectors + fitting TF-IDF...
+[exp2-clinc150] level a=0 (k=2, n=600) starting across 100 bases (6 workers)...
+  [exp2-clinc150 n=600] 25/100 done in 28.0s (peak RSS 2.12 GiB)
+  [exp2-clinc150 n=600] 50/100 done in 51.3s (peak RSS 2.12 GiB)
+  [exp2-clinc150 n=600] 75/100 done in 74.8s (peak RSS 2.12 GiB)
+  [exp2-clinc150 n=600] 100/100 done in 96.3s (peak RSS 2.12 GiB)
+  [exp2-clinc150 n=600] checkpoint saved: exp2-clinc150_a0_n600.npz
+[exp2-clinc150] level a=1 (k=4, n=1200) starting across 100 bases (6 workers)...
+  [exp2-clinc150 n=1200] 25/100 done in 64.1s (peak RSS 2.12 GiB)
+  [exp2-clinc150 n=1200] 50/100 done in 113.6s (peak RSS 2.12 GiB)
+  [exp2-clinc150 n=1200] 75/100 done in 165.2s (peak RSS 2.12 GiB)
+  [exp2-clinc150 n=1200] 100/100 done in 211.2s (peak RSS 2.12 GiB)
+  [exp2-clinc150 n=1200] checkpoint saved: exp2-clinc150_a1_n1200.npz
+[exp2-clinc150] level a=2 (k=8, n=2400) starting across 100 bases (6 workers)...
+  [exp2-clinc150 n=2400] 25/100 done in 97.6s (peak RSS 2.12 GiB)
+  [exp2-clinc150 n=2400] 50/100 done in 188.3s (peak RSS 2.12 GiB)
+  [exp2-clinc150 n=2400] 75/100 done in 274.8s (peak RSS 2.12 GiB)
+  [exp2-clinc150 n=2400] 100/100 done in 354.2s (peak RSS 2.12 GiB)
+  [exp2-clinc150 n=2400] checkpoint saved: exp2-clinc150_a2_n2400.npz
+[exp2-clinc150] level a=3 (k=15, n=4500) starting across 100 bases (6 workers)...
+  [exp2-clinc150 n=4500] 25/100 done in 216.6s (peak RSS 2.99 GiB)
+  [exp2-clinc150 n=4500] 50/100 done in 394.9s (peak RSS 2.99 GiB)
+  [exp2-clinc150 n=4500] 75/100 done in 577.0s (peak RSS 2.99 GiB)
+  [exp2-clinc150 n=4500] 100/100 done in 735.7s (peak RSS 2.99 GiB)
+  [exp2-clinc150 n=4500] checkpoint saved: exp2-clinc150_a3_n4500.npz
+Loading WOS vectors + fitting TF-IDF...
+[exp2-wos] level a=0 (k=2, n=600) starting across 100 bases (6 workers)...
+  [exp2-wos n=600] 25/100 done in 32.4s (peak RSS 2.99 GiB)
+  [exp2-wos n=600] 50/100 done in 61.9s (peak RSS 2.99 GiB)
+  [exp2-wos n=600] 75/100 done in 92.0s (peak RSS 2.99 GiB)
+  [exp2-wos n=600] 100/100 done in 117.6s (peak RSS 2.99 GiB)
+  [exp2-wos n=600] checkpoint saved: exp2-wos_a0_n600.npz
+[exp2-wos] level a=1 (k=4, n=1200) starting across 100 bases (6 workers)...
+  [exp2-wos n=1200] 25/100 done in 80.1s (peak RSS 2.99 GiB)
+  [exp2-wos n=1200] 50/100 done in 143.5s (peak RSS 2.99 GiB)
+  [exp2-wos n=1200] 75/100 done in 217.9s (peak RSS 2.99 GiB)
+  [exp2-wos n=1200] 100/100 done in 284.4s (peak RSS 2.99 GiB)
+  [exp2-wos n=1200] checkpoint saved: exp2-wos_a1_n1200.npz
+[exp2-wos] level a=2 (k=8, n=2400) starting across 100 bases (6 workers)...
+  [exp2-wos n=2400] 25/100 done in 170.4s (peak RSS 3.12 GiB)
+  [exp2-wos n=2400] 50/100 done in 297.2s (peak RSS 3.25 GiB)
+  [exp2-wos n=2400] 75/100 done in 415.9s (peak RSS 3.25 GiB)
+  [exp2-wos n=2400] 100/100 done in 531.7s (peak RSS 3.25 GiB)
+  [exp2-wos n=2400] checkpoint saved: exp2-wos_a2_n2400.npz
+[exp3b-wos] level a=0 (k=2, n=600) starting across 100 bases (6 workers)...
+  [exp3b-wos n=600] 25/100 done in 34.2s (peak RSS 3.25 GiB)
+  [exp3b-wos n=600] 50/100 done in 65.1s (peak RSS 3.25 GiB)
+  [exp3b-wos n=600] 75/100 done in 94.1s (peak RSS 3.25 GiB)
+  [exp3b-wos n=600] 100/100 done in 120.0s (peak RSS 3.25 GiB)
+  [exp3b-wos n=600] checkpoint saved: exp3b-wos_a0_n600.npz
+DONE in 2453.3s, peak RSS 3.25 GiB
+SNAPSHOT_SHA256=ce984032dcdacbbaa20f216efe3d55e0eb46ee6f38cb51cf3d675a2a8455e905
+SUMMARY_SHA256=9344139917eeab66312540bf2bca10e8be005c3a5fd9312977e3bd0ee689005b
+Exit code: 0
+
+Command: shasum -a 256 <SCRATCH>/blind_snapshot.npz <SCRATCH>/blind_summary.json
+Output:
+ce984032dcdacbbaa20f216efe3d55e0eb46ee6f38cb51cf3d675a2a8455e905  <SCRATCH>/blind_snapshot.npz
+9344139917eeab66312540bf2bca10e8be005c3a5fd9312977e3bd0ee689005b  <SCRATCH>/blind_summary.json
+Exit code: 0
+
+================================================================================
+4. VERIFICATION AGAINST OFFICIAL RESULTS (ITEMS A-D, F-H)
+================================================================================
+Command:
+uv run python docs/followup/verification/step3_scale_scoring.py \
+  --repo <REPO> --worktree <WORKTREE> \
+  --snapshot <SCRATCH>/blind_snapshot.npz --mode verify
+
+Output:
+=== BLIND SNAPSHOT ===
+snapshot_sha256=ce984032dcdacbbaa20f216efe3d55e0eb46ee6f38cb51cf3d675a2a8455e905
+global_min_rise_margin=7.538e-13, global_min_fall_margin=1.138e-11
+
+[A] Counts: exp2 rows=10500 mismatches=0 max|clean_diff|=6.661e-16; exp3b rows=1500 mismatches=0 max|clean_diff|=3.331e-16 -> PASS
+[B] Parameters: rows=3500 max|d_w|=4.441e-16 max|s_plus|=2.255e-17 -> PASS
+[C] Tables: exp2_errors(10500) max=4.44e-14; comparisons(150) mis=0 max=3.55e-15; by_size(252) mis=0 max=2.13e-14; domains(10) mis=0 max=0.00e+00; exp3b_errors(1500) max=0.00e+00; exp3b_by_size(18) mis=0 max=7.11e-15 -> PASS
+
+[D] Primary comparison (CLINC150, n=4500, fixed 100 cal, formula - fifty):
+  excl=none   cells=15 mean=-4.292911 95%CI=[-4.389303, -4.195916] verdict=better equiv=False bases_favor=100/100
+  excl=tfidf  cells=12 mean=-2.178375 95%CI=[-2.231208, -2.122800] verdict=better equiv=False bases_favor=100/100
+  excl=minilm cells=12 mean=-4.265841 95%CI=[-4.370440, -4.160926] verdict=better equiv=False bases_favor=100/100
+  excl=bge    cells=12 mean=-4.926339 95%CI=[-5.043336, -4.808548] verdict=better equiv=False bases_favor=100/100
+  excl=qwen   cells= 9 mean=-6.303816 95%CI=[-6.453812, -6.153861] verdict=better equiv=False bases_favor=100/100
+
+[F] EXPLORATORY (NOT IN SPEC):
+  F1. known MAE vs exact binomial 10,000-draw simulation noise E[|K/10000 - p|]:
+    clinc150 n= 600: known_mae=0.3988 pp, sim_noise=0.3762 pp, noise/known=94.3%, excess=+0.0226 pp
+    clinc150 n=1200: known_mae=0.3999 pp, sim_noise=0.3837 pp, noise/known=95.9%, excess=+0.0163 pp
+    clinc150 n=2400: known_mae=0.3990 pp, sim_noise=0.3899 pp, noise/known=97.7%, excess=+0.0091 pp
+    clinc150 n=4500: known_mae=0.3817 pp, sim_noise=0.3937 pp, noise/known=103.1%, excess=-0.0120 pp
+    wos      n= 600: known_mae=0.3581 pp, sim_noise=0.3492 pp, noise/known=97.5%, excess=+0.0089 pp
+    wos      n=1200: known_mae=0.3788 pp, sim_noise=0.3695 pp, noise/known=97.5%, excess=+0.0093 pp
+    wos      n=2400: known_mae=0.3880 pp, sim_noise=0.3831 pp, noise/known=98.7%, excess=+0.0049 pp
+  F2. Validation s_plus change with n (n_min -> n_max):
+    clinc150: tfidf=0.01361->0.01040(-23.59%), minilm=0.02325->0.02121(-8.77%), bge=0.02536->0.02540(+0.18%), qwen=0.03342->0.03379(+1.11%), qwen4b=0.03939->0.03971(+0.79%)
+    wos     : tfidf=0.01237->0.01212(-1.96%), minilm=0.01768->0.01489(-15.77%), bge=0.02135->0.02126(-0.43%), qwen=0.02085->0.02023(-2.96%), qwen4b=0.02019->0.01982(-1.86%)
+  F3. Bases favoring formula in primary comparison (CLINC150 n=4500 fixed vs fifty):
+    overall (15 cells): 100/100 (min=-5.657, max=-3.248)
+    tfidf  (3 rates): 100/100 (mean=-12.751, min=-16.874, max=-8.015)
+    minilm (3 rates): 100/100 (mean=-4.401, min=-5.688, max=-2.856)
+    bge    (3 rates): 100/100 (mean=-1.759, min=-2.383, max=-0.191)
+    qwen   (3 rates): 100/100 (mean=-1.516, min=-2.277, max=-0.416)
+    qwen4b (3 rates): 98/100 (mean=-1.037, min=-1.803, max=+0.325)
+
+[G] Provenance checks:
+  exp2-results: SHA256SUMS=OK, input_sha256(20)=OK, git_commit=e48e570, seconds=2.373
+  exp3b-results: SHA256SUMS=OK, input_sha256(15)=OK, git_commit=e48e570, seconds=0.258
+  git: code_unchanged_since_c2673ea=True, pred_3786e52_ancestor_of_e48e570=True, single_results_commit=True(20f2b0c), only_results_dirs=True, other_outputs_unchanged=True -> PASS
+
+[H] Planted defect tests:
+  H1 altered_count (+1/-1 on 1 cell): mismatches=1 -> CAUGHT
+  H2 swapped_sign (opponent - formula): mismatches=150/150, max_diff=34.508 pp -> CAUGHT
+  H3 wrong_seed: sim_seed_mismatches=1, boot_mismatches=150/150, max_boot_diff=0.01208 pp -> CAUGHT
+  H4 own_size_carry (carry=own n instead of n=600): mismatches=30/150, max_diff=8.780 pp -> CAUGHT
+  H5 missing_(n-1)/n_factor (s_minus instead of s_plus): max|s_plus_diff|=9.083e-05 -> CAUGHT
+
+OVERALL VERDICT: ALL CHECKS PASS
+Exit code: 0
+
+================================================================================
+5. PROVENANCE GIT AND CHECKSUM LOGS
+================================================================================
+Command: (cd outputs/followup/step3/exp2-results && shasum -a 256 -c SHA256SUMS) && (cd outputs/followup/step3/exp3b-results && shasum -a 256 -c SHA256SUMS)
+Output:
+by_size.csv: OK
+comparisons.csv: OK
+domains.csv: OK
+errors.csv: OK
+parameters.csv: OK
+run.json: OK
+simulations.csv: OK
+by_size.csv: OK
+errors.csv: OK
+run.json: OK
+simulations.csv: OK
+Exit code: 0
+
+Command: git log -n 6 --format="%h %ai %s"
+Output:
+20f2b0c 2026-12-24 23:42:38 +0800 data(followup): publish the single confirmed step 3 experiment 2 and 3B scoring run
+e48e570 2026-12-24 21:54:10 +0800 docs(followup): record independent verification of step 3 scale lists and predictions
+3786e52 2026-12-24 21:43:13 +0800 data(followup): freeze all step 3 experiment 2 and 3B predictions before scoring
+a438d6c 2026-12-24 21:42:52 +0800 data(followup): freeze step 3 experiment 2 and 3B bases and splits, IDs only
+c2673ea 2026-12-24 21:42:45 +0800 feat(followup): add step 3 experiment 2 and 3B sampling, prediction and gated scoring with tests
+bc55377 2026-12-24 21:31:23 +0800 docs(followup): note why 3B runs and fix step 3 scale interfaces before any sampling
+Exit code: 0
+
+Command: git merge-base --is-ancestor 3786e52 e48e57003ca02bbf5880d15a60d1b7ea6f7969ac && echo OK
+Output:
+OK
+Exit code: 0
+
+Command: git diff --name-only c2673ea..HEAD -- diversity/ tests/
+Output:
+(empty)
+Exit code: 0
+
+Command: git log --oneline -- outputs/followup/step3/exp2-results outputs/followup/step3/exp3b-results
+Output:
+20f2b0c data(followup): publish the single confirmed step 3 experiment 2 and 3B scoring run
+Exit code: 0
+
+Command: git diff --name-status 3786e52..HEAD -- outputs/
+Output:
+A	outputs/followup/step3/exp2-results/SHA256SUMS
+A	outputs/followup/step3/exp2-results/by_size.csv
+A	outputs/followup/step3/exp2-results/comparisons.csv
+A	outputs/followup/step3/exp2-results/domains.csv
+A	outputs/followup/step3/exp2-results/errors.csv
+A	outputs/followup/step3/exp2-results/parameters.csv
+A	outputs/followup/step3/exp2-results/run.json
+A	outputs/followup/step3/exp2-results/simulations.csv
+A	outputs/followup/step3/exp3b-results/SHA256SUMS
+A	outputs/followup/step3/exp3b-results/by_size.csv
+A	outputs/followup/step3/exp3b-results/errors.csv
+A	outputs/followup/step3/exp3b-results/run.json
+A	outputs/followup/step3/exp3b-results/simulations.csv
+Exit code: 0

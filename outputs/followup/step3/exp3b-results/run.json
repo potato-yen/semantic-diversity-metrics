@@ -1,0 +1,87 @@
+{
+  "stage": "Step 3 exp3b results",
+  "started_utc": "2026-12-24T14:00:16.563835+00:00",
+  "git_commit": "e48e57003ca02bbf5880d15a60d1b7ea6f7969ac",
+  "command": "python -m diversity.followup.step3_scale score --confirmed",
+  "seed": {
+    "exp3b": {
+      "sampling": 700000,
+      "replacement": 710000,
+      "interval": 780001
+    }
+  },
+  "seed_note": "Bases use seed + t. Replacements use seed + 3(levels t + level) + rate. Intervals resample the 100 bases.",
+  "environment": {
+    "python": "3.12.13",
+    "platform": "macOS-27.3-arm64-arm-64bit",
+    "packages": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.10.0",
+      "sentence-transformers": "5.7.0",
+      "transformers": "4.57.6",
+      "torch": "2.15.0",
+      "matplotlib": "3.11.2"
+    },
+    "logical_cpus": 8
+  },
+  "confirmed": true,
+  "stage_commits": {
+    "exp2-samples": "a438d6c87fe016ba91fe087852e5f8f3417833ac",
+    "exp3b-samples": "a438d6c87fe016ba91fe087852e5f8f3417833ac",
+    "exp2-predictions": "3786e52cecf15ccc22d4c580536bc099044e0ffd",
+    "exp3b-predictions": "3786e52cecf15ccc22d4c580536bc099044e0ffd"
+  },
+  "input_sha256": {
+    "outputs/followup/E8/SHA256SUMS": "3c56e940d7c50bf7b4e382e3893f420cde54fb2bfd7f38d4602ecab1b79664f7",
+    "outputs/followup/E8/rows.csv": "6733546bb7944ea9c69a759f646fba8f1360e4f77b8db67bb42ca74aeca12db3",
+    "outputs/followup/step3/exp3b-samples/SHA256SUMS": "f61aab44647d82d702f3d7ff96415191b773e3935a627055c8801f70d317b381",
+    "outputs/followup/step3/exp3b-samples/calibration.jsonl": "f459090b884f193a0535cc076a5dd1b64e27d55dc7613e1271a677e335ee72c4",
+    "outputs/followup/step3/exp3b-samples/overlap.csv": "376f374e3aaeae044d02710f3c2ab21920baabd2c654abd13a1861f72a551d69",
+    "outputs/followup/step3/exp3b-samples/run.json": "572291e9bf35653796316eda030475d4c76fef85375d33ccd2214c52375e67e0",
+    "outputs/followup/step3/exp3b-samples/validation.jsonl": "41a56e5ebeafec9efe21cd21ee31c37fcc396dfcbb98cf661e43a056a37a7f5e",
+    "outputs/followup/step2/encoding/SHA256SUMS": "87fcaf6642cd42a088509108a8bfa9be075d97bc8a3ccd4ddcc83b75fa28e398",
+    "outputs/followup/step2/encoding/run.json": "633cb1eb07724c38725b71533f0473be206a85bdd6f9a7de36412b0d6b2d651c",
+    "outputs/followup/step2/encoding/summary.csv": "d2febfbdcc9d0f08c8aae888fcc2d0a9e731cf7dcbe1eeea18b6f663c1b7059b",
+    "outputs/followup/full/run.json": "fc971e49e17364de480b2a5e307740a5ecf71cebd91119d8bcf6d7c9d86630db",
+    "outputs/followup/step3/exp3b-predictions/SHA256SUMS": "d879b7a234aedb47f74332042f4470eb76e0b72a63485b5f8a84913c0d77cd1e",
+    "outputs/followup/step3/exp3b-predictions/predictions.csv": "3248615f62fef8adeac18e269320c8c7062f2c0965922691b3e2c7d9192b8ee2",
+    "outputs/followup/step3/exp3b-predictions/run.json": "a2a46fccdc2d1bc43044c6203be6cef29ba750547cbbcaf398a42a9325f155d0",
+    "uv.lock": "eb5983f3167bfecc7fe9eb749f4a5c77eba2f7b368830418793da0fd11133383"
+  },
+  "settings": {
+    "representations": [
+      "tfidf",
+      "minilm",
+      "bge",
+      "qwen",
+      "qwen4b"
+    ],
+    "percents": [
+      10,
+      30,
+      50
+    ],
+    "bases": 100,
+    "validation_per_class": 60,
+    "draws": 10000,
+    "domains": 5,
+    "condition": [
+      5,
+      2,
+      100
+    ],
+    "calibration_per_class": [
+      10,
+      20,
+      40
+    ],
+    "status": "descriptive, run after seeing experiment 3A"
+  },
+  "first_draw_max_identity_gap": {
+    "exp3b": 3.2916377956659915e-16
+  },
+  "seconds": 0.2582516249967739,
+  "peak_rss_bytes": 3120578560
+}

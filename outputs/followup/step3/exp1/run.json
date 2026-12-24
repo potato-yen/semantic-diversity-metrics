@@ -1,0 +1,120 @@
+{
+  "stage": "Step 3 exp1",
+  "started_utc": "2026-12-24T12:35:04.705801+00:00",
+  "git_commit": "75b0d856cb02b6b27451d82e4cf149060ab5600d",
+  "command": "python -m diversity.followup.step3 exp1",
+  "seed": {
+    "interval": 580000,
+    "replacement": [
+      510000,
+      510299
+    ]
+  },
+  "seed_note": "Experiment 1 uses default_rng(510000 + 3t + j) in 100 batches. Experiment 3A draws nothing. Intervals resample the 100 bases.",
+  "environment": {
+    "python": "3.12.13",
+    "platform": "macOS-27.3-arm64-arm-64bit",
+    "packages": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.10.0",
+      "sentence-transformers": "5.7.0",
+      "transformers": "4.57.6",
+      "torch": "2.15.0",
+      "matplotlib": "3.11.2"
+    },
+    "logical_cpus": 8
+  },
+  "stage_commits": {
+    "baseline": "60133352598b0db30a23f527a15f9c066cfedf8b",
+    "wos-samples": "0ddcacdeed51baa9e785f21b6800c98f40cb7649",
+    "encoding": "b81fdf272aa579dc021f2c19bf81f416c1bdf077",
+    "predictions": "07cf074b2f32572fc191ecd3602282099b14d1e0",
+    "results": "5a8ec691c55333707d19e9b42ff1d080fee38e69"
+  },
+  "input_sha256": {
+    "outputs/followup/step2/baseline/SHA256SUMS": "c984cd3f8daf6d991f17ff977f0d356c57dcaeb0cdc57ac8783bd08a6db3a881",
+    "outputs/followup/step2/baseline/baseline.csv": "5b7e36dcf2e3ebff0f36aa6db4cadf1bfc68c1a5ee51de48ed4eaf1986c1ea38",
+    "outputs/followup/step2/baseline/bases.jsonl": "a8e3aff959cba65d98b892dfad5785b7702f0ccb38c1b8dae79ead6528956a3a",
+    "outputs/followup/step2/baseline/replay.csv": "e851d5460f96faf81e8a09db7d7ddb70b7b1a153fe9902e0f9acd7defd990364",
+    "outputs/followup/step2/baseline/run.json": "4398f71368f1a3b4a1d01f3887b30a9d7b1022c22740f150c73380bbc09b815d",
+    "outputs/followup/step2/baseline/simulations.csv": "9bb0f8ceb24f942028d7daebbea257b3743a03c49243321f033e06b2345115f9",
+    "outputs/followup/step2/wos-samples/SHA256SUMS": "934ea5f104bff29d76066c027f0fcfc65d072a3148ac3d2e61f36f78fca69c79",
+    "outputs/followup/step2/wos-samples/calibration.jsonl": "06d216bbcd4a5a221e2ab2db0b106d10c1e91f62aa7a8c16287a53447faee021",
+    "outputs/followup/step2/wos-samples/run.json": "0840dbfd2209a3f90cd82122a75dfa92392c79470a600e20127fb66b473a9c58",
+    "outputs/followup/step2/wos-samples/validation.jsonl": "5f98f31fc91fcd2ddecb18695da8483bfbec1934defdf8104b3fd73f8b27c8de",
+    "outputs/followup/step2/encoding/SHA256SUMS": "87fcaf6642cd42a088509108a8bfa9be075d97bc8a3ccd4ddcc83b75fa28e398",
+    "outputs/followup/step2/encoding/run.json": "633cb1eb07724c38725b71533f0473be206a85bdd6f9a7de36412b0d6b2d651c",
+    "outputs/followup/step2/encoding/summary.csv": "d2febfbdcc9d0f08c8aae888fcc2d0a9e731cf7dcbe1eeea18b6f663c1b7059b",
+    "outputs/followup/step2/predictions/SHA256SUMS": "9b477685f73d6e31bfecdd602304800844f82c80e555e2b95bd283b6f4cf90ab",
+    "outputs/followup/step2/predictions/predictions.csv": "b3680b4f9969625e2b58922660033bc17c66b8c9f2d3034566eb10c49b3d0af4",
+    "outputs/followup/step2/predictions/run.json": "c32d99c810cedc311726f9130aec42858899345ca8ad7d397a41199febf9baec",
+    "outputs/followup/step2/results/SHA256SUMS": "85c41d57b1e49b4a65fc4ba94b411f021a1fc11fefce4b1c52babdce6265500c",
+    "outputs/followup/step2/results/descriptive_scores.csv": "0f8c041951ab358e920515fccb37fe88e5def892fef30be70107e282122f5db5",
+    "outputs/followup/step2/results/direction.csv": "9c47615861b81f14dc1c3f2a92c0358f1bfb834776026de3cf3b207b04229798",
+    "outputs/followup/step2/results/e4.csv": "0d77f0235de7a8c038bd4b47f4c32ff8c083be00ca55ecb8ea2e6f2007de9720",
+    "outputs/followup/step2/results/error_summary.csv": "03eab7e2f3295ad99e5f897547f1666125dc909424d693ea5adbbb9246d66737",
+    "outputs/followup/step2/results/errors.csv": "468680c2d239495ad97b737a41f9de453ce2f8c592e0ded21bf996c389d29f14",
+    "outputs/followup/step2/results/p2.csv": "af81506f849a3c5f04725537efa2b35a451597ec3339581500fab4b9a3def42d",
+    "outputs/followup/step2/results/primary.csv": "b2e03b92fd42b3e28ef4f79c9a4de7e66c286b2653c812ed52dc7f52fb4e8ba4",
+    "outputs/followup/step2/results/rate_difference.csv": "634b76f8b6dd8cc224b89355a823bcd471cab62add0afbe9003a4dd34695a86c",
+    "outputs/followup/step2/results/replay.csv": "e8c3f1d31a8041afaa8a2736269a74b064fc6292046796d673d9857410892694",
+    "outputs/followup/step2/results/run.json": "888960f26f035923e1df6eea74f70a0ab89d649ea8e0d4ca0595d2a7694aca5c",
+    "outputs/followup/step2/results/simulations.csv": "2d0e3eb701acc871a1076b65c15aac53c5a188bc0a561d674edce34b7496301f",
+    "uv.lock": "eb5983f3167bfecc7fe9eb749f4a5c77eba2f7b368830418793da0fd11133383"
+  },
+  "settings": {
+    "representations": [
+      "tfidf",
+      "minilm",
+      "bge",
+      "qwen",
+      "qwen4b"
+    ],
+    "percents": [
+      10,
+      30,
+      50
+    ],
+    "target_size": 600,
+    "interval": {
+      "draws": 10000,
+      "percentiles": [
+        2.5,
+        97.5
+      ],
+      "method": "linear"
+    },
+    "margin": 0.5,
+    "families": {
+      "none": [],
+      "tfidf": [
+        "tfidf"
+      ],
+      "minilm": [
+        "minilm"
+      ],
+      "bge": [
+        "bge"
+      ],
+      "qwen": [
+        "qwen",
+        "qwen4b"
+      ]
+    },
+    "opponents": {
+      "A": "simulation on the 100 texts, unscaled",
+      "B": "simulation on the 100 texts, scaled to n = 600 (primary)",
+      "C": "mean measured rate of the other 99 bases (known before the specification)"
+    },
+    "draws": 1000000,
+    "batch": 10000,
+    "calibration_texts": 100,
+    "few_rises": 10,
+    "scaling": "Phi(Phi^-1((k + 0.5) / (draws + 1)) * sqrt(100 / 600))"
+  },
+  "cells_with_few_rises": 42,
+  "seconds": 986.6180456670118,
+  "peak_rss_bytes": 2007515136
+}
