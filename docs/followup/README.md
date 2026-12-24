@@ -95,6 +95,7 @@ Step 1 沒有拿公式與實測比對。它的基底是新的，語料不是，�
 | Step 0 各項探索 | [新舊對照](reproduction.md) · [分數與集中度](explore.md) · [公式與模擬](simulation.md) · [WOS 名額](wos.md) |
 | 原始分數與統計表 | [outputs/followup/](../../outputs/followup/) |
 | 獨立核對紀錄 | [verification/](verification/) |
+| Step 3 規格（尚未執行） | [protocol-step3.md](protocol-step3.md) |
 | Step 2 結果與重現 | [step2.md](step2.md) · [核對紀錄](verification/step2.md) · [資料](../../outputs/followup/step2/) |
 | Step 1 結果與重現 | [step1.md](step1.md) · [核對紀錄](verification/step1.md) · [資料](../../outputs/followup/step1/) |
 
