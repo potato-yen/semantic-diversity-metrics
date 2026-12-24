@@ -43,7 +43,7 @@ npx playwright install chromium && npm run test:e2e
 
 **目前狀態。** 所有實驗都已完成正式計分。Step 3 實驗 2 與 3B 的分數仍在獨立核對，網站上標為進行中。
 
-**例句。** 取自 [CLINC150](https://github.com/clinc/oos-eval)，授權為 CC BY 3.0，未經修改。只有重建例句檔時才需要原始資料：`python scripts/extract_corpus.py --raw <含 data_full.json 的資料夾>`。網站不含 WOS 摘要原文。
+**例句。** 取自 [CLINC150](https://github.com/clinc/oos-eval)，授權為 CC BY 3.0，未經修改。只有重建例句檔時才需要原始資料：`python3 scripts/extract_corpus.py --raw <含 data_full.json 的資料夾>`。網站不含 WOS 摘要原文。
 
 ## 互動規則
 
