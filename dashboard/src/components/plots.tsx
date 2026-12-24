@@ -231,7 +231,7 @@ export function Scatter({ label, points, max, xTitle, yTitle, format, selected }
   label: string; points: ScatterPoint[]; max: number; xTitle: string; yTitle: string; format: (value: number) => string; selected?: string | null;
 }) {
   const layout = useMemo(() => (width: number): FieldLayout => {
-    const size = Math.min(width - 60, 460), left = 50, top = 26, bottom = top + size;
+    const size = width - 60, tall = Math.min(size, 400), left = 50, top = 26, bottom = top + tall;
     const x = linear([0, max], [left, left + size]), y = linear([0, max], [bottom, top]);
     return {
       height: bottom + 46,

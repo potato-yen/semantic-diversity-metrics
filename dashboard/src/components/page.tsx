@@ -47,6 +47,29 @@ export function Section({ id, title, intro, children }: { id: string; title: str
 export function Figure({ title, children, note }: { title: ReactNode; children: ReactNode; note?: ReactNode }) {
   return <figure className="figure"><figcaption>{title}</figcaption>{children}{note && <div className="note">{note}</div>}</figure>;
 }
+/**
+ * One idea per block: a title, the figure on the left, and its controls, numbers and notes on the
+ * right. The column edges are the same in every block. Only wide tables go below, at full width.
+ */
+export function Block({ title, figure, children, below, testId }: { title?: string; figure: ReactNode; children: ReactNode; below?: ReactNode; testId?: string }) {
+  return (
+    <div className="block" data-testid={testId}>
+      {title && <h3>{title}</h3>}
+      <div className="block-row"><div className="block-figure">{figure}</div><div className="block-side">{children}</div></div>
+      {below}
+    </div>
+  );
+}
+/** Label and value rows for the side column. */
+export function Values({ rows }: { rows: { label: ReactNode; value: ReactNode; detail?: ReactNode; big?: boolean; testId?: string }[] }) {
+  return (
+    <dl className="values">
+      {rows.map((row, i) => (
+        <div key={i}><dt>{row.label}</dt><dd className={row.big ? "big" : undefined} data-testid={row.testId}>{row.value}</dd>{row.detail && <dd className="detail">{row.detail}</dd>}</div>
+      ))}
+    </dl>
+  );
+}
 export const Note = ({ children }: { children: ReactNode }) => <p className="note">{children}</p>;
 
 export interface Column<Row> { head: string; cell: (row: Row) => ReactNode; numeric?: boolean }

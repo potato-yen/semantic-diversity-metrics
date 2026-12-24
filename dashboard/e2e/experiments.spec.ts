@@ -257,19 +257,19 @@ test("predictions come first and never outlive their question", async ({ page })
   const desk = page.getByTestId("prediction-desk");
   await pick(page, "WOS base", "t = 17");
   await expect(desk.getByRole("button", { name: "Reveal empirical" })).toBeDisabled();
-  await expect(page.getByTestId("predicted")).toHaveCount(0);
+  await expect(page.getByTestId("predicted")).toHaveText("–");
   await desk.getByRole("button", { name: "Predict" }).click();
   const predicted = p.predicted.minilm[17]![1]!, actual = r.increased.minilm[17]![1]! / r.draws;
   await expect(page.getByTestId("predicted")).toHaveText(`${(predicted * 100).toFixed(2)}%`);
   await expect(page.getByTestId("d-w")).toHaveText(p.dW.minilm[17]!.toFixed(4));
-  await expect(page.getByTestId("actual")).toHaveCount(0);
+  await expect(page.getByTestId("actual")).toHaveText("–");
   await desk.getByRole("button", { name: "Reveal empirical" }).click();
   await expect(page.getByTestId("actual")).toHaveText(`${(actual * 100).toFixed(2)}%`);
   await expect(page.getByTestId("formula-error")).toHaveText(`${(Math.abs(predicted - actual) * 100).toFixed(2)} pp`);
   await expect(page.getByTestId("baseline-error")).toHaveText(`${(Math.abs(b.rates.minilm[1]! - actual) * 100).toFixed(2)} pp`);
   await choose(page, "Replaced", "50%");
-  await expect(page.getByTestId("predicted")).toHaveCount(0);
-  await expect(page.getByTestId("actual")).toHaveCount(0);
+  await expect(page.getByTestId("predicted")).toHaveText("–");
+  await expect(page.getByTestId("actual")).toHaveText("–");
 });
 
 test("step 3 separates datasets, parts and unfinished checks", async ({ page }) => {
