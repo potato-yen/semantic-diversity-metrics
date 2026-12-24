@@ -245,3 +245,22 @@ docs/tmp/
 !/outputs/followup/step2/figures/p2_concentration.png
 !/outputs/followup/step2/figures/direction.pdf
 !/outputs/followup/step2/figures/direction.png
+
+# Step 3 publishes counts, predictions, and tables only.
+!/outputs/followup/step3/
+/outputs/followup/step3/*
+!/outputs/followup/step3/exp1/
+/outputs/followup/step3/exp1/*
+!/outputs/followup/step3/exp1/SHA256SUMS
+!/outputs/followup/step3/exp1/run.json
+!/outputs/followup/step3/exp1/simulations.csv
+!/outputs/followup/step3/exp1/errors.csv
+!/outputs/followup/step3/exp1/comparisons.csv
+!/outputs/followup/step3/exp1/by_representation.csv
+!/outputs/followup/step3/exp3a/
+/outputs/followup/step3/exp3a/*
+!/outputs/followup/step3/exp3a/SHA256SUMS
+!/outputs/followup/step3/exp3a/run.json
+!/outputs/followup/step3/exp3a/predictions.csv
+!/outputs/followup/step3/exp3a/comparisons.csv
+!/outputs/followup/step3/exp3a/by_size.csv
