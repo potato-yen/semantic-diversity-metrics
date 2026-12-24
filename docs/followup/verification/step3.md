@@ -63,6 +63,8 @@ Neon 由另一個工作階段另寫算法，結果存檔後才開啟已提交的
 
 統籌重跑同一腳本，預測快照逐位元相同。Neon 指出 run.json 的 seconds 只含寫檔與檢查，不含預測本身。這不影響結果，程式已在預測後凍結，因此保留不改，計分時間另記。
 
+執行前先以 `python -m diversity.data` 產生語料檔 `data/processed/clean.jsonl`，腳本會核對雜湊。另需本機的 CLINC150 與 WOS 向量快取。
+
 ```bash
 python -B docs/followup/verification/step3_scale_predictions.py \
   --data-root data --snapshot-dir "$(mktemp -d)" --mode all
@@ -88,6 +90,8 @@ Gemini 4 Neon 另寫算法盲算，快照存檔後才開啟正式結果。未發
 Neon 回報的文字中，CLINC150 TF-IDF 與 WOS MiniLM 的五個分規模平均誤差和正式表格相差 0.001 至 0.006。它保存的快照與核對輸出則和正式結果相同。統籌由原始次數重算，確認正式表格正確，文件一律引用表格。
 
 run.json 的 seconds 只含寫檔時間（2.4 秒與 0.3 秒），不是計分時間。記憶體峰值為 2.91 GiB，高於事前推算的 2.2 GiB。
+
+執行前同樣先以 `python -m diversity.data` 產生語料檔，並備妥兩份向量快取。
 
 ```bash
 AUDIT=$(mktemp -d)
