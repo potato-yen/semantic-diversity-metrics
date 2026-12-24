@@ -1,0 +1,192 @@
+import { tally } from "../src/data/select";
+import { choose, data, expect, open, test } from "./helpers";
+
+test("the workbench reacts to dragging, keys, copies and reset", async ({ page }) => {
+  await open(page, "overview");
+  const pairwise = page.getByTestId("bench-pairwise"), nearest = page.getByTestId("bench-nearest"), vendi = page.getByTestId("bench-vendi");
+  const start = [await pairwise.textContent(), await nearest.textContent(), await vendi.textContent()];
+  const handle = page.getByRole("slider", { name: "Point 8", exact: true }).first();
+  await handle.focus();
+  await page.keyboard.press("Shift+ArrowUp");
+  await expect(handle).toHaveAttribute("aria-valuenow", "136");
+  await expect(pairwise).not.toHaveText(start[0] as string);
+  await page.getByRole("button", { name: "Reset" }).click();
+  const box = await handle.locator(".point").boundingBox();
+  if (!box) throw new Error("No handle");
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x - 60, box.y + 90, { steps: 4 });
+  await page.mouse.up();
+  await expect(vendi).not.toHaveText(start[2] as string);
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect(pairwise).toHaveText(start[0] as string);
+  const replace = page.getByRole("button", { name: "Replace one with a copy" });
+  for (let i = 0; i < 4; i += 1) await replace.click();
+  await expect(replace).toBeDisabled();
+  await expect(nearest).toHaveText("0.000");
+  expect(Number(await pairwise.textContent())).toBeGreaterThan(Number(start[0]));
+  await expect(page.locator(".circle").first()).toContainText("×2");
+});
+
+test("the corpus explorer works with the keyboard and shows licensed sentences", async ({ page }) => {
+  await open(page, "overview");
+  const corpus = data("corpus/clinc150.json");
+  const grid = page.getByRole("listbox", { name: /150 intents/ });
+  await grid.focus();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Enter");
+  const intent = corpus.domains[1]!.intents[1]!;
+  await expect(page.locator(".intent-card h3")).toHaveText(intent.name);
+  await expect(page.locator(".intent-card")).toContainText(intent.examples[0]!.text);
+  await expect(page.locator(".intent-card")).toContainText("CC BY 3.0");
+});
+
+test("experiment A draws real subsets and keeps levels apart", async ({ page }) => {
+  await open(page, "intent-richness");
+  const { subsets } = data("course/ab.json");
+  const runner = page.getByTestId("runner");
+  await runner.getByRole("button", { name: "Draw one" }).click();
+  const id = await runner.locator("select").inputValue();
+  const subset = subsets.find((s) => s.id === id)!;
+  await expect(page.getByTestId("readout")).toContainText(subset.scores[1]![0]!.toFixed(4));
+  await expect(page.locator(".field .dot.appear")).toHaveCount(subset.intents.length);
+  for (const seen of [11, 21, 30]) {
+    await runner.getByRole("button", { name: "Draw ten" }).click();
+    await expect(runner.locator(".progress")).toHaveText(`${seen} / 30 subsets at this level revealed`);
+  }
+  await expect(runner.getByRole("button", { name: "Draw one" })).toBeDisabled();
+  await choose(page, "Intents", "100");
+  await expect(runner.locator(".progress")).toHaveText("0 / 30 subsets at this level revealed");
+  await expect(page.getByTestId("runner")).not.toContainText(/rose|fell/);
+  await choose(page, "Intents", "30");
+  await expect(runner.locator(".progress")).toHaveText("30 / 30 subsets at this level revealed");
+  await runner.getByRole("button", { name: "Reset" }).click();
+  await expect(runner.locator(".progress")).toHaveText("0 / 30 subsets at this level revealed");
+});
+
+test("the duplication demo reverses on the first click", async ({ page }) => {
+  await open(page, "duplication");
+  const value = async (name: string) => Number(await page.getByTestId(`demo-${name}`).textContent());
+  const before = [await value("pairwise"), await value("nearest_neighbor")];
+  await page.getByRole("button", { name: /Replace −5°/ }).click();
+  expect(await value("pairwise")).toBeGreaterThan(before[0]!);
+  expect(await value("nearest_neighbor")).toBeLessThan(before[1]!);
+  await expect(page.getByTestId("reversal")).toContainText("×2");
+  await page.getByTestId("reversal").getByRole("button", { name: "Reset" }).click();
+  expect(await value("pairwise")).toBe(before[0]);
+});
+
+test("experiment C reaches the formal counts and shows the stored replacements", async ({ page }) => {
+  await open(page, "duplication");
+  const c = data("course/c.json");
+  await choose(page, "Sentences", "Both");
+  await choose(page, "Replaced", "All");
+  const runner = page.getByTestId("runner");
+  await runner.getByRole("button", { name: "Reveal all" }).click();
+  await expect(runner.locator(".progress")).toHaveText("180 / 180 pairs revealed");
+  for (let m = 0; m < 3; m += 1) {
+    const found = tally(c.pairs.map((pair) => pair.direction[4]![m]!));
+    await expect(page.getByTestId("tally").locator(".direction-bar").nth(m)).toContainText(`↑ ${found.increase} rose`);
+  }
+  const id = await runner.locator("select").inputValue();
+  const pair = c.pairs.find((p) => p.id === id)!;
+  await page.getByText(`All ${pair.replacements.length} replacements`).click();
+  const cells = page.locator("details[open] tbody tr").first();
+  await expect(cells).toContainText(String(pair.replacements[0]![0]));
+  await expect(cells).toContainText(/(train|val|test):\d{5}/);
+  await expect(page.getByTestId("totals")).toContainText("325");
+});
+
+test("the memory wall fills to the formal rate and rescoring keeps the pairs", async ({ page }) => {
+  await open(page, "robustness");
+  const runner = page.getByTestId("runner");
+  await runner.getByRole("button", { name: "Draw ten" }).click();
+  await expect(page.locator("[data-testid=runner] .field .dot")).toHaveCount(600);
+  await runner.getByRole("button", { name: "Reveal all" }).click();
+  await expect(runner.locator(".direction-bar")).toContainText("↑ 277 rose");
+  await expect(page.getByTestId("stored-result")).toContainText("277/600");
+  await expect(runner.locator(".dot.tone-accent")).toHaveCount(277);
+  await page.getByLabel("Metric").first().selectOption("nearest_neighbor");
+  await expect(runner.locator(".progress")).toHaveText("600 / 600 pairs revealed");
+  await expect(runner.locator(".direction-bar")).toContainText("↑ 0 rose");
+  await choose(page, "Sentences", "300");
+  await expect(runner.locator(".progress")).toHaveText("0 / 300 pairs revealed");
+});
+
+test("identical lists are never compared as concentrated copies", async ({ page }) => {
+  await open(page, "robustness");
+  const section = "#balance", runner = page.getByTestId("runner-p2");
+  await choose(page, "Compared with uniform", "Three sources", section);
+  await choose(page, "Replaced", "All", section);
+  await expect(runner.locator(".progress")).toHaveText("0 / 500 pairs revealed");
+  await expect(page.locator(section)).toContainText("100 pairs are left out");
+  await choose(page, "Sentences", "300", section);
+  await choose(page, "Replaced", "10%", section);
+  await expect(runner.locator(".progress")).toHaveText("No comparison exists for this selection.");
+  await expect(runner.getByRole("button", { name: "Draw one" })).toBeDisabled();
+});
+
+test("predictions come first and never outlive their question", async ({ page }) => {
+  await open(page, "prediction");
+  const p = data("step2/predictions.json"), r = data("step2/results.json"), b = data("step2/baseline.json");
+  const desk = page.getByTestId("prediction-desk");
+  await page.getByLabel("WOS base").selectOption("17");
+  await expect(desk.getByRole("button", { name: "Reveal empirical" })).toBeDisabled();
+  await expect(page.getByTestId("predicted")).toHaveCount(0);
+  await desk.getByRole("button", { name: "Predict" }).click();
+  const predicted = p.predicted.minilm[17]![1]!, actual = r.increased.minilm[17]![1]! / r.draws;
+  await expect(page.getByTestId("predicted")).toHaveText(`${(predicted * 100).toFixed(2)}%`);
+  await expect(page.getByTestId("d-w")).toHaveText(p.dW.minilm[17]!.toFixed(4));
+  await expect(page.getByTestId("actual")).toHaveCount(0);
+  await desk.getByRole("button", { name: "Reveal empirical" }).click();
+  await expect(page.getByTestId("actual")).toHaveText(`${(actual * 100).toFixed(2)}%`);
+  await expect(page.getByTestId("formula-error")).toHaveText(`${(Math.abs(predicted - actual) * 100).toFixed(2)} pp`);
+  await expect(page.getByTestId("baseline-error")).toHaveText(`${(Math.abs(b.rates.minilm[1]! - actual) * 100).toFixed(2)} pp`);
+  await choose(page, "Replaced", "50%");
+  await expect(page.getByTestId("predicted")).toHaveCount(0);
+  await expect(page.getByTestId("actual")).toHaveCount(0);
+});
+
+test("step 3 separates datasets, parts and unfinished checks", async ({ page }) => {
+  await open(page, "formula");
+  await expect(page.getByTestId("exp2-primary")).toContainText("−4.29 pp, 95% interval [−4.39, −4.20]");
+  await choose(page, "Texts, n", "4,500", "#scale");
+  await expect(page.getByTestId("scale-readout")).toContainText("44.69%");
+  await choose(page, "Dataset", "WOS", "#scale");
+  await expect(page.locator("#scale fieldset.segmented", { hasText: "Texts, n" }).locator("label")).toHaveText(["600", "1,200", "2,400"]);
+  await expect(page.locator("#scale")).toContainText("WOS is descriptive");
+  await expect(page.locator("#scale .check").first()).toHaveAttribute("data-state", "pending");
+  await expect(page.locator("#methods .check")).toHaveAttribute("data-state", "verified");
+  await expect(page.locator("#cost .check").nth(0)).toHaveAttribute("data-state", "verified");
+  await expect(page.locator("#cost .check").nth(1)).toHaveAttribute("data-state", "pending");
+  await choose(page, "Calibration texts", "100", "[data-testid=exp3a]");
+  await expect(page.getByTestId("exp3a")).toContainText("1.35 pp");
+  await choose(page, "Calibration texts", "100", "[data-testid=exp3b]");
+  await expect(page.getByTestId("exp3b")).toContainText("1.43 pp");
+});
+
+test("the formula lab recomputes from its sliders", async ({ page }) => {
+  await open(page, "formula");
+  const rate = page.getByTestId("lab-rate"), before = parseFloat((await rate.textContent()) as string);
+  await page.getByTestId("formula-lab").getByRole("slider").first().fill("4.5");
+  expect(parseFloat((await rate.textContent()) as string)).toBeGreaterThan(before);
+  await choose(page, "Replaced share", "50%", "[data-testid=formula-lab]");
+  await expect(page.getByTestId("lab-change")).toContainText("−");
+});
+
+test("experiments respond to touch", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true, baseURL: "http://localhost:4173/semantic-diversity-metrics/" });
+  const page = await context.newPage();
+  await open(page, "robustness");
+  await page.getByTestId("runner").getByRole("button", { name: "Reveal all" }).tap();
+  const wall = page.getByTestId("runner").getByRole("listbox");
+  const box = await wall.boundingBox();
+  if (!box) throw new Error("No wall");
+  await wall.tap({ position: { x: 40, y: 60 } });
+  await expect(page.locator(".tooltip")).toBeVisible();
+  const tip = await page.locator(".tooltip").boundingBox();
+  expect(tip!.x).toBeGreaterThanOrEqual(0);
+  expect(tip!.x + tip!.width).toBeLessThanOrEqual(390);
+  await context.close();
+});

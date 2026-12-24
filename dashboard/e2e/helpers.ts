@@ -1,0 +1,32 @@
+import { readFileSync } from "node:fs";
+import { expect, test as base, type Page } from "@playwright/test";
+import type { Files } from "../src/data/contracts";
+
+export const PAGES = ["overview", "intent-richness", "domain-breadth", "duplication", "robustness", "prediction", "formula", "methods"];
+export const data = <P extends keyof Files>(path: P): Files[P] => JSON.parse(readFileSync(`public/data/${String(path)}`, "utf8")) as Files[P];
+
+/** Every test fails on an uncaught error or a console error. */
+export const test = base.extend<{ quiet: string[] }>({
+  quiet: [async ({ page }, use) => {
+    const problems: string[] = [];
+    page.on("pageerror", (error) => problems.push(error.message));
+    page.on("console", (message) => { if (message.type() === "error") problems.push(message.text()); });
+    await use(problems);
+    expect(problems).toEqual([]);
+  }, { auto: true }],
+});
+export { expect };
+
+export async function open(page: Page, path: string, options: { locale?: string; theme?: string } = {}) {
+  await page.addInitScript(({ locale, theme }) => {
+    if (sessionStorage.getItem("seeded")) return;
+    sessionStorage.setItem("seeded", "1");
+    if (locale) localStorage.setItem("sdm-locale", locale);
+    if (theme) localStorage.setItem("sdm-theme", theme);
+  }, options);
+  await page.goto(`./#/${path}`);
+  if (path) await expect(page.locator("h1")).toBeVisible();
+  await expect(page.locator(".loading")).toHaveCount(0);
+}
+export const choose = (page: Page, legend: string, option: string, scope = "body") =>
+  page.locator(scope).locator("fieldset.segmented", { hasText: legend }).first().locator("label", { hasText: new RegExp(`^${option}$`) }).click();
