@@ -53,7 +53,9 @@ function Navigation({ onNavigate }: { onNavigate?: () => void }) {
 function Drawer() {
   const { t } = usePreferences();
   const dialog = useRef<HTMLDialogElement>(null), button = useRef<HTMLButtonElement>(null);
+  const following = useRef(false);
   const close = () => dialog.current?.close();
+  const follow = () => { following.current = true; close(); };
   return (
     <>
       <button ref={button} type="button" className="menu-button" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
@@ -62,15 +64,15 @@ function Drawer() {
       </button>
       <dialog ref={dialog} className="drawer" aria-label={t("Menu", "選單")}
         // Browsers return focus to the opener only if it had focus, and Safari does not focus clicked buttons.
-        // After following a link the new page already holds focus and keeps it.
-        onClose={() => { if (document.activeElement === document.body) button.current?.focus({ preventScroll: true }); }}
+        // After following a link the new page takes the focus instead.
+        onClose={() => { if (!following.current) button.current?.focus({ preventScroll: true }); following.current = false; }}
         onClick={(event) => { if (event.target === event.currentTarget) close(); }}>
         <div className="drawer-body">
           <div className="drawer-head">
-            <Link to="/" className="brand" onClick={close}>Semantic Diversity Metrics</Link>
+            <Link to="/" className="brand" onClick={follow}>Semantic Diversity Metrics</Link>
             <button type="button" onClick={close}>{t("Close", "關閉")}</button>
           </div>
-          <Navigation onNavigate={close} />
+          <Navigation onNavigate={follow} />
         </div>
       </dialog>
     </>
