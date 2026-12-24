@@ -42,6 +42,10 @@ python -m diversity.followup.course --tfidf-only
 
 在 CLINC150 內部，公式和直接採用其他基底平均值的絕對誤差中位數都約為 0.7 個百分點。這批探索不足以證明公式明顯優於固定平均，也尚未檢驗跨資料集預測能力。
 
+## 實驗 B 的補充探索
+
+[Qwen3 最近鄰與降維對照](docs/followup/qwen_structure.md)沿用 240 份 B 子集，檢查排除同意圖候選句後的同領域比例。另以五組切分測量 PCA 和白化 PCA 對同意圖近鄰比例的影響。這份本機 MPS／FP16 結果與上方 FP32 主表分開呈現。
+
 ## 版本沿革
 
 [舊版 v1-fp16](https://github.com/potato-yen/semantic-diversity-metrics/tree/v1-fp16) 混用不同裝置與推論精度。為減少這些差異對模型比較的影響，新版統一四個神經模型的編碼環境，保留原樣本及替換位置。這次重算沒有增加獨立樣本。

@@ -118,6 +118,12 @@ def run_worker(key, device):
                 "huggingface_hub": version("huggingface-hub"),
                 "torch_mps_high_watermark_ratio": os.environ.get("PYTORCH_MPS_HIGH_WATERMARK_RATIO"),
                 "eligible_sha256": digest(CACHE / "eligible.jsonl"), "block_rows": BLOCK_ROWS}
+    direct = key == "qwen4b" and device == "mps" and os.environ.get("QWEN4B_DIRECT_MPS") == "1"
+    if direct:
+        # Cast one tensor at a time on CPU before placing it on MPS. A root
+        # device map would also send the source BF16 tensors to the GPU.
+        modules = ("embed_tokens", "layers", "norm", "rotary_emb")
+        settings.update(device_map=dict.fromkeys(modules, "mps"), accelerate=version("accelerate"))
     if (cache / "manifest.json").exists():
         load_model_vectors(cache, expected=settings)
         print(f"Verified existing vectors at {cache}", flush=True)
@@ -139,6 +145,7 @@ def run_worker(key, device):
                                               padding_side=padding)
     model = AutoModel.from_pretrained(model_name, revision=revision, cache_dir=MODEL_CACHE,
                                       use_safetensors=True, attn_implementation="sdpa",
+                                      device_map=settings.get("device_map"),
                                       dtype=getattr(torch, settings["inference_dtype"])).eval().to(device)
     load = {"seconds": perf_counter() - started, **memory(torch, device), "initial_swap_mib": baseline}
     progress["loads"].append(load)

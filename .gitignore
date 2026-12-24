@@ -195,3 +195,15 @@ docs/tmp/
 !/outputs/followup/step1/results/p1_pooled.csv
 !/outputs/followup/step1/results/p2.csv
 !/outputs/followup/step1/results/e4.csv
+
+# Exploratory Qwen neighborhoods (aggregate tables and per-subset scores only).
+!/outputs/followup/qwen-structure/
+/outputs/followup/qwen-structure/*
+!/outputs/followup/qwen-structure/mps-qwen*/
+/outputs/followup/qwen-structure/mps-qwen*/*
+!/outputs/followup/qwen-structure/mps-qwen*/SHA256SUMS
+!/outputs/followup/qwen-structure/mps-qwen*/run.json
+!/outputs/followup/qwen-structure/mps-qwen*/b_scores.csv
+!/outputs/followup/qwen-structure/mps-qwen*/b_summary.csv
+!/outputs/followup/qwen-structure/mps-qwen*/precision.csv
+!/outputs/followup/qwen-structure/mps-qwen*/retention.csv

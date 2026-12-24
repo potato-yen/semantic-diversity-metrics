@@ -1,0 +1,127 @@
+{
+  "key": "qwen06b",
+  "model": {
+    "model": "Qwen/Qwen3-Embedding-0.6B",
+    "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+    "dimension": 1024,
+    "pooling": "last",
+    "padding_side": "left",
+    "max_length": 32768
+  },
+  "flow": "mps",
+  "cache": {
+    "vectors_sha256": "109966d4385a662d8b40400736b9fea82d710ab094291ebe948c12e58e9fa85a",
+    "settings": {
+      "model": "Qwen/Qwen3-Embedding-0.6B",
+      "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+      "device": "mps",
+      "dimension": 1024,
+      "pooling": "last attended token",
+      "max_length": 32768,
+      "padding_side": "left",
+      "prompt": "",
+      "instruction": "",
+      "prefix": "",
+      "inference_dtype": "float16",
+      "attention": "sdpa",
+      "normalization": "float64 L2 after inference",
+      "cpu_threads": 4,
+      "software": {
+        "python": "3.12.13",
+        "platform": "macOS-15.8.3-arm64-arm-64bit",
+        "packages": {
+          "numpy": "2.5.5",
+          "pandas": "3.1.2",
+          "scipy": "1.18.1",
+          "scikit-learn": "1.10.0",
+          "sentence-transformers": "5.7.0",
+          "transformers": "4.57.6",
+          "torch": "2.15.0",
+          "matplotlib": "3.11.2"
+        }
+      },
+      "huggingface_hub": "0.36.2",
+      "torch_mps_high_watermark_ratio": "1.0",
+      "eligible_sha256": "5e5ddc10a7c706256a257ba068f8cf62038f04e01b620f8a454f57fd405a0f37",
+      "block_rows": 512
+    },
+    "batch_size": 16
+  },
+  "corpus_sha256": "5e5ddc10a7c706256a257ba068f8cf62038f04e01b620f8a454f57fd405a0f37",
+  "frozen": {
+    "outputs/extension-4b/SHA256SUMS": "c12f0c2ff02e4fc10293547a4b2d867f79283a4a2a240383067b01fcd85444b0",
+    "outputs/extension-4b/samples.jsonl": "17ab977ae67b4c33449b1a09430971d83b0209164713409eb611ef2dcc4abf3a",
+    "outputs/extension-4b/scores.csv": "4de2215f6a696313b47d7d1754ae7bca256fc230f89d5535bd13f08d3ac2f515",
+    "outputs/extension-4b/run.json": "f49966a11d2690944d8264c3f149334137951b3f18f802d967cdd0156f27f5c4"
+  },
+  "splits": {
+    "mixed": {
+      "train": 15741,
+      "test": 6750,
+      "train_sha256": "59b3d694905fca9dd54d7b60dcdda24a5aad21ea91992c0f0d2ddcd24c6f8782",
+      "test_sha256": "be08cbfe6e0ddc2cbe6e1bd4d6514aa18fee09bc9ac4ac2814787e79866b7f42"
+    },
+    "holdout1": {
+      "train": 15741,
+      "test": 6750,
+      "train_sha256": "f42435914d267783e96c12417cf101469c6fd7de0ecf8074fe3835b1860707d3",
+      "test_sha256": "954d359ba2cc745fb3441bfe33fd79085dccd3d8bece32d2b081fd666fd7147b"
+    },
+    "holdout2": {
+      "train": 15746,
+      "test": 6745,
+      "train_sha256": "b534451d074f184b827ecbd60e1991892784f3fcef951547f7b67c5b2e2f4ae7",
+      "test_sha256": "21c2ab83cb1e5bb05fd6d9620feb90e11784d362edc52f530cc874f4c5c7af73"
+    },
+    "holdout3": {
+      "train": 15745,
+      "test": 6746,
+      "train_sha256": "40cb41e9d29e7d87f9ab7012d642b750e8ea597759c07c92fe7e91d4e9b042cc",
+      "test_sha256": "a278e1f1950f2fc0c2b1534eb3a31b3443ddc168a68910b86dae66d0ed836e9e"
+    },
+    "holdout4": {
+      "train": 15743,
+      "test": 6748,
+      "train_sha256": "8ea50647dd0a6931586eaa56fc3d566dbd38086575a219ddd240844f6eda0c33",
+      "test_sha256": "5c9d2eec40636ff970b503857b2881f7cb241dd7b60a6e4b0211e80f12d2bd1f"
+    }
+  },
+  "holdouts": {
+    "holdout1": [
+      "auto_and_commute",
+      "banking",
+      "credit_cards"
+    ],
+    "holdout2": [
+      "home",
+      "kitchen_and_dining",
+      "meta"
+    ],
+    "holdout3": [
+      "small_talk",
+      "travel",
+      "utility"
+    ],
+    "holdout4": [
+      "work",
+      "auto_and_commute",
+      "home"
+    ]
+  },
+  "order": "ascending SHA256(100000|id) on test, corpus order on train",
+  "software": {
+    "python": "3.12.13",
+    "platform": "macOS-15.8.3-arm64-arm-64bit",
+    "packages": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.10.0",
+      "sentence-transformers": "5.7.0",
+      "transformers": "4.57.6",
+      "torch": "2.15.0",
+      "matplotlib": "3.11.2"
+    }
+  },
+  "scoring_seconds": 37.998942792008165
+}
