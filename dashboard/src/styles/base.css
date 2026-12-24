@@ -57,13 +57,17 @@ main { margin-left: var(--sidebar); padding: 20px 48px 96px; }
 .drawer nav a { padding: 10px 0; }
 
 /* Page text */
-.page-head { max-width: 760px; margin-bottom: var(--s4); }
+/* Every page has the same visible gap between the header links and its content. Control labels carry
+   about 4px of space above their letters, so that gap is set 4px smaller. */
+.page-head { max-width: 760px; margin-bottom: 36px; }
+.page-head:has(+ .controls) { margin-bottom: 32px; }
 .kicker { margin-bottom: 6px; color: var(--ink-2); font-size: 14px; }
 .lede { margin-top: 12px; font-size: 18px; color: var(--ink-2); }
 .lede p + p, .intro p + p { margin-top: 10px; }
 .jumps { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 14px; font-size: 15px; }
 .section { margin-top: var(--s5); padding-top: var(--s3); border-top: 1px solid var(--ink); }
 .intro { max-width: 720px; margin: 10px 0 var(--s3); color: var(--ink-2); }
+.page-head + .section { margin-top: 36px; }
 .section > h2 + :not(.intro) { margin-top: var(--s3); }
 .prose { max-width: 720px; }
 .prose p + p, .prose ul + p, .prose p + ul { margin-top: 12px; }
