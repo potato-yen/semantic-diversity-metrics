@@ -1,0 +1,720 @@
+# Step 1 Documentation-Only Reproduction Raw Log
+# Note: $ORIG denotes the read-only source repository; $BASE denotes the fresh mktemp -d working directory.
+
+## Environment
+
+$ uname -smr
+Darwin 27.3.0 arm64
+[exit_code: 0]
+
+$ sw_vers
+ProductName:		macOS
+ProductVersion:		27.3
+BuildVersion:		26C62
+[exit_code: 0]
+
+$ sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize
+Apple M1
+8
+17179869184
+[exit_code: 0]
+
+$ git --version
+git version 2.98.0
+[exit_code: 0]
+
+$ uv --version
+uv 0.14.0 (5fa93ac02 2026-12-17 aarch64-apple-darwin)
+[exit_code: 0]
+
+$ python3 --version
+Python 3.14.11
+[exit_code: 0]
+
+## Cache SHA-256 (before execution)
+
+$ (cd "$ORIG/data/followup/clinc150-fp32" && shasum -a 256 */*)
+e98df3d93cc028a6101a6785d461bd89bbce6e71fedf50b15ab1e338e11f386d  bge/row_ids.json
+b724b8c6d9a7fc70bc119e5195b4187776992effee5aa0a6f52395cb2b3f2738  bge/run.json
+7a87857068309e55e60eacc5278fec80817d2c56e62fb10a44e1e9f0c971fcdd  bge/vectors.npy
+e98df3d93cc028a6101a6785d461bd89bbce6e71fedf50b15ab1e338e11f386d  minilm/row_ids.json
+7907578fae6fe1cd38ad87ecdf2bb94bbba2729459d04765851f8f4bdb8dabce  minilm/run.json
+fbb26b2107e82410c970b9f3d643e84ee744bf99cddc4ee7fad30a922391792e  minilm/vectors.npy
+e98df3d93cc028a6101a6785d461bd89bbce6e71fedf50b15ab1e338e11f386d  qwen06b/row_ids.json
+ffe2f77decfaedb2ef348c8e9886b2e178f558a0712e14c518bcf54f6a40fec8  qwen06b/run.json
+d5e249eb5c5117a9e884c9d9b279876b4ffc311d23a0fc7e882b5abf33574204  qwen06b/vectors.npy
+e98df3d93cc028a6101a6785d461bd89bbce6e71fedf50b15ab1e338e11f386d  qwen4b/row_ids.json
+be43d081a25ba158b74f60646517dd5e5c067dc5bca3759ca48c850cfe308dc6  qwen4b/run.json
+50de840ef69f19cad013659e2a277811ad87c612cd5ffb13d7bc75cb198e679d  qwen4b/vectors.npy
+[exit_code: 0]
+
+## Part 1: Direct verification of published results (commit 9dfb74a)
+
+$ cd "$BASE" && git clone --no-local "$ORIG" repo-9dfb74a
+正拓製到「repo-9dfb74a」...
+[exit_code: 0]
+
+$ cd "$BASE/repo-9dfb74a" && git checkout 9dfb74a
+註：切換至「9dfb74a」。
+
+您正處於「分離 HEAD」狀態。您可以檢視、進行實驗性修改並提交，
+而且您可以在切回分支時，捨棄在此狀態下所做的提交
+而不對分支造成影響。
+
+如果您想要透過建立分支來保留在此狀態下所做的提交，
+您可以現在或稍後在 switch 指令使用 -c 選項。例如：
+
+  git switch -c <新分支名稱>
+
+或者是使用下述命令復原此動作：
+
+  git switch -
+
+將組態變數 advice.detachedHead 設定為 false，即可關閉本建議
+
+HEAD 目前位於 9dfb74a docs: report CLINC150 step 1 findings and clarify reproduction steps
+[exit_code: 0]
+
+$ cd "$BASE/repo-9dfb74a" && git rev-parse HEAD && git status --short
+9dfb74a3114927c4dfc26ea33e439231352168b0
+[exit_code: 0]
+
+$ cd "$BASE/repo-9dfb74a" && UV_PYTHON_INSTALL_DIR="$BASE/uv-python" uv sync --locked
+Downloading cpython-3.12.16-macos-aarch64-none (download) (21.7MiB)
+ Downloaded cpython-3.12.16-macos-aarch64-none (download)
+Using CPython 3.12.16
+Creating virtual environment at: .venv
+Resolved 63 packages in 0.79ms
+Installed 42 packages in 372ms
+ + certifi==2026.11.20
+ + charset-normalizer==3.5.3
+ + cloudpickle==3.1.3
+ + contourpy==1.4.0
+ + cycler==0.12.1
+ + filelock==4.5.0
+ + fonttools==4.69.1
+ + fsspec==2026.9.0
+ + hf-xet==1.8.2
+ + huggingface-hub==0.36.2
+ + idna==3.22
+ + jinja2==3.1.6
+ + joblib==1.6.0
+ + kiwisolver==1.5.1
+ + markupsafe==3.0.4
+ + matplotlib==3.11.2
+ + mpmath==1.3.0
+ + narwhals==2.31.0
+ + networkx==3.7
+ + numpy==2.5.5
+ + packaging==26.4
+ + pandas==3.1.2
+ + pillow==13.0.0
+ + pyparsing==3.3.3
+ + python-dateutil==4.0.0
+ + pyyaml==6.0.4
+ + regex==2026.12.10
+ + requests==2.34.2
+ + safetensors==0.8.0
+ + scikit-learn==1.10.0
+ + scipy==1.18.1
+ + sentence-transformers==5.7.0
+ + setuptools==84.2.1
+ + sympy==1.14.0
+ + threadpoolctl==3.8.0
+ + tokenizers==0.22.2
+ + torch==2.15.0
+ + tqdm==4.70.1
+ + transformers==4.57.6
+ + typing-extensions==4.16.0
+ + tzdata==2026.6
+ + urllib3==2.8.0
+[exit_code: 0]
+
+$ cd "$BASE/repo-9dfb74a" && source .venv/bin/activate && python --version
+Python 3.12.16
+[exit_code: 0]
+
+$ cd "$BASE/repo-9dfb74a" && source .venv/bin/activate && python -m unittest discover -s tests -p test_step1.py
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.027s
+
+OK
+[exit_code: 0]
+
+$ cd "$BASE/repo-9dfb74a" && source .venv/bin/activate && python -m diversity.followup.step1 verify
+Samples: 200 bases and 600 variant records match a fresh replay
+Uniform copies pooled over sizes and rates, share of pairs where the score rose
+  raw      tfidf   pairwise  100/600 [0.140, 0.195]
+  raw      tfidf   qinf      145/600 [0.212, 0.272]
+  centered tfidf   pairwise  39/600 [0.047, 0.083]
+  centered tfidf   qinf      175/600 [0.253, 0.332]
+  raw      minilm  pairwise  224/600 [0.333, 0.413]
+  raw      minilm  qinf      225/600 [0.337, 0.413]
+  centered minilm  pairwise  144/600 [0.207, 0.275]
+  centered minilm  qinf      183/600 [0.270, 0.342]
+  raw      bge     pairwise  270/600 [0.412, 0.488]
+  raw      bge     qinf      276/600 [0.422, 0.498]
+  centered bge     pairwise  144/600 [0.208, 0.273]
+  centered bge     qinf      167/600 [0.245, 0.312]
+  raw      qwen    pairwise  269/600 [0.408, 0.488]
+  raw      qwen    qinf      271/600 [0.412, 0.492]
+  centered qwen    pairwise  119/600 [0.167, 0.232]
+  centered qwen    qinf      169/600 [0.248, 0.315]
+  raw      qwen4b  pairwise  277/600 [0.425, 0.500]
+  raw      qwen4b  qinf      279/600 [0.428, 0.503]
+  centered qwen4b  pairwise  131/600 [0.188, 0.250]
+  centered qwen4b  qinf      187/600 [0.275, 0.348]
+Verified 20000 score rows and 4 tables in outputs/followup/step1/results
+[exit_code: 0]
+
+## Part 2, Step 1: Sampling rerun (commit 06a4c77)
+
+$ cd "$BASE" && git clone --no-local "$ORIG" repo-06a4c77
+正拓製到「repo-06a4c77」...
+[exit_code: 0]
+
+$ cd "$BASE/repo-06a4c77" && git checkout 06a4c77
+註：切換至「06a4c77」。
+
+您正處於「分離 HEAD」狀態。您可以檢視、進行實驗性修改並提交，
+而且您可以在切回分支時，捨棄在此狀態下所做的提交
+而不對分支造成影響。
+
+如果您想要透過建立分支來保留在此狀態下所做的提交，
+您可以現在或稍後在 switch 指令使用 -c 選項。例如：
+
+  git switch -c <新分支名稱>
+
+或者是使用下述命令復原此動作：
+
+  git switch -
+
+將組態變數 advice.detachedHead 設定為 false，即可關閉本建議
+
+HEAD 目前位於 06a4c77 feat: implement and test paired CLINC150 step 1 sampling and analysis
+[exit_code: 0]
+
+$ cd "$BASE/repo-06a4c77" && git rev-parse HEAD && git status --short
+06a4c773850e50a7b76fa55715d8165aeca862ef
+[exit_code: 0]
+
+$ cd "$BASE/repo-06a4c77" && UV_PYTHON_INSTALL_DIR="$BASE/uv-python" uv sync --locked
+Using CPython 3.12.16
+Creating virtual environment at: .venv
+Resolved 63 packages in 3ms
+Installed 42 packages in 328ms
+ + certifi==2026.11.20
+ + charset-normalizer==3.5.3
+ + cloudpickle==3.1.3
+ + contourpy==1.4.0
+ + cycler==0.12.1
+ + filelock==4.5.0
+ + fonttools==4.69.1
+ + fsspec==2026.9.0
+ + hf-xet==1.8.2
+ + huggingface-hub==0.36.2
+ + idna==3.22
+ + jinja2==3.1.6
+ + joblib==1.6.0
+ + kiwisolver==1.5.1
+ + markupsafe==3.0.4
+ + matplotlib==3.11.2
+ + mpmath==1.3.0
+ + narwhals==2.31.0
+ + networkx==3.7
+ + numpy==2.5.5
+ + packaging==26.4
+ + pandas==3.1.2
+ + pillow==13.0.0
+ + pyparsing==3.3.3
+ + python-dateutil==4.0.0
+ + pyyaml==6.0.4
+ + regex==2026.12.10
+ + requests==2.34.2
+ + safetensors==0.8.0
+ + scikit-learn==1.10.0
+ + scipy==1.18.1
+ + sentence-transformers==5.7.0
+ + setuptools==84.2.1
+ + sympy==1.14.0
+ + threadpoolctl==3.8.0
+ + tokenizers==0.22.2
+ + torch==2.15.0
+ + tqdm==4.70.1
+ + transformers==4.57.6
+ + typing-extensions==4.16.0
+ + tzdata==2026.6
+ + urllib3==2.8.0
+[exit_code: 0]
+
+$ cd "$BASE/repo-06a4c77" && source .venv/bin/activate && python -m diversity.followup.step1 sample
+Saved 200 bases and 600 variant records to outputs/followup/step1/samples. Commit them before scoring.
+[exit_code: 0]
+
+$ cd "$BASE/repo-06a4c77" && ls -1 outputs/followup/step1/samples/
+SHA256SUMS
+bases.jsonl
+run.json
+variants.jsonl
+[exit_code: 0]
+
+$ (cd "$BASE/repo-06a4c77/outputs/followup/step1/samples" && shasum -a 256 bases.jsonl variants.jsonl SHA256SUMS run.json)
+cd73e91a5e200bddbafe74d03ab25977384b7ed0f02bc9886d9e672d295e6601  bases.jsonl
+b34ff7d8bea6ec0396ddf0cd50a7f958ff1f16a46997bf12f845b705c3fef648  variants.jsonl
+3a97baf5cb41e9aa1a4e8c3046e798be69b80b7c5ba3429c42b3bf442c336024  SHA256SUMS
+545762118c09f0005c021f0dbbbaac67f4f734b17162bef9257961505307c095  run.json
+[exit_code: 0]
+
+## Published reference clone (commit 5219e1c) and sampling comparison
+
+$ cd "$BASE" && git clone --no-local "$ORIG" repo-5219e1c
+正拓製到「repo-5219e1c」...
+[exit_code: 0]
+
+$ cd "$BASE/repo-5219e1c" && git checkout 5219e1c
+註：切換至「5219e1c」。
+
+您正處於「分離 HEAD」狀態。您可以檢視、進行實驗性修改並提交，
+而且您可以在切回分支時，捨棄在此狀態下所做的提交
+而不對分支造成影響。
+
+如果您想要透過建立分支來保留在此狀態下所做的提交，
+您可以現在或稍後在 switch 指令使用 -c 選項。例如：
+
+  git switch -c <新分支名稱>
+
+或者是使用下述命令復原此動作：
+
+  git switch -
+
+將組態變數 advice.detachedHead 設定為 false，即可關閉本建議
+
+HEAD 目前位於 5219e1c docs: publish CLINC150 step 1 results generated from 33682e2
+[exit_code: 0]
+
+$ cd "$BASE/repo-5219e1c" && git rev-parse HEAD && git status --short
+5219e1c5ff933e7cd5833e18e8bc7899bfd7672c
+[exit_code: 0]
+
+$ (cd "$BASE/repo-5219e1c/outputs/followup/step1/samples" && shasum -a 256 bases.jsonl variants.jsonl SHA256SUMS run.json)
+cd73e91a5e200bddbafe74d03ab25977384b7ed0f02bc9886d9e672d295e6601  bases.jsonl
+b34ff7d8bea6ec0396ddf0cd50a7f958ff1f16a46997bf12f845b705c3fef648  variants.jsonl
+769d545f5f7eb6c8bb461dfa3cb71c1e0e9f0dcfac20fca4762222692b6a794f  SHA256SUMS
+c01dc919384a974945a60120d8baa5c4d963db763a9d0a9808c466d8dfb8d411  run.json
+[exit_code: 0]
+
+$ cd "$BASE" && cmp repo-06a4c77/outputs/followup/step1/samples/bases.jsonl repo-5219e1c/outputs/followup/step1/samples/bases.jsonl && echo "bases.jsonl: IDENTICAL"
+bases.jsonl: IDENTICAL
+[exit_code: 0]
+
+$ cd "$BASE" && cmp repo-06a4c77/outputs/followup/step1/samples/variants.jsonl repo-5219e1c/outputs/followup/step1/samples/variants.jsonl && echo "variants.jsonl: IDENTICAL"
+variants.jsonl: IDENTICAL
+[exit_code: 0]
+
+## Part 2, Step 2: Scoring rerun and verification (commit 33682e2)
+
+$ cd "$BASE" && git clone --no-local "$ORIG" repo-33682e2
+正拓製到「repo-33682e2」...
+[exit_code: 0]
+
+$ cd "$BASE/repo-33682e2" && git checkout 33682e2
+註：切換至「33682e2」。
+
+您正處於「分離 HEAD」狀態。您可以檢視、進行實驗性修改並提交，
+而且您可以在切回分支時，捨棄在此狀態下所做的提交
+而不對分支造成影響。
+
+如果您想要透過建立分支來保留在此狀態下所做的提交，
+您可以現在或稍後在 switch 指令使用 -c 選項。例如：
+
+  git switch -c <新分支名稱>
+
+或者是使用下述命令復原此動作：
+
+  git switch -
+
+將組態變數 advice.detachedHead 設定為 false，即可關閉本建議
+
+HEAD 目前位於 33682e2 data: freeze 200 CLINC150 bases and replacement maps from 06a4c77 before scoring
+[exit_code: 0]
+
+$ cd "$BASE/repo-33682e2" && git rev-parse HEAD && git status --short
+33682e2acd47afdc3cca71f2ce5b06cee5ecdb29
+[exit_code: 0]
+
+$ cd "$BASE/repo-33682e2" && UV_PYTHON_INSTALL_DIR="$BASE/uv-python" uv sync --locked
+Using CPython 3.12.16
+Creating virtual environment at: .venv
+Resolved 63 packages in 3ms
+Installed 42 packages in 363ms
+ + certifi==2026.11.20
+ + charset-normalizer==3.5.3
+ + cloudpickle==3.1.3
+ + contourpy==1.4.0
+ + cycler==0.12.1
+ + filelock==4.5.0
+ + fonttools==4.69.1
+ + fsspec==2026.9.0
+ + hf-xet==1.8.2
+ + huggingface-hub==0.36.2
+ + idna==3.22
+ + jinja2==3.1.6
+ + joblib==1.6.0
+ + kiwisolver==1.5.1
+ + markupsafe==3.0.4
+ + matplotlib==3.11.2
+ + mpmath==1.3.0
+ + narwhals==2.31.0
+ + networkx==3.7
+ + numpy==2.5.5
+ + packaging==26.4
+ + pandas==3.1.2
+ + pillow==13.0.0
+ + pyparsing==3.3.3
+ + python-dateutil==4.0.0
+ + pyyaml==6.0.4
+ + regex==2026.12.10
+ + requests==2.34.2
+ + safetensors==0.8.0
+ + scikit-learn==1.10.0
+ + scipy==1.18.1
+ + sentence-transformers==5.7.0
+ + setuptools==84.2.1
+ + sympy==1.14.0
+ + threadpoolctl==3.8.0
+ + tokenizers==0.22.2
+ + torch==2.15.0
+ + tqdm==4.70.1
+ + transformers==4.57.6
+ + typing-extensions==4.16.0
+ + tzdata==2026.6
+ + urllib3==2.8.0
+[exit_code: 0]
+
+$ cd "$BASE/repo-33682e2" && mkdir -p data/followup/clinc150-fp32 && for m in minilm bge qwen06b qwen4b; do ln -s "$ORIG/data/followup/clinc150-fp32/$m" "data/followup/clinc150-fp32/$m"; done && ls -1 data/followup/clinc150-fp32/
+bge
+minilm
+qwen06b
+qwen4b
+[exit_code: 0]
+
+$ date -u +"%Y-%m-%dT%H:%M:%SZ"
+2026-12-24T05:02:03Z
+[exit_code: 0]
+
+$ cd "$BASE/repo-33682e2" && source .venv/bin/activate && python -m diversity.followup.step1 score
+tfidf: 200 bases, 141.9 s
+minilm: 200 bases, 96.3 s
+bge: 200 bases, 102.1 s
+qwen: 200 bases, 105.5 s
+qwen4b: 200 bases, 122.3 s
+Uniform copies pooled over sizes and rates, share of pairs where the score rose
+  raw      tfidf   pairwise  100/600 [0.140, 0.195]
+  raw      tfidf   qinf      145/600 [0.212, 0.272]
+  centered tfidf   pairwise  39/600 [0.047, 0.083]
+  centered tfidf   qinf      175/600 [0.253, 0.332]
+  raw      minilm  pairwise  224/600 [0.333, 0.413]
+  raw      minilm  qinf      225/600 [0.337, 0.413]
+  centered minilm  pairwise  144/600 [0.207, 0.275]
+  centered minilm  qinf      183/600 [0.270, 0.342]
+  raw      bge     pairwise  270/600 [0.412, 0.488]
+  raw      bge     qinf      276/600 [0.422, 0.498]
+  centered bge     pairwise  144/600 [0.208, 0.273]
+  centered bge     qinf      167/600 [0.245, 0.312]
+  raw      qwen    pairwise  269/600 [0.408, 0.488]
+  raw      qwen    qinf      271/600 [0.412, 0.492]
+  centered qwen    pairwise  119/600 [0.167, 0.232]
+  centered qwen    qinf      169/600 [0.248, 0.315]
+  raw      qwen4b  pairwise  277/600 [0.425, 0.500]
+  raw      qwen4b  qinf      279/600 [0.428, 0.503]
+  centered qwen4b  pairwise  131/600 [0.188, 0.250]
+  centered qwen4b  qinf      187/600 [0.275, 0.348]
+Saved 20000 score rows and 4 tables to outputs/followup/step1/results
+[exit_code: 0]
+
+$ date -u +"%Y-%m-%dT%H:%M:%SZ"
+2026-12-24T05:11:50Z
+[exit_code: 0]
+
+$ cd "$BASE/repo-33682e2" && source .venv/bin/activate && python -m diversity.followup.step1 verify
+Samples: 200 bases and 600 variant records match a fresh replay
+Uniform copies pooled over sizes and rates, share of pairs where the score rose
+  raw      tfidf   pairwise  100/600 [0.140, 0.195]
+  raw      tfidf   qinf      145/600 [0.212, 0.272]
+  centered tfidf   pairwise  39/600 [0.047, 0.083]
+  centered tfidf   qinf      175/600 [0.253, 0.332]
+  raw      minilm  pairwise  224/600 [0.333, 0.413]
+  raw      minilm  qinf      225/600 [0.337, 0.413]
+  centered minilm  pairwise  144/600 [0.207, 0.275]
+  centered minilm  qinf      183/600 [0.270, 0.342]
+  raw      bge     pairwise  270/600 [0.412, 0.488]
+  raw      bge     qinf      276/600 [0.422, 0.498]
+  centered bge     pairwise  144/600 [0.208, 0.273]
+  centered bge     qinf      167/600 [0.245, 0.312]
+  raw      qwen    pairwise  269/600 [0.408, 0.488]
+  raw      qwen    qinf      271/600 [0.412, 0.492]
+  centered qwen    pairwise  119/600 [0.167, 0.232]
+  centered qwen    qinf      169/600 [0.248, 0.315]
+  raw      qwen4b  pairwise  277/600 [0.425, 0.500]
+  raw      qwen4b  qinf      279/600 [0.428, 0.503]
+  centered qwen4b  pairwise  131/600 [0.188, 0.250]
+  centered qwen4b  qinf      187/600 [0.275, 0.348]
+Verified 20000 score rows and 4 tables in outputs/followup/step1/results
+[exit_code: 0]
+
+$ cd "$BASE/repo-33682e2" && ls -1 outputs/followup/step1/results/
+SHA256SUMS
+e4.csv
+p1.csv
+p1_pooled.csv
+p2.csv
+run.json
+scores.csv
+[exit_code: 0]
+
+## Part 2, Step 3: Comparison against published commit 5219e1c
+
+$ cd "$BASE" && diff -rq repo-5219e1c/outputs/followup/step1 repo-9dfb74a/outputs/followup/step1 && echo "5219e1c vs 9dfb74a outputs/followup/step1: IDENTICAL"
+5219e1c vs 9dfb74a outputs/followup/step1: IDENTICAL
+[exit_code: 0]
+
+$ (cd "$BASE/repo-33682e2/outputs/followup/step1/results" && shasum -a 256 -c SHA256SUMS)
+e4.csv: OK
+p1.csv: OK
+p1_pooled.csv: OK
+p2.csv: OK
+run.json: OK
+scores.csv: OK
+[exit_code: 0]
+
+$ (cd "$BASE/repo-5219e1c/outputs/followup/step1/results" && shasum -a 256 -c SHA256SUMS)
+e4.csv: OK
+p1.csv: OK
+p1_pooled.csv: OK
+p2.csv: OK
+run.json: OK
+scores.csv: OK
+[exit_code: 0]
+
+$ (cd "$BASE/repo-33682e2/outputs/followup/step1/results" && shasum -a 256 scores.csv p1.csv p1_pooled.csv p2.csv e4.csv run.json SHA256SUMS)
+cd7e6b517bf1d771789f0d1ff024f01e05f4b95bc915c820d776ded7c46d487a  scores.csv
+fc392d0ac5c68d0d86fe8ed1e5e2e9c829f70f7bf9f5634341324e518adef20f  p1.csv
+17389a7c89f0c29ba8c56171860b2e05509cdf7e534c31fe95e7c38e7585dd27  p1_pooled.csv
+57b039ef6e7c61d52d0258e3d944d8d56a79406773a8eba8de9924ec99cfa2db  p2.csv
+2ddbc3cb6a39aa7fbf4f2c39fdf346c0641a1eacf484944bec608e64b8da68c1  e4.csv
+49fbc0408338a82837bd5929819748b7163ce05fbdb6a20f43a305cc771a58dc  run.json
+b7db9635bbfa57e260969b65e78ee8d8bf682432438b963cc3478383b8a412c9  SHA256SUMS
+[exit_code: 0]
+
+$ (cd "$BASE/repo-5219e1c/outputs/followup/step1/results" && shasum -a 256 scores.csv p1.csv p1_pooled.csv p2.csv e4.csv run.json SHA256SUMS)
+cd7e6b517bf1d771789f0d1ff024f01e05f4b95bc915c820d776ded7c46d487a  scores.csv
+fc392d0ac5c68d0d86fe8ed1e5e2e9c829f70f7bf9f5634341324e518adef20f  p1.csv
+17389a7c89f0c29ba8c56171860b2e05509cdf7e534c31fe95e7c38e7585dd27  p1_pooled.csv
+57b039ef6e7c61d52d0258e3d944d8d56a79406773a8eba8de9924ec99cfa2db  p2.csv
+2ddbc3cb6a39aa7fbf4f2c39fdf346c0641a1eacf484944bec608e64b8da68c1  e4.csv
+b6cbda3a2cbead69d071bafb0896bf3f11ce5e29d413acef8908dc45f40f37b1  run.json
+94556e4efb761a141ffc0433f1b2c34822a654dbffb471362835298590523135  SHA256SUMS
+[exit_code: 0]
+
+$ cd "$BASE" && for f in scores.csv p1.csv p1_pooled.csv p2.csv e4.csv; do if cmp -s "repo-33682e2/outputs/followup/step1/results/$f" "repo-5219e1c/outputs/followup/step1/results/$f"; then echo "$f: IDENTICAL"; else echo "$f: DIFFERS"; fi; done
+scores.csv: IDENTICAL
+p1.csv: IDENTICAL
+p1_pooled.csv: IDENTICAL
+p2.csv: IDENTICAL
+e4.csv: IDENTICAL
+[exit_code: 0]
+
+$ cd "$BASE" && diff -u repo-5219e1c/outputs/followup/step1/results/SHA256SUMS repo-33682e2/outputs/followup/step1/results/SHA256SUMS
+--- repo-5219e1c/outputs/followup/step1/results/SHA256SUMS	2026-12-24 13:01:45
++++ repo-33682e2/outputs/followup/step1/results/SHA256SUMS	2026-12-24 13:11:50
+@@ -2,5 +2,5 @@
+ fc392d0ac5c68d0d86fe8ed1e5e2e9c829f70f7bf9f5634341324e518adef20f  p1.csv
+ 17389a7c89f0c29ba8c56171860b2e05509cdf7e534c31fe95e7c38e7585dd27  p1_pooled.csv
+ 57b039ef6e7c61d52d0258e3d944d8d56a79406773a8eba8de9924ec99cfa2db  p2.csv
+-b6cbda3a2cbead69d071bafb0896bf3f11ce5e29d413acef8908dc45f40f37b1  run.json
++49fbc0408338a82837bd5929819748b7163ce05fbdb6a20f43a305cc771a58dc  run.json
+ cd7e6b517bf1d771789f0d1ff024f01e05f4b95bc915c820d776ded7c46d487a  scores.csv
+[exit_code: 1]
+
+$ cd "$BASE" && diff -u repo-5219e1c/outputs/followup/step1/samples/SHA256SUMS repo-06a4c77/outputs/followup/step1/samples/SHA256SUMS
+--- repo-5219e1c/outputs/followup/step1/samples/SHA256SUMS	2026-12-24 13:01:45
++++ repo-06a4c77/outputs/followup/step1/samples/SHA256SUMS	2026-12-24 13:01:43
+@@ -1,3 +1,3 @@
+ cd73e91a5e200bddbafe74d03ab25977384b7ed0f02bc9886d9e672d295e6601  bases.jsonl
+-c01dc919384a974945a60120d8baa5c4d963db763a9d0a9808c466d8dfb8d411  run.json
++545762118c09f0005c021f0dbbbaac67f4f734b17162bef9257961505307c095  run.json
+ b34ff7d8bea6ec0396ddf0cd50a7f958ff1f16a46997bf12f845b705c3fef648  variants.jsonl
+[exit_code: 1]
+
+$ cd "$BASE" && python3 - <<'PY'
+import json
+from pathlib import Path
+
+def flatten(obj, prefix=""):
+    items = {}
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            key = f"{prefix}.{k}" if prefix else str(k)
+            items.update(flatten(v, key))
+    elif isinstance(obj, list):
+        items[prefix] = obj
+    else:
+        items[prefix] = obj
+    return items
+
+def compare_json(label, pub_path, run_path):
+    pub = flatten(json.loads(Path(pub_path).read_text()))
+    run = flatten(json.loads(Path(run_path).read_text()))
+    all_keys = sorted(set(pub) | set(run))
+    diffs = []
+    for k in all_keys:
+        in_pub = k in pub
+        in_run = k in run
+        if not in_pub:
+            diffs.append((k, "<MISSING>", run[k]))
+        elif not in_run:
+            diffs.append((k, pub[k], "<MISSING>"))
+        elif pub[k] != run[k]:
+            diffs.append((k, pub[k], run[k]))
+    print(f"=== {label} ===")
+    print(f"Total leaf fields: {len(all_keys)}, identical: {len(all_keys) - len(diffs)}, differing: {len(diffs)}")
+    for k, v_pub, v_run in diffs:
+        print(f"  DIFF {k}:")
+        print(f"    published (5219e1c): {v_pub!r}")
+        print(f"    rerun:               {v_run!r}")
+
+compare_json(
+    "results/run.json (5219e1c vs 33682e2 rerun)",
+    "repo-5219e1c/outputs/followup/step1/results/run.json",
+    "repo-33682e2/outputs/followup/step1/results/run.json",
+)
+compare_json(
+    "samples/run.json (5219e1c vs 06a4c77 rerun)",
+    "repo-5219e1c/outputs/followup/step1/samples/run.json",
+    "repo-06a4c77/outputs/followup/step1/samples/run.json",
+)
+PY
+=== results/run.json (5219e1c vs 33682e2 rerun) ===
+Total leaf fields: 74, identical: 63, differing: 11
+  DIFF environment.python:
+    published (5219e1c): '3.12.13'
+    rerun:               '3.12.16'
+  DIFF peak_rss_bytes:
+    published (5219e1c): 1284767744
+    rerun:               1529446400
+  DIFF seconds.bge:
+    published (5219e1c): 102.6714336250443
+    rerun:               102.05457029200625
+  DIFF seconds.check_and_summarize:
+    published (5219e1c): 8.250651500013191
+    rerun:               8.243304917006753
+  DIFF seconds.load_and_validate:
+    published (5219e1c): 2.0460287909954786
+    rerun:               2.8288063749787398
+  DIFF seconds.minilm:
+    published (5219e1c): 97.34546504204627
+    rerun:               96.30025595804909
+  DIFF seconds.qwen:
+    published (5219e1c): 106.58112012501806
+    rerun:               105.51091204199474
+  DIFF seconds.qwen4b:
+    published (5219e1c): 123.77399920899188
+    rerun:               122.34592766698916
+  DIFF seconds.tfidf:
+    published (5219e1c): 146.18166587501764
+    rerun:               141.94354616699275
+  DIFF seconds.total:
+    published (5219e1c): 586.8505136250169
+    rerun:               579.2274730409845
+  DIFF started_utc:
+    published (5219e1c): '2026-12-24T04:19:56.183468+00:00'
+    rerun:               '2026-12-24T05:02:11.193332+00:00'
+=== samples/run.json (5219e1c vs 06a4c77 rerun) ===
+Total leaf fields: 37, identical: 33, differing: 4
+  DIFF environment.python:
+    published (5219e1c): '3.12.13'
+    rerun:               '3.12.16'
+  DIFF peak_rss_bytes:
+    published (5219e1c): 309428224
+    rerun:               346669056
+  DIFF seconds:
+    published (5219e1c): 1.8423139579826966
+    rerun:               2.5449080410180613
+  DIFF started_utc:
+    published (5219e1c): '2026-12-24T04:19:44.554146+00:00'
+    rerun:               '2026-12-24T05:01:40.432444+00:00'
+[exit_code: 0]
+
+$ cd "$BASE" && python3 - <<'PY'
+from pathlib import Path
+
+def compare_lines(label, pub_path, run_path):
+    pub_lines = Path(pub_path).read_text().splitlines()
+    run_lines = Path(run_path).read_text().splitlines()
+    print(f"=== {label} ===")
+    print(f"Lines: published={len(pub_lines)}, rerun={len(run_lines)}")
+    for idx in range(max(len(pub_lines), len(run_lines))):
+        p = pub_lines[idx] if idx < len(pub_lines) else "<MISSING>"
+        r = run_lines[idx] if idx < len(run_lines) else "<MISSING>"
+        status = "MATCH" if p == r else "DIFF"
+        print(f"  line {idx + 1} [{status}]:")
+        if status == "MATCH":
+            print(f"    {p}")
+        else:
+            print(f"    published: {p}")
+            print(f"    rerun:     {r}")
+
+compare_lines(
+    "results/SHA256SUMS (5219e1c vs 33682e2 rerun)",
+    "repo-5219e1c/outputs/followup/step1/results/SHA256SUMS",
+    "repo-33682e2/outputs/followup/step1/results/SHA256SUMS",
+)
+compare_lines(
+    "samples/SHA256SUMS (5219e1c vs 06a4c77 rerun)",
+    "repo-5219e1c/outputs/followup/step1/samples/SHA256SUMS",
+    "repo-06a4c77/outputs/followup/step1/samples/SHA256SUMS",
+)
+PY
+=== results/SHA256SUMS (5219e1c vs 33682e2 rerun) ===
+Lines: published=6, rerun=6
+  line 1 [MATCH]:
+    2ddbc3cb6a39aa7fbf4f2c39fdf346c0641a1eacf484944bec608e64b8da68c1  e4.csv
+  line 2 [MATCH]:
+    fc392d0ac5c68d0d86fe8ed1e5e2e9c829f70f7bf9f5634341324e518adef20f  p1.csv
+  line 3 [MATCH]:
+    17389a7c89f0c29ba8c56171860b2e05509cdf7e534c31fe95e7c38e7585dd27  p1_pooled.csv
+  line 4 [MATCH]:
+    57b039ef6e7c61d52d0258e3d944d8d56a79406773a8eba8de9924ec99cfa2db  p2.csv
+  line 5 [DIFF]:
+    published: b6cbda3a2cbead69d071bafb0896bf3f11ce5e29d413acef8908dc45f40f37b1  run.json
+    rerun:     49fbc0408338a82837bd5929819748b7163ce05fbdb6a20f43a305cc771a58dc  run.json
+  line 6 [MATCH]:
+    cd7e6b517bf1d771789f0d1ff024f01e05f4b95bc915c820d776ded7c46d487a  scores.csv
+=== samples/SHA256SUMS (5219e1c vs 06a4c77 rerun) ===
+Lines: published=3, rerun=3
+  line 1 [MATCH]:
+    cd73e91a5e200bddbafe74d03ab25977384b7ed0f02bc9886d9e672d295e6601  bases.jsonl
+  line 2 [DIFF]:
+    published: c01dc919384a974945a60120d8baa5c4d963db763a9d0a9808c466d8dfb8d411  run.json
+    rerun:     545762118c09f0005c021f0dbbbaac67f4f734b17162bef9257961505307c095  run.json
+  line 3 [MATCH]:
+    b34ff7d8bea6ec0396ddf0cd50a7f958ff1f16a46997bf12f845b705c3fef648  variants.jsonl
+[exit_code: 0]
+
+## Cache SHA-256 (after execution)
+
+$ (cd "$ORIG/data/followup/clinc150-fp32" && shasum -a 256 */*)
+e98df3d93cc028a6101a6785d461bd89bbce6e71fedf50b15ab1e338e11f386d  bge/row_ids.json
+b724b8c6d9a7fc70bc119e5195b4187776992effee5aa0a6f52395cb2b3f2738  bge/run.json
+7a87857068309e55e60eacc5278fec80817d2c56e62fb10a44e1e9f0c971fcdd  bge/vectors.npy
+e98df3d93cc028a6101a6785d461bd89bbce6e71fedf50b15ab1e338e11f386d  minilm/row_ids.json
+7907578fae6fe1cd38ad87ecdf2bb94bbba2729459d04765851f8f4bdb8dabce  minilm/run.json
+fbb26b2107e82410c970b9f3d643e84ee744bf99cddc4ee7fad30a922391792e  minilm/vectors.npy
+e98df3d93cc028a6101a6785d461bd89bbce6e71fedf50b15ab1e338e11f386d  qwen06b/row_ids.json
+ffe2f77decfaedb2ef348c8e9886b2e178f558a0712e14c518bcf54f6a40fec8  qwen06b/run.json
+d5e249eb5c5117a9e884c9d9b279876b4ffc311d23a0fc7e882b5abf33574204  qwen06b/vectors.npy
+e98df3d93cc028a6101a6785d461bd89bbce6e71fedf50b15ab1e338e11f386d  qwen4b/row_ids.json
+be43d081a25ba158b74f60646517dd5e5c067dc5bca3759ca48c850cfe308dc6  qwen4b/run.json
+50de840ef69f19cad013659e2a277811ad87c612cd5ffb13d7bc75cb198e679d  qwen4b/vectors.npy
+[exit_code: 0]
