@@ -191,7 +191,7 @@ function ScaleStudy({ stats, corpus }: { stats: Exp2Stats; corpus: Corpus }) {
         if (!now || !growing || !size) throw new Error(`No size ${n}`);
         return (
           <>
-            <Block title={t("Which classes each size contains", "各規模包含哪些類別")} below={<Note>{t(`Base t = ${base}: 5 domains × ${size.classesPerDomain} classes × 60 texts = ${count(n)}. Every smaller size is contained in the larger one. Calibration always uses the first two classes per domain.`, `基底 t = ${base}：5 個領域 × ${size.classesPerDomain} 類 × 60 篇 = ${count(n)}。較小規模都包含在較大規模內，固定校準只用每個領域最先抽到的兩類。`)}</Note>} figure={<NestedClasses data={data} base={base} n={n} corpus={corpus} />}>
+            <Block title={t("Which classes each size contains", "各規模包含哪些類別")} below={<Note>{t(`Base t = ${base}: 5 domains × ${size.classesPerDomain} classes × 60 texts = ${count(n)}. Every smaller size is contained in the larger one. Fixed calibration uses 10 texts from each of the first two classes per domain. Growing calibration uses 10 texts from every selected class.`, `基底 t = ${base}：5 個領域 × ${size.classesPerDomain} 類 × 60 篇 = ${count(n)}。較小規模都包含在較大規模內，固定校準從每個領域的前兩個類別各取 10 篇；增量校準則從所有選中的類別各取 10 篇。`)}</Note>} figure={<NestedClasses data={data} base={base} n={n} corpus={corpus} />}>
               <div className="side-controls">
               <Select label={t("Base", "基底")} value={base} onChange={setBase} options={Array.from({ length: 100 }, (_, value) => ({ value, label: `t = ${value}` }))} />
               <Segmented label={t("Numbers and charts show", "數值與圖表顯示")} value={scope} onChange={setScope} options={[{ value: "mean", label: t("Mean of 100 bases", "100 個基底平均") }, { value: "base", label: t("This base only", "僅此基底") }]} />
