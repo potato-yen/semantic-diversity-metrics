@@ -49,20 +49,29 @@ function Navigation({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
+const MenuIcon = () => (
+  <svg width="18" height="12" aria-hidden="true"><path d="M0 1h18M0 6h18M0 11h18" stroke="currentColor" strokeWidth="1.5" /></svg>
+);
+
 /** The same navigation in a native modal dialog, which handles Escape, inertness and focus return. */
 function Drawer() {
   const { t } = usePreferences();
   const dialog = useRef<HTMLDialogElement>(null), button = useRef<HTMLButtonElement>(null);
   const following = useRef(false);
   const close = () => dialog.current?.close();
+  const open = () => {
+    dialog.current?.showModal();
+    // Focus the drawer itself. Otherwise the browser picks the first link and draws a focus ring around it.
+    dialog.current?.focus({ preventScroll: true });
+  };
   const follow = () => { following.current = true; close(); };
   return (
     <>
-      <button ref={button} type="button" className="menu-button" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
-        <svg width="18" height="12" aria-hidden="true"><path d="M0 1h18M0 6h18M0 11h18" stroke="currentColor" strokeWidth="1.5" /></svg>
+      <button ref={button} type="button" className="menu-button" aria-haspopup="dialog" onClick={open}>
+        <MenuIcon />
         {t("Menu", "選單")}
       </button>
-      <dialog ref={dialog} className="drawer" aria-label={t("Menu", "選單")}
+      <dialog ref={dialog} tabIndex={-1} className="drawer" aria-label={t("Menu", "選單")}
         // Browsers return focus to the opener only if it had focus, and Safari does not focus clicked buttons.
         // After following a link the new page takes the focus instead.
         onClose={() => { if (!following.current) button.current?.focus({ preventScroll: true }); following.current = false; }}
@@ -70,7 +79,7 @@ function Drawer() {
         <div className="drawer-body">
           <div className="drawer-head">
             <Link to="/" className="brand" onClick={follow}>Semantic Diversity Metrics</Link>
-            <button type="button" onClick={close}>{t("Close", "關閉")}</button>
+            <button type="button" className="menu-close" onClick={close} aria-label={t("Close menu", "關閉選單")}><MenuIcon /></button>
           </div>
           <Navigation onNavigate={follow} />
         </div>

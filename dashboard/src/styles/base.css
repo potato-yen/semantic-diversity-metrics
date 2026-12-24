@@ -51,6 +51,8 @@ nav a[aria-current="page"] span { font-weight: 600; text-decoration: underline; 
 main { margin-left: var(--sidebar); padding: 20px 48px 96px; }
 .page { max-width: 1120px; margin: 0 auto; }
 .drawer { width: min(320px, 88vw); max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; border-right: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.drawer:focus { outline: none; }
+.menu-close { display: grid; place-items: center; min-width: 44px; min-height: 44px; margin-right: -13px; padding: 0; border: 0; }
 .drawer::backdrop { background: rgb(0 0 0 / 0.35); }
 .drawer-body { min-height: 100%; padding: 16px 20px 32px; }
 .drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; }

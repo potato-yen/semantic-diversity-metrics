@@ -99,12 +99,22 @@ test("starts light on a dark system and keeps the reader's own choice", async ({
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });
 
-test("opens the same navigation in a drawer on phones", async ({ page }) => {
+test("opens the same navigation in a drawer on phones", async ({ page, browserName }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await open(page, "overview");
   const menu = page.getByRole("button", { name: "Menu" });
   await menu.click();
-  await expect(page.getByRole("dialog")).toBeVisible();
+  const drawer = page.getByRole("dialog");
+  await expect(drawer).toBeVisible();
+  // No link may look selected when the drawer opens, and the first Tab must reach one.
+  await expect(drawer).toBeFocused();
+  if (browserName === "chromium") { // Safari skips links on Tab unless the reader turns that on.
+    await page.keyboard.press("Tab");
+    expect(await drawer.evaluate((node) => node !== document.activeElement && node.contains(document.activeElement))).toBe(true);
+  }
+  await drawer.getByRole("button", { name: "Close menu" }).click();
+  await expect(drawer).toBeHidden();
+  await menu.click();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeHidden();
   await expect(menu).toBeFocused();
