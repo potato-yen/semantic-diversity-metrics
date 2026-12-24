@@ -2,7 +2,7 @@
 
 設計、種子與公式見[事前規格](protocol.md#step-2-執行定案2026-12-24)。本步只用每份基底的 100 篇校準摘要，預測另外 600 篇在完全重複後的反轉率，再與事先固定的 CLINC150 平均比較。
 
-> **目前只完成使用 GPU 之前的階段（第 1、2 階段）。** 沒有任何 WOS 向量、距離、預測或分數，也不能對公式的準確度下任何結論。[核對紀錄](verification/step2.md)
+> **目前完成到編碼紀錄（第 1 至 4 階段）。** WOS 向量只存在本機，沒有計算任何 WOS 距離、預測或分數，也不能對公式的準確度下任何結論。[核對紀錄](verification/step2.md)
 
 ## 階段
 
@@ -18,7 +18,7 @@
 | 6 | 研究者 push 並確認預測 | | |
 | 7 | 驗證計分與主要比較 | `step2_score score --confirmed` | `results/` |
 
-指令都以 `python -m diversity.followup.` 開頭，輸出在 `outputs/followup/step2/`。第 3 階段起須另行授權。
+指令都以 `python -m diversity.followup.` 開頭，輸出在 `outputs/followup/step2/`。第 5 階段起須另行授權。
 
 ## 固定基準與清單
 
@@ -76,9 +76,23 @@ done
 
 預期六個檔案都相同。`run.json` 的時間、記憶體、commit 與環境欄位會不同，連帶影響 `SHA256SUMS` 與清單所記的基準雜湊。其他平台的浮點捨入可能使 `clean_pairwise` 的末位不同，這時改以絕對 1e−10 加相對 1e−8 的容差比較，計數仍應相同。
 
-## 編碼（尚未執行）
+## 編碼
 
-須在與 [P2-L4 紀錄](p2.md)相同的環境執行，GPU 型號、驅動、CUDA 或套件不同就會停止。程式先核對所有摘要都不會被模型截斷，再以 FP32、batch 8、每塊 32 篇編碼，中斷後以相同指令接續。
+2026-12-24 在一台 Colab NVIDIA L4 上，四個模型都從 7e37e37 編碼 20,917 篇，各一次完成，沒有中斷續跑。GPU、驅動、CUDA、Python 與全部套件都和 P2-L4 紀錄相同。沒有任何摘要被截斷。
+
+| 模型 | 維度 | 最長 token 數 | 推論秒數 | 每秒篇數 | GPU 峰值 GiB |
+|---|---:|---:|---:|---:|---:|
+| MiniLM | 384 | 256 | 26.3 | 795.98 | 0.12 |
+| BGE-base | 768 | 256 | 114.6 | 182.46 | 0.48 |
+| Qwen3-0.6B | 1,024 | 299 | 647.2 | 32.32 | 2.34 |
+| Qwen3-4B | 2,560 | 299 | 4,380.7 | 4.77 | 15.44 |
+
+256 tokens 的篩選以 MiniLM 計算。Qwen 使用不同斷詞器，因此最長為 299，仍遠低於其上限。向量雜湊見 [`summary.csv`](../../outputs/followup/step2/encoding/summary.csv)。
+
+### 重新編碼
+
+
+在 7e37e37 的乾淨 checkout、與 [P2-L4 紀錄](p2.md)相同的環境執行，GPU 型號、驅動、CUDA 或套件不同就會停止。程式先核對所有摘要都不會被模型截斷，再以 FP32、batch 8、每塊 32 篇編碼，中斷後以相同指令接續。
 
 ```bash
 for model in minilm bge qwen06b qwen4b; do
@@ -89,7 +103,7 @@ done
 把四個模型的 `run.json`、`row_ids.json`、`vectors.npy` 放回本機 `data/followup/wos-fp32/<模型>/`，再依序執行。每個輸出目錄提交後才能執行下一行，兩個指令都沒有其他參數。
 
 ```bash
-python -m diversity.followup.wos_encode summary      # then commit outputs/followup/step2/encoding
+python -m diversity.followup.wos_encode summary      # already published in outputs/followup/step2/encoding
 python -m diversity.followup.step2_predict predict   # then commit outputs/followup/step2/predictions
 python -m diversity.followup.step2_predict verify    # recomputes predictions from d_w and s_plus
 ```
@@ -132,6 +146,8 @@ python -m diversity.followup.step2_score verify              # no vectors or tex
 | `baseline/baseline.csv` | 15 個固定反轉率 |
 | `wos-samples/validation.jsonl` | 每份基底 600 篇驗證摘要的 ID、`Y`、`YL1`、token 數 |
 | `wos-samples/calibration.jsonl` | 每份基底 100 篇校準摘要，欄位相同 |
+| `encoding/run.json` | 四個模型的設定、環境、輸入雜湊、實測型別與每塊雜湊 |
+| `encoding/summary.csv` | 列數、維度、最長 token 數、耗時、記憶體與向量雜湊 |
 
 各目錄另有 `run.json` 與 `SHA256SUMS`，記錄 commit、種子、環境與輸入雜湊。
 
