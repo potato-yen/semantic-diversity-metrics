@@ -1,0 +1,516 @@
+Independent Step 3 audit of experiments 1 and 3A
+Worktree commit b6af075dc54f817907f9b6e3bc034d657e6d71a0, the local step3-formula tip.
+CPU only, Apple M1, 8 logical CPUs. Four replay workers, library thread limits set to one.
+$ uv sync --locked
+Using CPython 3.12.13. Resolved 63 packages and installed 42 into the worktree virtual environment.
+
+Commands from the worktree root. REPO is the read-only checkout supplied in the brief.
+$ audit_tmp=$(mktemp -d)
+$ export VECLIB_MAXIMUM_THREADS=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+$ .venv/bin/python -B docs/followup/verification/step3_independent.py blind --workers 4 --source "$REPO" --snapshot "$audit_tmp/snapshot.npz" | tee "$audit_tmp/blind.log"
+Platform arm64 macOS 27.3, Python 3.12.13, NumPy 2.5.5, SciPy 1.18.1, scikit-learn 1.10.0
+Completed 10/100 bases in 36.4 s
+Completed 20/100 bases in 64.5 s
+Completed 30/100 bases in 94.3 s
+Completed 40/100 bases in 123.0 s
+Completed 50/100 bases in 155.3 s
+Completed 60/100 bases in 182.7 s
+Completed 70/100 bases in 211.1 s
+Completed 80/100 bases in 243.6 s
+Completed 90/100 bases in 269.6 s
+Completed 100/100 bases in 300.7 s
+Blind snapshot SHA-256 068bfacf2ca592441586274e66075f7c12e5435d3048b684ab3e56cb31e2c658
+Blind runtime 300.81 s, peak RSS 1194.2 MiB
+
+Blind run notes
+The 46,985 E8 row labels and first-occurrence indices matched the archive. E8's
+recorded token counts were used as supplied. The filters yielded 20,917 rows
+and 95 qualifying classes, and all 10,000 calibration entries matched a
+replay of the frozen sampling seeds. Neural scoring and unit-length checks
+used only calibration rows. A discarded preflight scanned full-cache row
+norms, produced no saved result, and was stopped before any Step 3 inspection.
+On five synthetic replacements, the largest difference between summing unit
+vectors by multiplicity and averaging the explicit replicated pair distances
+was 6e-15. The blind run scored 300 million shared replacement draws across
+five representations. It wrote the counts, boundary diagnostics, predictions,
+opponent values, errors, summary statistics and precomputed wrong-seed and
+wrong-prefix values into one snapshot.
+Blind-stage script SHA-256 3b6bf9fb24ee03dd830d8a23ac074b1c9db25b260f81f2a1c37f4eac3d6e72a2
+
+$ shasum -a 256 "$audit_tmp/snapshot.npz"
+068bfacf2ca592441586274e66075f7c12e5435d3048b684ab3e56cb31e2c658
+The snapshot was saved and its SHA-256 recorded and independently rechecked
+before any Step 3 output or Step 3 Git result history was opened. The compare
+phase was then added to the script. The snapshot and blind computation were
+unchanged.
+$ .venv/bin/python -B docs/followup/verification/step3_independent.py compare --worktree . --source "$REPO" --snapshot "$audit_tmp/snapshot.npz" --snapshot-sha256 068bfacf2ca592441586274e66075f7c12e5435d3048b684ab3e56cb31e2c658
+Verified blind snapshot SHA-256 before reading Step 3: 068bfacf2ca592441586274e66075f7c12e5435d3048b684ab3e56cb31e2c658
+A exp1/simulations.csv: 1500 rows, 4500 fields, 0 discrepancies
+B exp1/errors.csv: 1500 rows, 13500 fields, 0 discrepancies
+  maximum absolute rounding differences: A=0, A_error=0, B=1.67e-16, B_error=1.69e-14, C=1.67e-16, C_error=1.67e-14, actual=0, formula=0, formula_error=0
+B exp1/comparisons.csv: 15 rows, 90 fields, 0 discrepancies
+  maximum absolute rounding differences: high=3.55e-15, low=1.78e-15, mean=3.75e-16
+B exp1/by_representation.csv: 24 rows, 192 fields, 0 discrepancies
+  maximum absolute rounding differences: formula_minus_high=5.69e-16, formula_minus_low=9.99e-16, formula_minus_mean=6.66e-16, mean_error=8.88e-16, mean_signed=2.74e-15, median_error=5.55e-15
+C exp3a/predictions.csv: 7500 rows, 22500 fields, 0 discrepancies
+  maximum absolute rounding differences: d_w=4.44e-16, predicted=3.11e-15, s_plus=1.2e-16
+C published c=10 vs Step 2: 1500 rows, 4500 fields, 0 discrepancies
+  maximum absolute rounding differences: d_w=0, predicted=0, s_plus=0
+C independent c=10 vs Step 2 d_w: 0 discrepancies, max absolute difference 4.44e-16
+C independent c=10 vs Step 2 s_plus: 0 discrepancies, max absolute difference 6.94e-17
+C independent c=10 vs Step 2 predicted: 0 discrepancies, max absolute difference 1.39e-15
+C exp3a/comparisons.csv: 5 rows, 35 fields, 0 discrepancies
+  maximum absolute rounding differences: high=4e-15, low=3.33e-15, mean=1.67e-15
+C exp3a/by_size.csv: 30 rows, 360 fields, 0 discrepancies
+  maximum absolute rounding differences: mean_error=5.33e-15, mean_signed=6.88e-15, median_error=9.73e-14, minus_fixed_high=1.27e-14, minus_fixed_low=2.58e-14, minus_fixed_mean=7.11e-15, minus_ten_high=1.02e-14, minus_ten_low=1.15e-14, minus_ten_mean=6.22e-15
+A: replay totals by representation and rate (10, 30, 50)
+[[ 4624209   173105     7247]
+ [17416916  5293823  1872953]
+ [35004472 25269717 19478683]
+ [24971205 12101601  6523007]
+ [25189556 12419596  6798210]]
+  nearest rise-boundary distance 4.40427994777e-12; draws within 1e-14, 1e-12, 1e-10: [0, 0, 18]
+B/D/G: all means in percentage points
+  formula: MAE 1.347838034, signed bias -0.214867894
+  A: MAE 16.060240000, signed bias -16.060240000
+  B: MAE 1.411844497, signed bias -0.339852060
+  C: MAE 1.156645387, signed bias +0.000000000
+  formula - A, exclude none, 1500 cells: -14.712401966 [-14.913613093, -14.507326986] better equivalent=False
+  formula - A, exclude tfidf, 1200 cells: -15.568729767 [-15.796890915, -15.334518109] better equivalent=False
+  formula - A, exclude minilm, 1200 cells: -14.252750821 [-14.449804039, -14.051725229] better equivalent=False
+  formula - A, exclude bge, 1200 cells: -15.277616677 [-15.502677128, -15.049365278] better equivalent=False
+  formula - A, exclude qwen, 900 cells: -13.429880142 [-13.657776604, -13.190286634] better equivalent=False
+  formula - B, exclude none, 1500 cells: -0.064006463 [-0.096444530, -0.031582265] better equivalent=True
+  formula - B, exclude tfidf, 1200 cells: +0.002908043 [-0.009839640, +0.015273243] unclear equivalent=True
+  formula - B, exclude minilm, 1200 cells: -0.076988488 [-0.115114165, -0.038013773] better equivalent=True
+  formula - B, exclude bge, 1200 cells: -0.087338179 [-0.127614966, -0.047255540] better equivalent=True
+  formula - B, exclude qwen, 900 cells: -0.104807482 [-0.156660332, -0.052615581] better equivalent=True
+  formula - C, exclude none, 1500 cells: +0.191192647 [+0.077972497, +0.299158325] worse equivalent=True
+  formula - C, exclude tfidf, 1200 cells: +0.153903347 [+0.035069497, +0.268851224] worse equivalent=True
+  formula - C, exclude minilm, 1200 cells: +0.389931593 [+0.288267736, +0.485740537] worse equivalent=True
+  formula - C, exclude bge, 1200 cells: +0.196309441 [+0.059380862, +0.325484773] worse equivalent=True
+  formula - C, exclude qwen, 900 cells: -0.030895939 [-0.204204812, +0.141698686] unclear equivalent=True
+  tfidf, formula: MAE 1.766322238, bias -0.552416335, formula - formula: +0.000000000 [+0.000000000, +0.000000000] unclear equivalent=True
+  tfidf, A: MAE 13.053413000, bias -13.053413000, formula - A: -11.287090762 [-11.613567854, -10.950553436] better equivalent=False
+  tfidf, B: MAE 2.097986724, bias -1.442643109, formula - B: -0.331664486 [-0.475396981, -0.185447035] better equivalent=True
+  tfidf, C: MAE 1.425972391, bias +0.000000000, formula - C: +0.340349848 [+0.029916020, +0.650442896] worse equivalent=False
+  minilm, formula: MAE 1.648696122, bias -0.067568148, formula - formula: +0.000000000 [+0.000000000, +0.000000000] unclear equivalent=True
+  minilm, A: MAE 18.199702667, bias -18.199702667, formula - A: -16.551006545 [-16.957024655, -16.108745848] better equivalent=False
+  minilm, B: MAE 1.660774484, bias -0.164348566, formula - B: -0.012078362 [-0.044261719, +0.020110139] unclear equivalent=True
+  minilm, C: MAE 2.252459259, bias +0.000000000, formula - C: -0.603763138 [-0.996415895, -0.219943685] better equivalent=False
+  bge, formula: MAE 0.823799548, bias -0.264989226, formula - formula: +0.000000000 [+0.000000000, +0.000000000] unclear equivalent=True
+  bge, A: MAE 13.275342667, bias -13.275342667, formula - A: -12.451543119 [-12.754788288, -12.131964322] better equivalent=False
+  bge, B: MAE 0.794479146, bias -0.108583088, formula - B: +0.029320402 [+0.003011453, +0.055388612] worse equivalent=True
+  bge, C: MAE 0.653074074, bias +0.000000000, formula - C: +0.170725474 [+0.065759109, +0.277099772] worse equivalent=True
+  qwen, formula: MAE 1.127663972, bias -0.034299870, formula - formula: +0.000000000 [+0.000000000, +0.000000000] unclear equivalent=True
+  qwen, A: MAE 17.860862333, bias -17.860862333, formula - A: -16.733198362 [-17.088660563, -16.374974286] better equivalent=False
+  qwen, B: MAE 1.125347747, bias +0.082018684, formula - B: +0.002316225 [-0.018859241, +0.023716590] unclear equivalent=True
+  qwen, C: MAE 0.687376431, bias -0.000000000, formula - C: +0.440287541 [+0.284509892, +0.594442658] worse equivalent=False
+  qwen4b, formula: MAE 1.372708293, bias -0.155065891, formula - formula: +0.000000000 [+0.000000000, +0.000000000] unclear equivalent=True
+  qwen4b, A: MAE 17.911879333, bias -17.911879333, formula - A: -16.539171041 [-16.989488966, -16.063307235] better equivalent=False
+  qwen4b, B: MAE 1.380634386, bias -0.065704222, formula - B: -0.007926093 [-0.025350489, +0.009397902] unclear equivalent=True
+  qwen4b, C: MAE 0.764344781, bias +0.000000000, formula - C: +0.608363511 [+0.419500183, +0.797852080] worse equivalent=False
+  formula vs B: 1343/1500 cells with predicted rates <1 pp apart, 1375/1500 cell absolute errors <1 pp apart, 100/100 base MAEs <1 pp apart
+C/G: c=5 minus c=10
+  exclude none, 1500 cells: +0.571054370 [+0.438335963, +0.712313893] worse equivalent=False within_margin=False
+  exclude tfidf, 1200 cells: +0.561533670 [+0.419367851, +0.709843177] worse equivalent=False within_margin=False
+  exclude minilm, 1200 cells: +0.489614557 [+0.345245143, +0.640970934] worse equivalent=False within_margin=False
+  exclude bge, 1200 cells: +0.598751510 [+0.445106474, +0.760473800] worse equivalent=False within_margin=False
+  exclude qwen, 900 cells: +0.655405533 [+0.491322999, +0.825645747] worse equivalent=False within_margin=False
+  c=2, all: MAE 3.705602487, median 2.761327601, bias -1.590115754, c - 10: +2.357764452 [+2.090780677, +2.632010641] worse equivalent=False, c - fixed: -5.485444180 [-5.800353173, -5.151981401] better equivalent=False
+  c=2, tfidf: MAE 4.797802815, median 4.211919394, bias -2.959782570, c - 10: +3.031480577 [+2.431988653, +3.650087795] worse equivalent=False, c - fixed: -0.464897185 [-1.192023198, +0.269601399] unclear equivalent=False
+  c=2, minilm: MAE 4.185556026, median 3.571055168, bias -0.138567050, c - 10: +2.536859905 [+1.909163020, +3.164957214] worse equivalent=False, c - fixed: -6.972643974 [-7.709886031, -6.202322159] better equivalent=False
+  c=2, bge: MAE 2.427603868, median 1.690062161, bias -1.687414948, c - 10: +1.603804320 [+1.141622923, +2.139462019] worse equivalent=False, c - fixed: -1.633096132 [-2.142791581, -1.044130791] better equivalent=False
+  c=2, qwen: MAE 3.475906890, median 2.843033998, bias -1.199568440, c - 10: +2.348242918 [+1.795272897, +2.944627890] worse equivalent=False, c - fixed: -8.927993110 [-9.484093690, -8.330454640] better equivalent=False
+  c=2, qwen4b: MAE 3.641142834, median 2.626345869, bias -1.965245762, c - 10: +2.268434541 [+1.639356669, +2.926896915] worse equivalent=False, c - fixed: -9.428590500 [-10.075252888, -8.768082049] better equivalent=False
+  c=3, all: MAE 2.675753878, median 2.091831418, bias -0.917854543, c - 10: +1.327915843 [+1.141111456, +1.530649253] worse equivalent=False, c - fixed: -6.515292789 [-6.777508086, -6.243154508] better equivalent=False
+  c=3, tfidf: MAE 3.438976565, median 2.983318108, bias -1.966292159, c - 10: +1.672654327 [+1.264196698, +2.104679249] worse equivalent=False, c - fixed: -1.823723435 [-2.394468413, -1.218236046] better equivalent=False
+  c=3, minilm: MAE 3.103060282, median 2.744789498, bias +0.205476332, c - 10: +1.454364160 [+1.004154336, +1.914660106] worse equivalent=False, c - fixed: -8.055139718 [-8.684150836, -7.423414023] better equivalent=False
+  c=3, bge: MAE 1.701712629, median 1.404240226, bias -1.185540703, c - 10: +0.877913081 [+0.632802898, +1.139805182] worse equivalent=False, c - fixed: -2.358987371 [-2.660243190, -2.037848096] better equivalent=False
+  c=3, qwen: MAE 2.387976818, median 1.890814654, bias -0.487144438, c - 10: +1.260312846 [+0.896913595, +1.659542600] worse equivalent=False, c - fixed: -10.015923182 [-10.386181714, -9.611304912] better equivalent=False
+  c=3, qwen4b: MAE 2.747043095, median 2.021487468, bias -1.155771745, c - 10: +1.374334803 [+0.961635239, +1.796352288] worse equivalent=False, c - fixed: -10.322690238 [-10.770673201, -9.873659753] better equivalent=False
+  c=5, all: MAE 1.918892404, median 1.463831621, bias -0.547741092, c - 10: +0.571054370 [+0.438335963, +0.712313893] worse equivalent=False, c - fixed: -7.272154262 [-7.509792139, -7.036625579] better equivalent=False
+  c=5, tfidf: MAE 2.375459410, median 1.815212428, bias -1.270259041, c - 10: +0.609137171 [+0.281677013, +0.955801068] worse equivalent=False, c - fixed: -2.887240590 [-3.389732607, -2.356428537] better equivalent=False
+  c=5, minilm: MAE 2.545509742, median 2.184518007, bias +0.087032679, c - 10: +0.896813620 [+0.539516715, +1.250946986] worse equivalent=False, c - fixed: -8.612690258 [-9.217623596, -8.019147758] better equivalent=False
+  c=5, bge: MAE 1.284065356, median 1.014047963, bias -0.640482438, c - 10: +0.460265808 [+0.302108151, +0.624753399] worse equivalent=False, c - fixed: -2.776634644 [-3.003569438, -2.536649463] better equivalent=False
+  c=5, qwen: MAE 1.598735769, median 1.287106973, bias -0.287006739, c - 10: +0.471071798 [+0.241038350, +0.707801946] worse equivalent=False, c - fixed: -10.805164231 [-11.118155900, -10.486736025] better equivalent=False
+  c=5, qwen4b: MAE 1.790691745, median 1.382769662, bias -0.627989923, c - 10: +0.417983452 [+0.158012653, +0.685088335] worse equivalent=False, c - fixed: -11.279041588 [-11.569410017, -10.977943698] better equivalent=False
+  c=7, all: MAE 1.578574499, median 1.216867967, bias -0.431816008, c - 10: +0.230736464 [+0.146304253, +0.317186317] worse equivalent=True, c - fixed: -7.612472168 [-7.835336397, -7.392646391] better equivalent=False
+  c=7, tfidf: MAE 2.073456387, median 1.773649117, bias -0.875602051, c - 10: +0.307134149 [+0.091123614, +0.531013151] worse equivalent=False, c - fixed: -3.189243613 [-3.659987325, -2.694606536] better equivalent=False
+  c=7, minilm: MAE 1.838139614, median 1.488656348, bias -0.228182278, c - 10: +0.189443492 [-0.044437116, +0.417952149] unclear equivalent=True, c - fixed: -9.320060386 [-9.924971745, -8.735283976] better equivalent=False
+  c=7, bge: MAE 1.056013651, median 0.902941038, bias -0.449399215, c - 10: +0.232214103 [+0.118468788, +0.347177993] worse equivalent=True, c - fixed: -3.004686349 [-3.203168177, -2.799416996] better equivalent=False
+  c=7, qwen: MAE 1.312608155, median 1.080146563, bias -0.209562527, c - 10: +0.184944183 [+0.053549698, +0.320756987] worse equivalent=True, c - fixed: -11.091291845 [-11.328523511, -10.851730250] better equivalent=False
+  c=7, qwen4b: MAE 1.612654688, median 1.296217004, bias -0.396333971, c - 10: +0.239946395 [+0.051389707, +0.433194426] worse equivalent=True, c - fixed: -11.457078646 [-11.727679750, -11.177153368] better equivalent=False
+  c=10, all: MAE 1.347838034, median 1.100407400, bias -0.214867894, c - 10: +0.000000000 [+0.000000000, +0.000000000] unclear equivalent=True, c - fixed: -7.843208632 [-8.045670857, -7.644991510] better equivalent=False
+  c=10, tfidf: MAE 1.766322238, median 1.576456147, bias -0.552416335, c - 10: +0.000000000 [+0.000000000, +0.000000000] unclear equivalent=True, c - fixed: -3.496377762 [-3.927635439, -3.050396235] better equivalent=False
+  c=10, minilm: MAE 1.648696122, median 1.367805853, bias -0.067568148, c - 10: +0.000000000 [+0.000000000, +0.000000000] unclear equivalent=True, c - fixed: -9.509503878 [-10.050349283, -8.980068985] better equivalent=False
+  c=10, bge: MAE 0.823799548, median 0.703370870, bias -0.264989226, c - 10: +0.000000000 [+0.000000000, +0.000000000] unclear equivalent=True, c - fixed: -3.236900452 [-3.398487228, -3.069722798] better equivalent=False
+  c=10, qwen: MAE 1.127663972, median 0.970167491, bias -0.034299870, c - 10: +0.000000000 [+0.000000000, +0.000000000] unclear equivalent=True, c - fixed: -11.276236028 [-11.465505004, -11.088495176] better equivalent=False
+  c=10, qwen4b: MAE 1.372708293, median 1.167364161, bias -0.155065891, c - 10: +0.000000000 [+0.000000000, +0.000000000] unclear equivalent=True, c - fixed: -11.697025041 [-11.925635751, -11.468707039] better equivalent=False
+E: exploratory results outside the protocol
+{
+  "low_count_by_rep_rate": [
+    [
+      0,
+      0,
+      42
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0
+    ]
+  ],
+  "zero_count_by_rep_rate": [
+    [
+      0,
+      0,
+      11
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0
+    ]
+  ],
+  "tfidf_contribution": -0.06633289721998967,
+  "tfidf50_low_count_contribution": -0.03115344364179127,
+  "omit_k_lt_10": {
+    "cells": 1458,
+    "mean": -0.03529451073149437,
+    "low": -0.06425521766664025,
+    "high": -0.006511804999858557,
+    "verdict": "better",
+    "equivalent": true
+  },
+  "omit_k_eq_0": {
+    "cells": 1489,
+    "mean": -0.05927842397444736,
+    "low": -0.09159017817943221,
+    "high": -0.027270934548527574,
+    "verdict": "better",
+    "equivalent": true
+  },
+  "no_smoothing_positive_k": {
+    "cells": 1489,
+    "mean": -0.06223571147811165,
+    "low": -0.09482308710418495,
+    "high": -0.02993003992830651,
+    "verdict": "better",
+    "equivalent": true
+  },
+  "absolute_error_r": 0.922114486827683,
+  "signed_error_r": 0.9616941575942327,
+  "absolute_error_r_per_rep": [
+    0.7910012356443824,
+    0.9752329984991468,
+    0.9643167448805818,
+    0.9880483987510031,
+    0.9942567067006781
+  ],
+  "base_mean_absolute_error_r": 0.915613305324333,
+  "calibration_decomposition": {
+    "2": {
+      "columns": [
+        "dw",
+        "s_minus",
+        "factor"
+      ],
+      "change_by_rep": [
+        [
+          -0.03176977554220765,
+          -1.556737422768656,
+          -0.8188590372989482
+        ],
+        [
+          0.16445780215691977,
+          0.5663490320134598,
+          -0.801805736085565
+        ],
+        [
+          0.05332474877527578,
+          -1.0351174668895298,
+          -0.4406330041445182
+        ],
+        [
+          0.09169790036322685,
+          -0.5822060226710631,
+          -0.6747604478352086
+        ],
+        [
+          0.09080906300622911,
+          -1.2247799415881429,
+          -0.6762089920462403
+        ]
+      ],
+      "change_mean": [
+        0.07370394775188877,
+        -0.7664983643807863,
+        -0.682453443482096
+      ],
+      "without_factor_c_vs_10": -0.7008079146017157,
+      "raw_parameter_means": [
+        0.652450329684104,
+        0.017596545200734375,
+        0.018522679158667767
+      ]
+    },
+    "3": {
+      "columns": [
+        "dw",
+        "s_minus",
+        "factor"
+      ],
+      "change_by_rep": [
+        [
+          0.013239077241565884,
+          -0.94040584661543,
+          -0.48670905520261487
+        ],
+        [
+          0.1105865131878385,
+          0.6278255267709323,
+          -0.4653675600592777
+        ],
+        [
+          0.0581589986680946,
+          -0.7282989846002224,
+          -0.2504114906001753
+        ],
+        [
+          0.07571192626082102,
+          -0.1421628025833801,
+          -0.38639369176161864
+        ],
+        [
+          0.060308937199370874,
+          -0.6740421842114271,
+          -0.3869726072512846
+        ]
+      ],
+      "change_mean": [
+        0.06360109051153817,
+        -0.37141685824790543,
+        -0.3951708809749942
+      ],
+      "without_factor_c_vs_10": -0.3104341886576417,
+      "raw_parameter_means": [
+        0.6524664557280566,
+        0.0178677292236884,
+        0.01848385781760869
+      ]
+    },
+    "5": {
+      "columns": [
+        "dw",
+        "s_minus",
+        "factor"
+      ],
+      "change_by_rep": [
+        [
+          -5.0864523390832986e-05,
+          -0.5074961318896263,
+          -0.21029571033254008
+        ],
+        [
+          0.021732079395084366,
+          0.3317185004314904,
+          -0.19884975287570228
+        ],
+        [
+          2.246984004135777e-05,
+          -0.2713536378778111,
+          -0.1041620439448169
+        ],
+        [
+          0.02342146364629253,
+          -0.11198456313381772,
+          -0.16414377009091413
+        ],
+        [
+          0.02417386232949781,
+          -0.3337661532291989,
+          -0.16333174097947278
+        ]
+      ],
+      "change_mean": [
+        0.013859802137505045,
+        -0.17857639713979273,
+        -0.16815660364468923
+      ],
+      "without_factor_c_vs_10": -0.16535212676406424,
+      "raw_parameter_means": [
+        0.6542048828443873,
+        0.018181947004912137,
+        0.01855300714786953
+      ]
+    },
+    "7": {
+      "columns": [
+        "dw",
+        "s_minus",
+        "factor"
+      ],
+      "change_by_rep": [
+        [
+          0.0069684213809543625,
+          -0.2396846493202321,
+          -0.09046948894904923
+        ],
+        [
+          0.048620780568824046,
+          -0.12383627483445754,
+          -0.0853986361340849
+        ],
+        [
+          0.0017178478659189977,
+          -0.1419819877186903,
+          -0.04414584845802594
+        ],
+        [
+          0.021740335669125695,
+          -0.12693490326371304,
+          -0.07006808940162301
+        ],
+        [
+          0.007763311813292262,
+          -0.1795688946605658,
+          -0.06946249735902299
+        ]
+      ],
+      "change_mean": [
+        0.01736213945962307,
+        -0.16240134195953176,
+        -0.07190891206036121
+      ],
+      "without_factor_c_vs_10": -0.14478520155267585,
+      "raw_parameter_means": [
+        0.6540115672431589,
+        0.01826177449844111,
+        0.01852643789696924
+      ]
+    }
+  }
+}
+  c=10 mean d_w, s_plus, s_minus: 0.6546433709300152 0.01847889589092602 0.018665551404975778
+D: matches all externally supplied rounded values and MiniLM-only advantage: True
+F: provenance at b6af075dc54f817907f9b6e3bc034d657e6d71a0
+  a1b7116 before dda9d4b: True
+  dda9d4b before e24ad0e: True
+  e24ad0e before 75b0d85: True
+  75b0d85 before b6af075dc54f817907f9b6e3bc034d657e6d71a0: True
+  code and tests: 46 tracked files, commit diff='', later path commits='', worktree status=''
+  all Step 2 output paths: 34 tracked files, commit diff='', later path commits='', worktree status=''
+  exp1: result commits=['b6af075dc54f817907f9b6e3bc034d657e6d71a0'], after code=True, worktree status=''
+  5 manifest entries, failures=[]
+  run commit matches code=True, result descends from run=True, seeds match=True, low-count summary matches=True
+  stage baseline, recorded commit 60133352598b0db30a23f527a15f9c066cfedf8b, last before freeze=True
+  stage wos-samples, recorded commit 0ddcacdeed51baa9e785f21b6800c98f40cb7649, last before freeze=True
+  stage encoding, recorded commit b81fdf272aa579dc021f2c19bf81f416c1bdf077, last before freeze=True
+  stage predictions, recorded commit 07cf074b2f32572fc191ecd3602282099b14d1e0, last before freeze=True
+  stage results, recorded commit 5a8ec691c55333707d19e9b42ff1d080fee38e69, last before freeze=True
+  inputs: 28 checked from bytes, 1 ledger and Git only, failures=[]
+  exp3a: result commits=['4eb4835257911851b4112fc4634ddb22839a4394'], after code=True, worktree status=''
+  4 manifest entries, failures=[]
+  run commit matches code=True, result descends from run=True, seeds match=True, low-count summary matches=True
+  stage baseline, recorded commit 60133352598b0db30a23f527a15f9c066cfedf8b, last before freeze=True
+  stage wos-samples, recorded commit 0ddcacdeed51baa9e785f21b6800c98f40cb7649, last before freeze=True
+  stage encoding, recorded commit b81fdf272aa579dc021f2c19bf81f416c1bdf077, last before freeze=True
+  stage predictions, recorded commit 07cf074b2f32572fc191ecd3602282099b14d1e0, last before freeze=True
+  stage results, recorded commit 5a8ec691c55333707d19e9b42ff1d080fee38e69, last before freeze=True
+  inputs: 28 checked from bytes, 1 ledger and Git only, failures=[]
+  Step 2 encoding record minilm: ID file, vector file, WOS archive, E8 rows match [True, True, True, True]
+  Step 2 encoding record bge: ID file, vector file, WOS archive, E8 rows match [True, True, True, True]
+  Step 2 encoding record qwen06b: ID file, vector file, WOS archive, E8 rows match [True, True, True, True]
+  Step 2 encoding record qwen4b: ID file, vector file, WOS archive, E8 rows match [True, True, True, True]
+  Step 3 run.json does not directly list the WOS archive, E8 rows or neural caches.
+H: in-memory planted defects
+  altered count: caught (38937 vs 38936)
+  swapped comparison sign: caught (0.0640064628999 vs -0.0640064628999)
+  wrong replacement seed 510001 in place of 510000: caught (38613 vs 38936)
+  wrong bootstrap seed 580001 in place of 580000: caught (-0.0963198777707 vs -0.096444529787)
+  LOO including own base: caught (0.250847 vs 0.250971717172)
+  last c=5 instead of first c=5: caught (0.244075673863 vs 0.205466907408)
+Comparison runtime 1.43 s, discrepancies or missed defects: 0
+
+G. Protocol decision rules
+Experiment 1: The entirely negative interval formally favors the formula over B.
+It also lies strictly within the practical-equivalence band, triggering the
+"no discernible difference or practically equivalent to B" weakening row.
+The protocol supports using the formula as a simulation-free estimate and
+explanation. C is more accurate by the interval verdict and triggers the
+known-C weakening row, limiting any accuracy claim to settings without
+existing same-dataset measurements. The pooled "B more accurate" and
+"A does not lose to the formula" rows do not trigger.
+The stated possibility that B would slightly overestimate is contradicted by
+its pooled bias of -0.340 pp. The interval excluded zero, which the protocol
+had expressed uncertainty about. The expected small formula advantage and
+A's roughly 16 pp underestimation were observed.
+
+Experiment 3A: The 50-text primary comparison fails the 0.5 pp upper-bound
+criterion. Under the weakening table the supported floor remains 100 texts.
+The paired descriptive c=7 minus c=10 interval is entirely positive, which
+triggers the "error still clearly decreases up to c=10" row under the stated
+interpretation below. The protocol therefore calls for 3B and raises the
+possibility that 100 texts are insufficient. No smaller c had a lower pooled
+MAE, so the row about smaller c being more accurate does not trigger.
+The expected pooled overestimation at smaller c went in the opposite direction.
+The pooled signed error became progressively more negative as c decreased,
+and mean s_plus fell from 0.018479 at c=10 to 0.017597 at c=2. This measured
+change does not identify population bias in the s_plus estimator. The expected
+increase in MAE at c=5 and worse MAE at c=2 were observed. The pooled c=2 MAE
+was still lower than the CLINC150 fixed-baseline MAE.
+
+Protocol conventions and scope
+The comparison CSV cells field counts retained cells per base, whereas the
+summary above reports the total across all 100 bases. The execution interface
+does not specify that unit. The protocol gives no separate numerical threshold
+for a "clear" decline up to c=10. The review applied the shared zero-exclusion
+rule to the paired c=7 minus c=10 interval. The c=7 result also falls within
+the practical band and remains descriptive. The five Step 2 stage directories
+listed in the run records are supplemented by a figures directory, which was
+included in the Step 2 history check. A Step 3 run's validation.jsonl SHA-256
+was checked against the frozen Step 2 ledger and the file's unchanged Git
+object ID, without opening or directly hashing that file.
+
+The replay uses frozen Step 2 measurements and vectors. It does not redo
+Step 2 validation scoring, the original tokenizer counts, neural inference,
+or experiments 2 and 3B. Git establishes committed order and one publication
+commit per results directory. It cannot establish whether unpublished runs
+occurred. All exploratory calculations are conditional on the observed bases,
+using the same resampling indices. After omitting low counts, retained cells
+are averaged within each base and all bases remain equally weighted. The 3A
+decomposition averages the six orders of substituting d_w, s_minus and the
+finite-N factor from c=10 to the smaller c.
+
+Final script SHA-256 cadb53c012c7207505be998bfd9fd165f6afbb5bc78cdddde60154dc9af1c501
