@@ -89,7 +89,9 @@ python -m unittest discover -s tests -p test_step1.py
 python -m diversity.followup.step1 verify
 ```
 
-完整重跑需要四份[全量快取](full.md)，不在 Git 內。以下指令在含有快取的專案根目錄執行，於暫存目錄建立三份乾淨副本，每份各自安裝同一份 `uv.lock`，不共用 `.venv`。每份副本都會下載 CLINC150 原始檔，需要連網。計分只用 CPU，在 Apple 晶片 8 核心機器約 10 分鐘。已有輸出的階段拒絕覆寫。
+完整重跑需要四份[全量快取](full.md)，不在 Git 內。以下指令在含有快取的專案根目錄執行，於暫存目錄建立兩份乾淨副本。`published` 是發布版 `e783c7f`，`replay` 從抽樣程式 `98a9817` 開始，依原順序抽樣、提交清單、計分。`score` 要求清單先提交，所以副本內會建立一個只供重跑使用的 commit，不影響原專案。
+
+兩份副本各自安裝同一份 `uv.lock`，不共用 `.venv`。程式會下載 CLINC150 原始檔，需要連網。計分只用 CPU，在 Apple 晶片 8 核心機器約 10 分鐘。已有輸出的階段拒絕覆寫。
 
 ```sh
 (
@@ -98,37 +100,42 @@ python -m diversity.followup.step1 verify
   cache=$repo/data/followup/clinc150-fp32  # minilm, bge, qwen06b, qwen4b
   work=$(mktemp -d)
   out=outputs/followup/step1
-  for commit in 5219e1c 06a4c77 33682e2; do
-    git clone --quiet --no-local "$repo" "$work/$commit"
-    (cd "$work/$commit" && git checkout --quiet --detach "$commit" && uv sync --quiet --locked)
-  done
+  git clone --quiet --no-local "$repo" "$work/published"
+  git -C "$work/published" checkout --quiet --detach e783c7f
+  git clone --quiet --no-local "$repo" "$work/replay"
+  cd "$work/replay"
+  git checkout --quiet --detach 98a9817
+  uv sync --quiet --locked
 
-  # Draw the bases and replacement maps with the sampling code.
-  cd "$work/06a4c77"
+  # Draw the bases and replacement maps, then commit them as the score command requires.
   uv run --frozen python -m diversity.followup.step1 sample
+  git add "$out/samples"
+  git -c user.name=replay -c user.email=replay@example.invalid commit --quiet -m "replay samples"
 
-  # Score the committed samples. Link only the cache, since data/raw must stay writable.
-  cd "$work/33682e2"
+  # Link only the cache, since data/raw must stay writable.
   mkdir -p data/followup
   ln -s "$cache" data/followup/clinc150-fp32
   uv run --frozen python -m diversity.followup.step1 score
   uv run --frozen python -m diversity.followup.step1 verify
 
-  # Compare with the published files in 5219e1c.
+  # Compare with the published files.
   cd "$work"
-  for name in bases.jsonl variants.jsonl; do
-    cmp "5219e1c/$out/samples/$name" "06a4c77/$out/samples/$name" && echo "same $name"
+  for name in samples/bases.jsonl samples/variants.jsonl \
+      results/scores.csv results/p1.csv results/p1_pooled.csv results/p2.csv results/e4.csv; do
+    cmp "published/$out/$name" "replay/$out/$name" && echo "same $name"
   done
-  for name in scores.csv p1.csv p1_pooled.csv p2.csv e4.csv; do
-    cmp "5219e1c/$out/results/$name" "33682e2/$out/results/$name" && echo "same $name"
+  for name in samples/run.json results/run.json; do
+    diff "published/$out/$name" "replay/$out/$name" || true
   done
-  diff "5219e1c/$out/samples/run.json" "06a4c77/$out/samples/run.json" || true
-  diff "5219e1c/$out/results/run.json" "33682e2/$out/results/run.json" || true
   echo "Copies kept in $work"
 )
 ```
 
-成功時會列出七行 `same`。兩份 JSONL 必須逐位元相同。CSV 實測也逐位元相同，在其他平台若有浮點差異，以規格容差判定。檔案不同時 `cmp` 會指出第一個差異，該檔不會列出 `same`，其餘比對照常進行。兩份 `run.json` 的時間與記憶體必然不同，Python 修訂版、作業系統或處理器數不同時，`environment` 也會不同，其他欄位應一致。各目錄的 `SHA256SUMS` 因此只有 `run.json` 一行改變。
+成功時會列出七行 `same`。兩份 JSONL 必須逐位元相同。CSV 實測也逐位元相同，在其他平台若有浮點差異，以規格容差判定。檔案不同時 `cmp` 會指出第一個差異，該檔不會列出 `same`，其餘比對照常進行。
+
+兩份 `run.json` 必然不同的欄位有時間、記憶體與 commit。`results/run.json` 還記錄清單目錄中 `run.json` 與 `SHA256SUMS` 的雜湊，也會跟著改變。Python 修訂版、作業系統或處理器數不同時，`environment` 也會不同。其他欄位應一致。各目錄的 `SHA256SUMS` 只有 `run.json` 一行改變。
+
+分支曾重定基底，已發布的 `run.json` 保留執行當時的 commit，新舊對照見[核對紀錄](verification/step1.md#commit-對照)。
 
 [基底清單](../../outputs/followup/step1/samples/bases.jsonl)依 t 排列。[替換清單](../../outputs/followup/step1/samples/variants.jsonl)每行記一個基底與比例，sources 的第 i 項指向乾淨基底的來源位置，從 0 起算。與 i 不同即為替換。[分數表](../../outputs/followup/step1/results/scores.csv)以表示、處理方式、t、比例與版本定位，乾淨版比例為 0。
 
