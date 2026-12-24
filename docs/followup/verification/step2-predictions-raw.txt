@@ -1,0 +1,1239 @@
+========================================================================
+ENVIRONMENT
+========================================================================
+$ date -u "+%Y-%m-%dT%H:%M:%SZ" && uname -a && git rev-parse HEAD && git status --short && uv --version && .venv/bin/python -c "import sys, platform, numpy, scipy, sklearn, pandas, torch, transformers, sentence_transformers; print('python:', sys.version.split()[0], 'platform:', platform.platform(), 'numpy:', numpy.__version__, 'scipy:', scipy.__version__, 'sklearn:', sklearn.__version__, 'pandas:', pandas.__version__, 'torch:', torch.__version__, 'transformers:', transformers.__version__, 'sentence_transformers:', sentence_transformers.__version__)"
+2026-12-24T09:03:26Z
+Darwin <HOST> 27.3.0 Darwin Kernel Version 27.3.0: Sat Nov 14 16:55:23 PST 2026; root:xnu-13432.61.2~6/RELEASE_ARM64_T8103 arm64
+4b44ed3ba5b104d71b835d1cabb0ba1e11adced1
+?? docs/followup/verification/step2_predictions_independent.py
+uv 0.14.0 (5fa93ac02 2026-12-17 aarch64-apple-darwin)
+python: 3.12.13 platform: macOS-27.3-arm64-arm-64bit numpy: 2.5.5 scipy: 1.18.1 sklearn: 1.10.0 pandas: 3.1.2 torch: 2.15.0 transformers: 4.57.6 sentence_transformers: 5.7.0
+[exit_code=0]
+
+========================================================================
+PART C.2 (BEFORE): Initial SHA-256 of 12 WOS cache files
+========================================================================
+$ shasum -a 256 <REPO>/data/followup/wos-fp32/{minilm,bge,qwen06b,qwen4b}/{run.json,row_ids.json,vectors.npy}
+dc9b79d91390276420e4dafdf2f04bf037d9216555fc6e4b6569d9a84f6008ab  <REPO>/data/followup/wos-fp32/minilm/run.json
+e25be8349304a718350b292a4e702b5e32d610195aaa58b0d5eb9536cac7bbd5  <REPO>/data/followup/wos-fp32/minilm/row_ids.json
+89970607aa36d7c1cc80c1dd1ae61b77dab1912010c605bd56a5d52828414d35  <REPO>/data/followup/wos-fp32/minilm/vectors.npy
+be396a6267d9b78b46658e6c1fd6cb797dbf6d3bcbabd87e0859efeeaff93ee4  <REPO>/data/followup/wos-fp32/bge/run.json
+e25be8349304a718350b292a4e702b5e32d610195aaa58b0d5eb9536cac7bbd5  <REPO>/data/followup/wos-fp32/bge/row_ids.json
+d393bd36bf07a56b95f4251ea66f5e6556df0a7d4917025b354d5a5f05de7b19  <REPO>/data/followup/wos-fp32/bge/vectors.npy
+c920f65ee11221d8ae0bed61a5b6d545677e495d6270e6b989464eb6518eac39  <REPO>/data/followup/wos-fp32/qwen06b/run.json
+e25be8349304a718350b292a4e702b5e32d610195aaa58b0d5eb9536cac7bbd5  <REPO>/data/followup/wos-fp32/qwen06b/row_ids.json
+8066337c0b9b151f4079fee23bf0a10edd8b3124c1294a9ffab790efd2e109a4  <REPO>/data/followup/wos-fp32/qwen06b/vectors.npy
+5a5d4a3f997a21c5a8853e4c3ef8fdeca7fa966577b819c35087ea3923eaeca2  <REPO>/data/followup/wos-fp32/qwen4b/run.json
+e25be8349304a718350b292a4e702b5e32d610195aaa58b0d5eb9536cac7bbd5  <REPO>/data/followup/wos-fp32/qwen4b/row_ids.json
+ea4d08c8100c95ac6d457f3988502796300f06b1e771fc5f1cbed427d1474f1d  <REPO>/data/followup/wos-fp32/qwen4b/vectors.npy
+[exit_code=0]
+
+========================================================================
+PART A.1-A.2 (BLIND): Generate and save 1,500 independent predictions before opening predictions.csv
+========================================================================
+$ PYTHONPATH="" .venv/bin/python docs/followup/verification/step2_predictions_independent.py --worktree <WORK> --repo <REPO> --out-csv <TMP>/independent_predictions.csv --generate-only && wc -l <TMP>/independent_predictions.csv
+{
+  "part_a": {
+    "a1_corpus": {
+      "zip_sha256": "b787d484bff88b0dcdb3fa291d06ec9d2f025dc2a67ce1045d0c688cd96ccf8a",
+      "raw_rows": 46985,
+      "e8_zip_mismatches": {
+        "row": 0,
+        "y": 0,
+        "yl1": 0,
+        "yl2": 0,
+        "first_row": 0
+      },
+      "duplicates": 0,
+      "label_conflicts": 170,
+      "over_256_tokens": 26027,
+      "eligible_rows": 20917
+    },
+    "a1_tfidf": {
+      "vocab_size": 58588,
+      "max_norm_err": 4.440892098500626e-16
+    },
+    "a2_saved_independent_predictions": {
+      "rows": 1500,
+      "sha256": "9e341abfa43355b9c5b4faae856745c3715349630c75d8500a9d09483bd73483"
+    }
+  }
+}
+    1501 <TMP>/independent_predictions.csv
+[exit_code=0]
+
+========================================================================
+PART A (A.1-A.5) & PART B (B.1-B.5): Full independent verification script run
+========================================================================
+$ PYTHONPATH="" .venv/bin/python docs/followup/verification/step2_predictions_independent.py --worktree <WORK> --repo <REPO> --out-csv <TMP>/independent_predictions_final.csv
+{
+  "part_a": {
+    "a1_corpus": {
+      "zip_sha256": "b787d484bff88b0dcdb3fa291d06ec9d2f025dc2a67ce1045d0c688cd96ccf8a",
+      "raw_rows": 46985,
+      "e8_zip_mismatches": {
+        "row": 0,
+        "y": 0,
+        "yl1": 0,
+        "yl2": 0,
+        "first_row": 0
+      },
+      "duplicates": 0,
+      "label_conflicts": 170,
+      "over_256_tokens": 26027,
+      "eligible_rows": 20917
+    },
+    "a1_tfidf": {
+      "vocab_size": 58588,
+      "max_norm_err": 4.440892098500626e-16
+    },
+    "a2_saved_independent_predictions": {
+      "rows": 1500,
+      "sha256": "9e341abfa43355b9c5b4faae856745c3715349630c75d8500a9d09483bd73483"
+    },
+    "a3_comparison": {
+      "published_columns": [
+        "representation",
+        "t",
+        "percent",
+        "d_w",
+        "s_plus",
+        "predicted"
+      ],
+      "indep_count": 1500,
+      "pub_count": 1500,
+      "count_match": true,
+      "keys_set_match": true,
+      "order_match": true,
+      "max_abs_diff": {
+        "d_w": 2.220446049250313e-16,
+        "s_plus": 2.0816681711721685e-17,
+        "predicted": 3.3306690738754696e-16
+      },
+      "max_rel_diff": {
+        "d_w": 2.458504845488703e-16,
+        "s_plus": 1.3698668339854818e-15,
+        "predicted": 4.879411892745555e-15
+      },
+      "failures_per_col": {
+        "d_w": 0,
+        "s_plus": 0,
+        "predicted": 0
+      },
+      "failing_rows": 0,
+      "all_pass": true
+    },
+    "a4_isolation": {
+      "minilm": {
+        "bases_checked": 100,
+        "max_abs_diff": 0.0,
+        "bitwise_identical": true
+      },
+      "bge": {
+        "bases_checked": 100,
+        "max_abs_diff": 0.0,
+        "bitwise_identical": true
+      },
+      "qwen": {
+        "bases_checked": 100,
+        "max_abs_diff": 0.0,
+        "bitwise_identical": true
+      },
+      "qwen4b": {
+        "bases_checked": 100,
+        "max_abs_diff": 0.0,
+        "bitwise_identical": true
+      }
+    },
+    "a5_sensitivity": {
+      "s_minus_instead_of_s_plus": {
+        "detected": true,
+        "failing_rows": 1500,
+        "failures_per_col": {
+          "d_w": 0,
+          "s_plus": 1500,
+          "predicted": 1500
+        },
+        "max_abs_diff": {
+          "d_w": 2.220446049250313e-16,
+          "s_plus": 0.00028175566569825505,
+          "predicted": 0.002431852797507794
+        }
+      },
+      "scaling_599_600": {
+        "detected": true,
+        "failing_rows": 1500,
+        "failures_per_col": {
+          "d_w": 0,
+          "s_plus": 1500,
+          "predicted": 1500
+        },
+        "max_abs_diff": {
+          "d_w": 2.220446049250313e-16,
+          "s_plus": 0.00023479638808187805,
+          "predicted": 0.0020282332422734695
+        }
+      },
+      "one_swapped_calibration_id_in_t0": {
+        "detected": true,
+        "failing_rows": 15,
+        "failures_per_col": {
+          "d_w": 15,
+          "s_plus": 15,
+          "predicted": 15
+        },
+        "max_abs_diff": {
+          "d_w": 0.01212662782267282,
+          "s_plus": 0.0005069622496674635,
+          "predicted": 0.002910387268872938
+        }
+      }
+    }
+  },
+  "part_b": {
+    "encoding_sha256sums_ok": true,
+    "encoding_sha256sums_detail": {
+      "run.json": true,
+      "summary.csv": true
+    },
+    "expected_ids_sha256": "e25be8349304a718350b292a4e702b5e32d610195aaa58b0d5eb9536cac7bbd5",
+    "expected_texts_sha256": "8498475a8a4b5ec2770fdfa04425fcb68531e0ed88c92af195f8a8e6a426998b",
+    "worktree_uv_lock_sha256": "eb5983f3167bfecc7fe9eb749f4a5c77eba2f7b368830418793da0fd11133383",
+    "p2_uv_lock_sha256": "eb5983f3167bfecc7fe9eb749f4a5c77eba2f7b368830418793da0fd11133383",
+    "all_pass": true,
+    "models": {
+      "minilm": {
+        "pass": true,
+        "vectors_sha256": "89970607aa36d7c1cc80c1dd1ae61b77dab1912010c605bd56a5d52828414d35",
+        "row_ids_sha256": "e25be8349304a718350b292a4e702b5e32d610195aaa58b0d5eb9536cac7bbd5",
+        "vec_sha_match_run": true,
+        "vec_sha_match_summary": true,
+        "ids_sha_match_run": true,
+        "local_run_equals_published": true,
+        "shape": [
+          20917,
+          384
+        ],
+        "dtype": "float64",
+        "finite": true,
+        "max_norm_err": 2.220446049250313e-16,
+        "unit_ok": true,
+        "blocks_total": 654,
+        "block_mismatches": 0,
+        "block_key_mismatches": 0,
+        "block_row_mismatches": 0,
+        "row_order_ok": true,
+        "ids_canonical_match": true,
+        "texts_canonical_match": true,
+        "env_match_p2": true,
+        "uv_lock_match_p2": true,
+        "uv_lock_match_worktree": true,
+        "zip_hash_match_run": true,
+        "e8_hash_match_run": true,
+        "ref_sha_match_p2": true,
+        "single_clean_session": true,
+        "source_commit": "7e37e372ec310316da7ae4197b261cbb9265d576",
+        "commit_ok": true,
+        "sessions_count": 1,
+        "measured_dtypes": [
+          {
+            "parameters": {
+              "torch.float32": 103
+            },
+            "buffers": {},
+            "module_outputs": {
+              "torch.float32": 114
+            },
+            "pooled": {
+              "torch.float32": 1
+            }
+          }
+        ],
+        "non_fp32_dtypes": [],
+        "dtypes_fp32_only": true,
+        "max_tokens": 256,
+        "model_limit": 256,
+        "no_truncation": true,
+        "settings_ok": true,
+        "summary_meta_ok": true
+      },
+      "bge": {
+        "pass": true,
+        "vectors_sha256": "d393bd36bf07a56b95f4251ea66f5e6556df0a7d4917025b354d5a5f05de7b19",
+        "row_ids_sha256": "e25be8349304a718350b292a4e702b5e32d610195aaa58b0d5eb9536cac7bbd5",
+        "vec_sha_match_run": true,
+        "vec_sha_match_summary": true,
+        "ids_sha_match_run": true,
+        "local_run_equals_published": true,
+        "shape": [
+          20917,
+          768
+        ],
+        "dtype": "float64",
+        "finite": true,
+        "max_norm_err": 2.220446049250313e-16,
+        "unit_ok": true,
+        "blocks_total": 654,
+        "block_mismatches": 0,
+        "block_key_mismatches": 0,
+        "block_row_mismatches": 0,
+        "row_order_ok": true,
+        "ids_canonical_match": true,
+        "texts_canonical_match": true,
+        "env_match_p2": true,
+        "uv_lock_match_p2": true,
+        "uv_lock_match_worktree": true,
+        "zip_hash_match_run": true,
+        "e8_hash_match_run": true,
+        "ref_sha_match_p2": true,
+        "single_clean_session": true,
+        "source_commit": "7e37e372ec310316da7ae4197b261cbb9265d576",
+        "commit_ok": true,
+        "sessions_count": 1,
+        "measured_dtypes": [
+          {
+            "parameters": {
+              "torch.float32": 199
+            },
+            "buffers": {},
+            "module_outputs": {
+              "torch.float32": 216
+            },
+            "pooled": {
+              "torch.float32": 1
+            }
+          }
+        ],
+        "non_fp32_dtypes": [],
+        "dtypes_fp32_only": true,
+        "max_tokens": 256,
+        "model_limit": 512,
+        "no_truncation": true,
+        "settings_ok": true,
+        "summary_meta_ok": true
+      },
+      "qwen06b": {
+        "pass": true,
+        "vectors_sha256": "8066337c0b9b151f4079fee23bf0a10edd8b3124c1294a9ffab790efd2e109a4",
+        "row_ids_sha256": "e25be8349304a718350b292a4e702b5e32d610195aaa58b0d5eb9536cac7bbd5",
+        "vec_sha_match_run": true,
+        "vec_sha_match_summary": true,
+        "ids_sha_match_run": true,
+        "local_run_equals_published": true,
+        "shape": [
+          20917,
+          1024
+        ],
+        "dtype": "float64",
+        "finite": true,
+        "max_norm_err": 2.220446049250313e-16,
+        "unit_ok": true,
+        "blocks_total": 654,
+        "block_mismatches": 0,
+        "block_key_mismatches": 0,
+        "block_row_mismatches": 0,
+        "row_order_ok": true,
+        "ids_canonical_match": true,
+        "texts_canonical_match": true,
+        "env_match_p2": true,
+        "uv_lock_match_p2": true,
+        "uv_lock_match_worktree": true,
+        "zip_hash_match_run": true,
+        "e8_hash_match_run": true,
+        "ref_sha_match_p2": true,
+        "single_clean_session": true,
+        "source_commit": "7e37e372ec310316da7ae4197b261cbb9265d576",
+        "commit_ok": true,
+        "sessions_count": 1,
+        "measured_dtypes": [
+          {
+            "parameters": {
+              "torch.float32": 310
+            },
+            "buffers": {
+              "torch.float32": 1
+            },
+            "module_outputs": {
+              "torch.float32": 425
+            },
+            "pooled": {
+              "torch.float32": 1
+            }
+          }
+        ],
+        "non_fp32_dtypes": [],
+        "dtypes_fp32_only": true,
+        "max_tokens": 299,
+        "model_limit": 32768,
+        "no_truncation": true,
+        "settings_ok": true,
+        "summary_meta_ok": true
+      },
+      "qwen4b": {
+        "pass": true,
+        "vectors_sha256": "ea4d08c8100c95ac6d457f3988502796300f06b1e771fc5f1cbed427d1474f1d",
+        "row_ids_sha256": "e25be8349304a718350b292a4e702b5e32d610195aaa58b0d5eb9536cac7bbd5",
+        "vec_sha_match_run": true,
+        "vec_sha_match_summary": true,
+        "ids_sha_match_run": true,
+        "local_run_equals_published": true,
+        "shape": [
+          20917,
+          2560
+        ],
+        "dtype": "float64",
+        "finite": true,
+        "max_norm_err": 2.220446049250313e-16,
+        "unit_ok": true,
+        "blocks_total": 654,
+        "block_mismatches": 0,
+        "block_key_mismatches": 0,
+        "block_row_mismatches": 0,
+        "row_order_ok": true,
+        "ids_canonical_match": true,
+        "texts_canonical_match": true,
+        "env_match_p2": true,
+        "uv_lock_match_p2": true,
+        "uv_lock_match_worktree": true,
+        "zip_hash_match_run": true,
+        "e8_hash_match_run": true,
+        "ref_sha_match_p2": true,
+        "single_clean_session": true,
+        "source_commit": "7e37e372ec310316da7ae4197b261cbb9265d576",
+        "commit_ok": true,
+        "sessions_count": 1,
+        "measured_dtypes": [
+          {
+            "parameters": {
+              "torch.float32": 398
+            },
+            "buffers": {
+              "torch.float32": 1
+            },
+            "module_outputs": {
+              "torch.float32": 545
+            },
+            "pooled": {
+              "torch.float32": 1
+            }
+          }
+        ],
+        "non_fp32_dtypes": [],
+        "dtypes_fp32_only": true,
+        "max_tokens": 299,
+        "model_limit": 32768,
+        "no_truncation": true,
+        "settings_ok": true,
+        "summary_meta_ok": true
+      }
+    }
+  }
+}
+[exit_code=0]
+
+========================================================================
+PART C.1: Fresh clone reproduction at 48285f6 (predict, verify, byte & run.json diff)
+========================================================================
+$ WORK=$(mktemp -d) && git clone --no-local --branch step2-wos <REPO> "$WORK/repo" && cd "$WORK/repo" && git checkout --detach 48285f6 && mkdir -p data/followup && ln -s <REPO>/data/followup/wos-fp32 data/followup/wos-fp32 && ln -s <REPO>/data/followup/wos data/followup/wos && uv sync --locked && .venv/bin/python -m diversity.followup.step2_predict predict && .venv/bin/python -m diversity.followup.step2_predict verify && cmp -s outputs/followup/step2/predictions/predictions.csv <WORK>/outputs/followup/step2/predictions/predictions.csv && shasum -a 256 outputs/followup/step2/predictions/predictions.csv <WORK>/outputs/followup/step2/predictions/predictions.csv && <field-by-field run.json diff> && rm -rf "$WORK"
+WORK=<TMP>
+正拓製到「<TMP>
+remote: 枚舉物件: 811, 完成.        
+remote: 正在計算物件數量:   0% (1/811)        
+remote: 正在計算物件數量:   1% (9/811)        
+remote: 正在計算物件數量:   2% (17/811)        
+remote: 正在計算物件數量:   3% (25/811)        
+remote: 正在計算物件數量:   4% (33/811)        
+remote: 正在計算物件數量:   5% (41/811)        
+remote: 正在計算物件數量:   6% (49/811)        
+remote: 正在計算物件數量:   7% (57/811)        
+remote: 正在計算物件數量:   8% (65/811)        
+remote: 正在計算物件數量:   9% (73/811)        
+remote: 正在計算物件數量:  10% (82/811)        
+remote: 正在計算物件數量:  11% (90/811)        
+remote: 正在計算物件數量:  12% (98/811)        
+remote: 正在計算物件數量:  13% (106/811)        
+remote: 正在計算物件數量:  14% (114/811)        
+remote: 正在計算物件數量:  15% (122/811)        
+remote: 正在計算物件數量:  16% (130/811)        
+remote: 正在計算物件數量:  17% (138/811)        
+remote: 正在計算物件數量:  18% (146/811)        
+remote: 正在計算物件數量:  19% (155/811)        
+remote: 正在計算物件數量:  20% (163/811)        
+remote: 正在計算物件數量:  21% (171/811)        
+remote: 正在計算物件數量:  22% (179/811)        
+remote: 正在計算物件數量:  23% (187/811)        
+remote: 正在計算物件數量:  24% (195/811)        
+remote: 正在計算物件數量:  25% (203/811)        
+remote: 正在計算物件數量:  26% (211/811)        
+remote: 正在計算物件數量:  27% (219/811)        
+remote: 正在計算物件數量:  28% (228/811)        
+remote: 正在計算物件數量:  29% (236/811)        
+remote: 正在計算物件數量:  30% (244/811)        
+remote: 正在計算物件數量:  31% (252/811)        
+remote: 正在計算物件數量:  32% (260/811)        
+remote: 正在計算物件數量:  33% (268/811)        
+remote: 正在計算物件數量:  34% (276/811)        
+remote: 正在計算物件數量:  35% (284/811)        
+remote: 正在計算物件數量:  36% (292/811)        
+remote: 正在計算物件數量:  37% (301/811)        
+remote: 正在計算物件數量:  38% (309/811)        
+remote: 正在計算物件數量:  39% (317/811)        
+remote: 正在計算物件數量:  40% (325/811)        
+remote: 正在計算物件數量:  41% (333/811)        
+remote: 正在計算物件數量:  42% (341/811)        
+remote: 正在計算物件數量:  43% (349/811)        
+remote: 正在計算物件數量:  44% (357/811)        
+remote: 正在計算物件數量:  45% (365/811)        
+remote: 正在計算物件數量:  46% (374/811)        
+remote: 正在計算物件數量:  47% (382/811)        
+remote: 正在計算物件數量:  48% (390/811)        
+remote: 正在計算物件數量:  49% (398/811)        
+remote: 正在計算物件數量:  50% (406/811)        
+remote: 正在計算物件數量:  51% (414/811)        
+remote: 正在計算物件數量:  52% (422/811)        
+remote: 正在計算物件數量:  53% (430/811)        
+remote: 正在計算物件數量:  54% (438/811)        
+remote: 正在計算物件數量:  55% (447/811)        
+remote: 正在計算物件數量:  56% (455/811)        
+remote: 正在計算物件數量:  57% (463/811)        
+remote: 正在計算物件數量:  58% (471/811)        
+remote: 正在計算物件數量:  59% (479/811)        
+remote: 正在計算物件數量:  60% (487/811)        
+remote: 正在計算物件數量:  61% (495/811)        
+remote: 正在計算物件數量:  62% (503/811)        
+remote: 正在計算物件數量:  63% (511/811)        
+remote: 正在計算物件數量:  64% (520/811)        
+remote: 正在計算物件數量:  65% (528/811)        
+remote: 正在計算物件數量:  66% (536/811)        
+remote: 正在計算物件數量:  67% (544/811)        
+remote: 正在計算物件數量:  68% (552/811)        
+remote: 正在計算物件數量:  69% (560/811)        
+remote: 正在計算物件數量:  70% (568/811)        
+remote: 正在計算物件數量:  71% (576/811)        
+remote: 正在計算物件數量:  72% (584/811)        
+remote: 正在計算物件數量:  73% (593/811)        
+remote: 正在計算物件數量:  74% (601/811)        
+remote: 正在計算物件數量:  75% (609/811)        
+remote: 正在計算物件數量:  76% (617/811)        
+remote: 正在計算物件數量:  77% (625/811)        
+remote: 正在計算物件數量:  78% (633/811)        
+remote: 正在計算物件數量:  79% (641/811)        
+remote: 正在計算物件數量:  80% (649/811)        
+remote: 正在計算物件數量:  81% (657/811)        
+remote: 正在計算物件數量:  82% (666/811)        
+remote: 正在計算物件數量:  83% (674/811)        
+remote: 正在計算物件數量:  84% (682/811)        
+remote: 正在計算物件數量:  85% (690/811)        
+remote: 正在計算物件數量:  86% (698/811)        
+remote: 正在計算物件數量:  87% (706/811)        
+remote: 正在計算物件數量:  88% (714/811)        
+remote: 正在計算物件數量:  89% (722/811)        
+remote: 正在計算物件數量:  90% (730/811)        
+remote: 正在計算物件數量:  91% (739/811)        
+remote: 正在計算物件數量:  92% (747/811)        
+remote: 正在計算物件數量:  93% (755/811)        
+remote: 正在計算物件數量:  94% (763/811)        
+remote: 正在計算物件數量:  95% (771/811)        
+remote: 正在計算物件數量:  96% (779/811)        
+remote: 正在計算物件數量:  97% (787/811)        
+remote: 正在計算物件數量:  98% (795/811)        
+remote: 正在計算物件數量:  99% (803/811)        
+remote: 正在計算物件數量: 100% (811/811)        
+remote: 正在計算物件數量: 100% (811/811), 完成.        
+remote: 壓縮物件中:   0% (1/795)        
+remote: 壓縮物件中:   1% (8/795)        
+remote: 壓縮物件中:   2% (16/795)        
+remote: 壓縮物件中:   3% (24/795)        
+remote: 壓縮物件中:   4% (32/795)        
+remote: 壓縮物件中:   5% (40/795)        
+remote: 壓縮物件中:   6% (48/795)        
+remote: 壓縮物件中:   7% (56/795)        
+remote: 壓縮物件中:   8% (64/795)        
+remote: 壓縮物件中:   9% (72/795)        
+remote: 壓縮物件中:  10% (80/795)        
+remote: 壓縮物件中:  11% (88/795)        
+remote: 壓縮物件中:  12% (96/795)        
+remote: 壓縮物件中:  13% (104/795)        
+remote: 壓縮物件中:  14% (112/795)        
+remote: 壓縮物件中:  15% (120/795)        
+remote: 壓縮物件中:  16% (128/795)        
+remote: 壓縮物件中:  17% (136/795)        
+remote: 壓縮物件中:  18% (144/795)        
+remote: 壓縮物件中:  19% (152/795)        
+remote: 壓縮物件中:  20% (159/795)        
+remote: 壓縮物件中:  21% (167/795)        
+remote: 壓縮物件中:  22% (175/795)        
+remote: 壓縮物件中:  23% (183/795)        
+remote: 壓縮物件中:  24% (191/795)        
+remote: 壓縮物件中:  25% (199/795)        
+remote: 壓縮物件中:  26% (207/795)        
+remote: 壓縮物件中:  27% (215/795)        
+remote: 壓縮物件中:  28% (223/795)        
+remote: 壓縮物件中:  29% (231/795)        
+remote: 壓縮物件中:  30% (239/795)        
+remote: 壓縮物件中:  31% (247/795)        
+remote: 壓縮物件中:  32% (255/795)        
+remote: 壓縮物件中:  33% (263/795)        
+remote: 壓縮物件中:  34% (271/795)        
+remote: 壓縮物件中:  35% (279/795)        
+remote: 壓縮物件中:  36% (287/795)        
+remote: 壓縮物件中:  37% (295/795)        
+remote: 壓縮物件中:  38% (303/795)        
+remote: 壓縮物件中:  39% (311/795)        
+remote: 壓縮物件中:  40% (318/795)        
+remote: 壓縮物件中:  41% (326/795)        
+remote: 壓縮物件中:  42% (334/795)        
+remote: 壓縮物件中:  43% (342/795)        
+remote: 壓縮物件中:  44% (350/795)        
+remote: 壓縮物件中:  45% (358/795)        
+remote: 壓縮物件中:  46% (366/795)        
+remote: 壓縮物件中:  47% (374/795)        
+remote: 壓縮物件中:  48% (382/795)        
+remote: 壓縮物件中:  49% (390/795)        
+remote: 壓縮物件中:  50% (398/795)        
+remote: 壓縮物件中:  51% (406/795)        
+remote: 壓縮物件中:  52% (414/795)        
+remote: 壓縮物件中:  53% (422/795)        
+remote: 壓縮物件中:  54% (430/795)        
+remote: 壓縮物件中:  55% (438/795)        
+remote: 壓縮物件中:  56% (446/795)        
+remote: 壓縮物件中:  57% (454/795)        
+remote: 壓縮物件中:  58% (462/795)        
+remote: 壓縮物件中:  59% (470/795)        
+remote: 壓縮物件中:  60% (477/795)        
+remote: 壓縮物件中:  61% (485/795)        
+remote: 壓縮物件中:  62% (493/795)        
+remote: 壓縮物件中:  63% (501/795)        
+remote: 壓縮物件中:  64% (509/795)        
+remote: 壓縮物件中:  65% (517/795)        
+remote: 壓縮物件中:  66% (525/795)        
+remote: 壓縮物件中:  67% (533/795)        
+remote: 壓縮物件中:  68% (541/795)        
+remote: 壓縮物件中:  69% (549/795)        
+remote: 壓縮物件中:  70% (557/795)        
+remote: 壓縮物件中:  71% (565/795)        
+remote: 壓縮物件中:  72% (573/795)        
+remote: 壓縮物件中:  73% (581/795)        
+remote: 壓縮物件中:  74% (589/795)        
+remote: 壓縮物件中:  75% (597/795)        
+remote: 壓縮物件中:  76% (605/795)        
+remote: 壓縮物件中:  77% (613/795)        
+remote: 壓縮物件中:  78% (621/795)        
+remote: 壓縮物件中:  79% (629/795)        
+remote: 壓縮物件中:  80% (636/795)        
+remote: 壓縮物件中:  81% (644/795)        
+remote: 壓縮物件中:  82% (652/795)        
+remote: 壓縮物件中:  83% (660/795)        
+remote: 壓縮物件中:  84% (668/795)        
+remote: 壓縮物件中:  85% (676/795)        
+remote: 壓縮物件中:  86% (684/795)        
+remote: 壓縮物件中:  87% (692/795)        
+remote: 壓縮物件中:  88% (700/795)        
+remote: 壓縮物件中:  89% (708/795)        
+remote: 壓縮物件中:  90% (716/795)        
+remote: 壓縮物件中:  91% (724/795)        
+remote: 壓縮物件中:  92% (732/795)        
+remote: 壓縮物件中:  93% (740/795)        
+remote: 壓縮物件中:  94% (748/795)        
+remote: 壓縮物件中:  95% (756/795)        
+remote: 壓縮物件中:  96% (764/795)        
+remote: 壓縮物件中:  97% (772/795)        
+remote: 壓縮物件中:  98% (780/795)        
+remote: 壓縮物件中:  99% (788/795)        
+remote: 壓縮物件中: 100% (795/795)        
+remote: 壓縮物件中: 100% (795/795), 完成.        
+接收物件中:   0% (1/811)
+接收物件中:   1% (9/811)
+接收物件中:   2% (17/811)
+接收物件中:   3% (25/811)
+接收物件中:   4% (33/811)
+接收物件中:   5% (41/811)
+接收物件中:   6% (49/811)
+接收物件中:   7% (57/811)
+接收物件中:   8% (65/811)
+接收物件中:   9% (73/811)
+接收物件中:  10% (82/811)
+接收物件中:  11% (90/811)
+接收物件中:  12% (98/811)
+接收物件中:  13% (106/811)
+接收物件中:  14% (114/811)
+接收物件中:  15% (122/811)
+接收物件中:  16% (130/811)
+接收物件中:  17% (138/811)
+接收物件中:  18% (146/811)
+接收物件中:  19% (155/811)
+接收物件中:  20% (163/811)
+接收物件中:  21% (171/811)
+接收物件中:  22% (179/811)
+接收物件中:  23% (187/811)
+接收物件中:  24% (195/811)
+接收物件中:  25% (203/811)
+接收物件中:  26% (211/811)
+接收物件中:  27% (219/811)
+接收物件中:  28% (228/811)
+接收物件中:  29% (236/811)
+接收物件中:  30% (244/811)
+接收物件中:  31% (252/811)
+接收物件中:  32% (260/811)
+接收物件中:  33% (268/811)
+接收物件中:  34% (276/811)
+接收物件中:  35% (284/811)
+接收物件中:  36% (292/811)
+接收物件中:  37% (301/811)
+接收物件中:  38% (309/811)
+接收物件中:  39% (317/811)
+接收物件中:  40% (325/811)
+接收物件中:  41% (333/811)
+接收物件中:  42% (341/811)
+接收物件中:  43% (349/811)
+接收物件中:  44% (357/811)
+接收物件中:  45% (365/811)
+接收物件中:  46% (374/811)
+接收物件中:  47% (382/811)
+接收物件中:  48% (390/811)
+接收物件中:  49% (398/811)
+接收物件中:  50% (406/811)
+接收物件中:  51% (414/811)
+接收物件中:  52% (422/811)
+接收物件中:  53% (430/811)
+接收物件中:  54% (438/811)
+接收物件中:  55% (447/811)
+接收物件中:  56% (455/811)
+接收物件中:  57% (463/811)
+接收物件中:  58% (471/811)
+接收物件中:  59% (479/811)
+接收物件中:  60% (487/811)
+接收物件中:  61% (495/811)
+接收物件中:  62% (503/811)
+接收物件中:  63% (511/811)
+接收物件中:  64% (520/811)
+接收物件中:  65% (528/811)
+接收物件中:  66% (536/811)
+接收物件中:  67% (544/811)
+接收物件中:  68% (552/811)
+接收物件中:  69% (560/811)
+接收物件中:  70% (568/811)
+接收物件中:  71% (576/811)
+接收物件中:  72% (584/811)
+接收物件中:  73% (593/811)
+接收物件中:  74% (601/811)
+接收物件中:  75% (609/811)
+接收物件中:  76% (617/811)
+接收物件中:  77% (625/811)
+接收物件中:  78% (633/811)
+接收物件中:  79% (641/811)
+接收物件中:  80% (649/811), 7.25 MiB | 14.19 MiB/秒
+接收物件中:  81% (657/811), 7.25 MiB | 14.19 MiB/秒
+接收物件中:  82% (666/811), 7.25 MiB | 14.19 MiB/秒
+接收物件中:  83% (674/811), 7.25 MiB | 14.19 MiB/秒
+接收物件中:  84% (682/811), 7.25 MiB | 14.19 MiB/秒
+接收物件中:  85% (690/811), 7.25 MiB | 14.19 MiB/秒
+接收物件中:  86% (698/811), 7.25 MiB | 14.19 MiB/秒
+接收物件中:  87% (706/811), 7.25 MiB | 14.19 MiB/秒
+接收物件中:  88% (714/811), 7.25 MiB | 14.19 MiB/秒
+接收物件中:  89% (722/811), 7.25 MiB | 14.19 MiB/秒
+接收物件中:  89% (724/811), 7.25 MiB | 14.19 MiB/秒
+接收物件中:  90% (730/811), 7.25 MiB | 14.19 MiB/秒
+接收物件中:  91% (739/811), 11.87 MiB | 11.72 MiB/秒
+接收物件中:  92% (747/811), 11.87 MiB | 11.72 MiB/秒
+接收物件中:  93% (755/811), 11.87 MiB | 11.72 MiB/秒
+接收物件中:  94% (763/811), 18.99 MiB | 12.56 MiB/秒
+接收物件中:  94% (770/811), 18.99 MiB | 12.56 MiB/秒
+接收物件中:  95% (771/811), 18.99 MiB | 12.56 MiB/秒
+接收物件中:  96% (779/811), 21.18 MiB | 10.37 MiB/秒
+接收物件中:  97% (787/811), 21.18 MiB | 10.37 MiB/秒
+remote: 總共 811（差異 383），復用 0（差異 0），重用包 0（總共 0）        
+接收物件中:  98% (795/811), 21.18 MiB | 10.37 MiB/秒
+接收物件中:  99% (803/811), 21.18 MiB | 10.37 MiB/秒
+接收物件中: 100% (811/811), 21.18 MiB | 10.37 MiB/秒
+接收物件中: 100% (811/811), 22.75 MiB | 10.91 MiB/秒, 完成.
+處理 delta 中:   0% (0/383)
+處理 delta 中:   1% (4/383)
+處理 delta 中:   2% (8/383)
+處理 delta 中:   3% (12/383)
+處理 delta 中:   4% (16/383)
+處理 delta 中:   5% (20/383)
+處理 delta 中:   6% (23/383)
+處理 delta 中:   7% (27/383)
+處理 delta 中:   8% (31/383)
+處理 delta 中:   9% (35/383)
+處理 delta 中:  10% (39/383)
+處理 delta 中:  11% (43/383)
+處理 delta 中:  12% (48/383)
+處理 delta 中:  13% (50/383)
+處理 delta 中:  14% (55/383)
+處理 delta 中:  15% (58/383)
+處理 delta 中:  16% (65/383)
+處理 delta 中:  17% (66/383)
+處理 delta 中:  18% (69/383)
+處理 delta 中:  19% (73/383)
+處理 delta 中:  20% (77/383)
+處理 delta 中:  21% (82/383)
+處理 delta 中:  22% (85/383)
+處理 delta 中:  23% (89/383)
+處理 delta 中:  24% (92/383)
+處理 delta 中:  25% (96/383)
+處理 delta 中:  26% (100/383)
+處理 delta 中:  27% (104/383)
+處理 delta 中:  28% (109/383)
+處理 delta 中:  29% (112/383)
+處理 delta 中:  30% (115/383)
+處理 delta 中:  31% (119/383)
+處理 delta 中:  32% (123/383)
+處理 delta 中:  33% (127/383)
+處理 delta 中:  34% (131/383)
+處理 delta 中:  35% (135/383)
+處理 delta 中:  36% (138/383)
+處理 delta 中:  37% (142/383)
+處理 delta 中:  38% (146/383)
+處理 delta 中:  39% (150/383)
+處理 delta 中:  40% (154/383)
+處理 delta 中:  41% (158/383)
+處理 delta 中:  42% (161/383)
+處理 delta 中:  43% (165/383)
+處理 delta 中:  44% (169/383)
+處理 delta 中:  45% (173/383)
+處理 delta 中:  46% (177/383)
+處理 delta 中:  47% (181/383)
+處理 delta 中:  48% (184/383)
+處理 delta 中:  49% (188/383)
+處理 delta 中:  50% (193/383)
+處理 delta 中:  51% (196/383)
+處理 delta 中:  52% (200/383)
+處理 delta 中:  53% (203/383)
+處理 delta 中:  54% (207/383)
+處理 delta 中:  55% (211/383)
+處理 delta 中:  56% (215/383)
+處理 delta 中:  57% (219/383)
+處理 delta 中:  58% (223/383)
+處理 delta 中:  59% (226/383)
+處理 delta 中:  60% (230/383)
+處理 delta 中:  61% (235/383)
+處理 delta 中:  62% (238/383)
+處理 delta 中:  63% (242/383)
+處理 delta 中:  64% (246/383)
+處理 delta 中:  65% (249/383)
+處理 delta 中:  66% (253/383)
+處理 delta 中:  67% (257/383)
+處理 delta 中:  68% (261/383)
+處理 delta 中:  69% (265/383)
+處理 delta 中:  70% (269/383)
+處理 delta 中:  71% (272/383)
+處理 delta 中:  72% (276/383)
+處理 delta 中:  73% (280/383)
+處理 delta 中:  74% (284/383)
+處理 delta 中:  75% (288/383)
+處理 delta 中:  76% (292/383)
+處理 delta 中:  77% (295/383)
+處理 delta 中:  78% (299/383)
+處理 delta 中:  79% (303/383)
+處理 delta 中:  80% (307/383)
+處理 delta 中:  81% (311/383)
+處理 delta 中:  82% (315/383)
+處理 delta 中:  83% (318/383)
+處理 delta 中:  84% (322/383)
+處理 delta 中:  85% (326/383)
+處理 delta 中:  86% (330/383)
+處理 delta 中:  87% (334/383)
+處理 delta 中:  88% (338/383)
+處理 delta 中:  89% (341/383)
+處理 delta 中:  90% (345/383)
+處理 delta 中:  91% (349/383)
+處理 delta 中:  92% (353/383)
+處理 delta 中:  93% (357/383)
+處理 delta 中:  94% (361/383)
+處理 delta 中:  95% (364/383)
+處理 delta 中:  96% (368/383)
+處理 delta 中:  97% (372/383)
+處理 delta 中:  98% (376/383)
+處理 delta 中:  99% (380/383)
+處理 delta 中: 100% (383/383)
+處理 delta 中: 100% (383/383), 完成.
+HEAD 目前位於 48285f6 docs(followup): document WOS encoding and scoring program checks before prediction
+Using CPython 3.12.13
+Creating virtual environment at: .venv
+Resolved 63 packages in 14ms
+Installed 42 packages in 391ms
+ + certifi==2026.11.20
+ + charset-normalizer==3.5.3
+ + cloudpickle==3.1.3
+ + contourpy==1.4.0
+ + cycler==0.12.1
+ + filelock==4.5.0
+ + fonttools==4.69.1
+ + fsspec==2026.9.0
+ + hf-xet==1.8.2
+ + huggingface-hub==0.36.2
+ + idna==3.22
+ + jinja2==3.1.6
+ + joblib==1.6.0
+ + kiwisolver==1.5.1
+ + markupsafe==3.0.4
+ + matplotlib==3.11.2
+ + mpmath==1.3.0
+ + narwhals==2.31.0
+ + networkx==3.7
+ + numpy==2.5.5
+ + packaging==26.4
+ + pandas==3.1.2
+ + pillow==13.0.0
+ + pyparsing==3.3.3
+ + python-dateutil==4.0.0
+ + pyyaml==6.0.4
+ + regex==2026.12.10
+ + requests==2.34.2
+ + safetensors==0.8.0
+ + scikit-learn==1.10.0
+ + scipy==1.18.1
+ + sentence-transformers==5.7.0
+ + setuptools==84.2.1
+ + sympy==1.14.0
+ + threadpoolctl==3.8.0
+ + tokenizers==0.22.2
+ + torch==2.15.0
+ + tqdm==4.70.1
+ + transformers==4.57.6
+ + typing-extensions==4.16.0
+ + tzdata==2026.6
+ + urllib3==2.8.0
+Saved 1500 predictions to outputs/followup/step2/predictions. Commit them, then stop until the researcher has pushed and confirmed them.
+PREDICT_EXIT=0
+Verified 1500 predictions against the stored d_w and s_plus
+VERIFY_EXIT=0
+PREDICTIONS_CSV_BYTE_IDENTICAL=true
+b3680b4f9969625e2b58922660033bc17c66b8c9f2d3034566eb10c49b3d0af4  outputs/followup/step2/predictions/predictions.csv
+b3680b4f9969625e2b58922660033bc17c66b8c9f2d3034566eb10c49b3d0af4  <WORK>/outputs/followup/step2/predictions/predictions.csv
+=== run.json field-by-field comparison ===
+EQUAL   stage
+DIFF    started_utc:
+  published : 2026-12-24T08:55:37.001479+00:00
+  reproduced: 2026-12-24T09:02:24.871285+00:00
+EQUAL   git_commit
+EQUAL   command
+EQUAL   seed
+EQUAL   seed_note
+EQUAL   environment
+EQUAL   stage_commits
+EQUAL   input_sha256
+EQUAL   settings
+DIFF    seconds:
+  published : 3.7430136670009233
+  reproduced: 3.506452832953073
+DIFF    peak_rss_bytes:
+  published : 1813577728
+  reproduced: 2013216768
+[exit_code=0]
+
+========================================================================
+PART C.3: Full unittest suite at 4b44ed3
+========================================================================
+$ .venv/bin/python -m unittest discover -s tests -v
+test_cliffs_delta_orientation_and_ties (test_data_metrics_analysis.AnalysisTests.test_cliffs_delta_orientation_and_ties) ... ok
+test_paired_tolerance_and_proportions (test_data_metrics_analysis.AnalysisTests.test_paired_tolerance_and_proportions) ... ok
+test_spearman_monotonic_inverse_ties_and_constant (test_data_metrics_analysis.AnalysisTests.test_spearman_monotonic_inverse_ties_and_constant) ... ok
+test_cleaning_decisions_and_provenance (test_data_metrics_analysis.DataTests.test_cleaning_decisions_and_provenance) ... ok
+test_common_vector_population (test_data_metrics_analysis.DataTests.test_common_vector_population) ... ok
+test_eigenvalue_boundaries (test_data_metrics_analysis.MetricTests.test_eigenvalue_boundaries) ... ok
+test_gram_requirements_and_float64 (test_data_metrics_analysis.MetricTests.test_gram_requirements_and_float64) ... ok
+test_orthogonal_and_identical_vectors (test_data_metrics_analysis.MetricTests.test_orthogonal_and_identical_vectors) ... ok
+test_partial_duplicates_and_self_exclusion (test_data_metrics_analysis.MetricTests.test_partial_duplicates_and_self_exclusion) ... ok
+test_center_uses_supplied_mean_and_rejects_zero_row (test_explore.ExploreTests.test_center_uses_supplied_mean_and_rejects_zero_row) ... ok
+test_e1_scores_on_raw_and_centered_rows (test_explore.ExploreTests.test_e1_scores_on_raw_and_centered_rows) ... ok
+test_e1_unequal_spectrum_distinguishes_vendi_orders (test_explore.ExploreTests.test_e1_unequal_spectrum_distinguishes_vendi_orders) ... ok
+test_e4_common_direction_rayleigh_ratio (test_explore.ExploreTests.test_e4_common_direction_rayleigh_ratio) ... ok
+test_e4_direction_agreement_and_kappa (test_explore.ExploreTests.test_e4_direction_agreement_and_kappa) ... ok
+test_e5_p2_replacement_controls_and_concentration (test_explore.ExploreTests.test_e5_p2_replacement_controls_and_concentration) ... ok
+test_all_600_conditions_and_pollution (test_extension.ExtensionTests.test_all_600_conditions_and_pollution) ... ok
+test_benchmark_selection_and_bad_model_outputs (test_extension.ExtensionTests.test_benchmark_selection_and_bad_model_outputs) ... ok
+test_summary_keeps_sizes_and_duplicate_baseline_ids_separate (test_extension.ExtensionTests.test_summary_keeps_sizes_and_duplicate_baseline_ids_separate) ... ok
+test_pairwise_matches_scalar_mean_over_distinct_positions (test_followup_course.CourseTests.test_pairwise_matches_scalar_mean_over_distinct_positions) ... ok
+test_pairwise_two_unit_vectors (test_followup_course.CourseTests.test_pairwise_two_unit_vectors) ... ok
+test_positions_empty_samples (test_followup_course.CourseTests.test_positions_empty_samples) ... ok
+test_positions_preserves_sample_order_and_duplicates (test_followup_course.CourseTests.test_positions_preserves_sample_order_and_duplicates) ... ok
+test_positions_rejects_missing_id (test_followup_course.CourseTests.test_positions_rejects_missing_id) ... ok
+test_prefix_matches_scalar_normalization_without_mutating_input (test_followup_course.CourseTests.test_prefix_matches_scalar_normalization_without_mutating_input) ... ok
+test_prefix_rejects_out_of_range_dimension (test_followup_course.CourseTests.test_prefix_rejects_out_of_range_dimension) ... ok
+test_prefix_rejects_zero_or_nonfinite_truncated_row (test_followup_course.CourseTests.test_prefix_rejects_zero_or_nonfinite_truncated_row) ... ok
+test_accepts_nvidia_l4 (test_followup_encode.CheckGpuTests.test_accepts_nvidia_l4) ... ok
+test_rejects_other_device_names (test_followup_encode.CheckGpuTests.test_rejects_other_device_names) ... ok
+test_normalizes_in_float64 (test_followup_encode.NormalizeTests.test_normalizes_in_float64) ... ok
+test_rejects_invalid_inputs (test_followup_encode.NormalizeTests.test_rejects_invalid_inputs) ... ok
+test_cls_rejects_padding_at_first_position (test_followup_encode.PoolTests.test_cls_rejects_padding_at_first_position) ... ok
+test_pooling_against_scalar_reference (test_followup_encode.PoolTests.test_pooling_against_scalar_reference) ... ok
+test_rejects_empty_mask_rows (test_followup_encode.PoolTests.test_rejects_empty_mask_rows) ... ok
+test_rejects_invalid_inputs (test_followup_encode.PoolTests.test_rejects_invalid_inputs) ... ok
+test_exactly_100_rows_keeps_every_id_in_order (test_followup_encode.SelectIdsTests.test_exactly_100_rows_keeps_every_id_in_order) ... ok
+test_rejects_fewer_than_100_rows (test_followup_encode.SelectIdsTests.test_rejects_fewer_than_100_rows) ... ok
+test_selects_length_quantiles_in_order (test_followup_encode.SelectIdsTests.test_selects_length_quantiles_in_order) ... ok
+test_rejects_invalid_rows (test_followup_full.OrderedIdsTests.test_rejects_invalid_rows) ... ok
+test_sorts_by_word_count_then_character_count_then_id (test_followup_full.OrderedIdsTests.test_sorts_by_word_count_then_character_count_then_id) ... ok
+test_accepts_valid_model_and_norm_within_tolerance (test_followup_full.VerifyModelTests.test_accepts_valid_model_and_norm_within_tolerance) ... ok
+test_checks_both_hashes_against_file_bytes (test_followup_full.VerifyModelTests.test_checks_both_hashes_against_file_bytes) ... ok
+test_rejects_invalid_vectors_with_matching_hashes (test_followup_full.VerifyModelTests.test_rejects_invalid_vectors_with_matching_hashes) ... ok
+test_rejects_unexpected_id_order (test_followup_full.VerifyModelTests.test_rejects_unexpected_id_order) ... ok
+test_distributions_duplicates_and_recorded_pairs (test_sampling.SamplingTests.test_distributions_duplicates_and_recorded_pairs) ... ok
+test_formal_coverage_and_nonoverlapping_seeds (test_sampling.SamplingTests.test_formal_coverage_and_nonoverlapping_seeds) ... ok
+test_pair_validation_rejects_invalid_provenance (test_sampling.SamplingTests.test_pair_validation_rejects_invalid_provenance) ... ok
+test_population_and_condition_errors (test_sampling.SamplingTests.test_population_and_condition_errors) ... ok
+test_reproducible_distinct_seeds_and_integer_levels (test_sampling.SamplingTests.test_reproducible_distinct_seeds_and_integer_levels) ... ok
+test_e2_exhaustive_identity_expectation_and_linear_variance (test_simulation.SimulationTests.test_e2_exhaustive_identity_expectation_and_linear_variance) ... ok
+test_e3_e6_historical_and_formal_denominators (test_simulation.SimulationTests.test_e3_e6_historical_and_formal_denominators) ... ok
+test_e7_stratified_base_and_shared_simulation_columns (test_simulation.SimulationTests.test_e7_stratified_base_and_shared_simulation_columns) ... ok
+test_constant_matching_indicators_have_undefined_kappa (test_step1.AgreementTests.test_constant_matching_indicators_have_undefined_kappa) ... ok
+test_non_degenerate_agreement (test_step1.AgreementTests.test_non_degenerate_agreement) ... ok
+test_sign_and_clean_relative_tolerance (test_step1.CompareTests.test_sign_and_clean_relative_tolerance) ... ok
+test_one_base_per_stratum_gives_point_interval (test_step1.IntervalTests.test_one_base_per_stratum_gives_point_interval) ... ok
+test_stratified_percentiles_from_seeded_draws (test_step1.IntervalTests.test_stratified_percentiles_from_seeded_draws) ... ok
+test_e5_shared_permutations_and_cyclic_sources (test_step1.VariantsTests.test_e5_shared_permutations_and_cyclic_sources) ... ok
+test_p2_structure_at_b30_m3 (test_step1.VariantsTests.test_p2_structure_at_b30_m3) ... ok
+test_changed_identity_rejects_resume (test_step2.EncodeCorpusTests.test_changed_identity_rejects_resume) ... ok
+test_corrupted_recorded_block_rejects_resume (test_step2.EncodeCorpusTests.test_corrupted_recorded_block_rejects_resume) ... ok
+test_resume_and_verify_float64_rows_in_input_order (test_step2.EncodeCorpusTests.test_resume_and_verify_float64_rows_in_input_order) ... ok
+test_calibration_includes_self_and_predicts_600 (test_step2.PredictionTests.test_calibration_includes_self_and_predicts_600) ... ok
+test_calibration_rejects_undefined_and_incomplete_classes (test_step2.PredictionTests.test_calibration_rejects_undefined_and_incomplete_classes) ... ok
+test_prediction_isolates_bases_and_preserves_output_contract (test_step2.PredictionTests.test_prediction_isolates_bases_and_preserves_output_contract) ... ok
+test_invalid_inputs (test_step2.ReplacementsTests.test_invalid_inputs) ... ok
+test_seeded_replay_and_class_counts (test_step2.ReplacementsTests.test_seeded_replay_and_class_counts) ... ok
+test_explicit_polluted_multisets (test_step2.ReversalsTests.test_explicit_polluted_multisets) ... ok
+test_tolerance_is_inclusive_and_a_rise_must_exceed_it (test_step2.ReversalsTests.test_tolerance_is_inclusive_and_a_rise_must_exceed_it) ... ok
+test_exact_draw_order_contiguous_classes_and_disjoint_splits (test_step2.WosSamplingTests.test_exact_draw_order_contiguous_classes_and_disjoint_splits) ... ok
+test_pool_filters_rows_before_applying_quota_and_keeps_y_distinct (test_step2.WosSamplingTests.test_pool_filters_rows_before_applying_quota_and_keeps_y_distinct) ... ok
+test_changed_calibration_file_is_rejected (test_step2_isolation.CalibrationFileTests.test_changed_calibration_file_is_rejected) ... ok
+test_predicts_without_the_validation_file (test_step2_isolation.CalibrationFileTests.test_predicts_without_the_validation_file) ... ok
+test_validation_file_is_never_opened (test_step2_isolation.CalibrationFileTests.test_validation_file_is_never_opened) ... ok
+test_rejects_wrong_shapes_and_nonfinite_values (test_step2_score.AbsoluteErrorsTests.test_rejects_wrong_shapes_and_nonfinite_values) ... ok
+test_sign_independent_errors_and_fixed_broadcast_in_percentage_points (test_step2_score.AbsoluteErrorsTests.test_sign_independent_errors_and_fixed_broadcast_in_percentage_points) ... ok
+test_pools_rates_and_bootstraps_whole_bases (test_step2_score.ErrorQuantilesTests.test_pools_rates_and_bootstraps_whole_bases) ... ok
+test_rejects_wrong_shapes_and_nonfinite_values (test_step2_score.ErrorQuantilesTests.test_rejects_wrong_shapes_and_nonfinite_values) ... ok
+test_exact_replay_counts_and_cyclic_sources (test_step2_score.FirstSourcesTests.test_exact_replay_counts_and_cyclic_sources) ... ok
+test_rejects_invalid_sizes_and_seed (test_step2_score.FirstSourcesTests.test_rejects_invalid_sizes_and_seed) ... ok
+test_all_rows_use_the_same_seeded_base_resample (test_step2_score.PrimaryTests.test_all_rows_use_the_same_seeded_base_resample) ... ok
+test_hand_calculated_means_and_excluding_qwen_flips_conclusion (test_step2_score.PrimaryTests.test_hand_calculated_means_and_excluding_qwen_flips_conclusion) ... ok
+test_negative_mean_needs_upper_endpoint_strictly_below_zero (test_step2_score.PrimaryTests.test_negative_mean_needs_upper_endpoint_strictly_below_zero) ... ok
+test_rejects_wrong_shapes_and_nonfinite_values (test_step2_score.PrimaryTests.test_rejects_wrong_shapes_and_nonfinite_values) ... ok
+test_percent_order_values_and_intervals_with_fixed_baseline (test_step2_score.RateDifferenceTests.test_percent_order_values_and_intervals_with_fixed_baseline) ... ok
+test_rejects_wrong_shapes_and_nonfinite_values (test_step2_score.RateDifferenceTests.test_rejects_wrong_shapes_and_nonfinite_values) ... ok
+test_e8_quota_counts_after_filtering (test_wos.WosTests.test_e8_quota_counts_after_filtering) ... ok
+test_ineligible_first_occurrence_blocks_later_cross_label_duplicate (test_wos.WosTests.test_ineligible_first_occurrence_blocks_later_cross_label_duplicate) ... ok
+test_modes_use_all_rows_and_break_ties_independently (test_wos.WosTests.test_modes_use_all_rows_and_break_ties_independently) ... ok
+test_normalization_first_occurrence_and_token_boundary (test_wos.WosTests.test_normalization_first_occurrence_and_token_boundary) ... ok
+
+----------------------------------------------------------------------
+Ran 89 tests in 2.070s
+
+OK
+UNITTEST_EXIT=0
+[exit_code=0]
+
+========================================================================
+PART C.4: Git history, immutability, ancestry, stage commits, and artifact audit
+========================================================================
+$ echo "=== Diff d71c9d7..4b44ed3 on step2_score, step2_predict, and their tests ===" && git diff d71c9d7..4b44ed3 -- diversity/followup/step2_score.py diversity/followup/step2_predict.py tests/test_step2_score.py tests/test_step2.py tests/test_step2_isolation.py | wc -l && echo "=== Commit chain f37d647^..4b44ed3 ===" && git log --oneline --decorate f37d647^..4b44ed3 && echo "=== Ancestry checks ===" && for pair in "f37d647:d71c9d7" "d71c9d7:b81fdf2" "b81fdf2:48285f6" "48285f6:07cf074" "07cf074:4b44ed3"; do a="${pair%%:*}"; b="${pair##*:}"; git merge-base --is-ancestor "$a" "$b" && echo "ANCESTOR_OK $a -> $b" || echo "ANCESTOR_FAIL $a -> $b"; done && echo "=== Stage directory last commits at 4b44ed3 ===" && for d in baseline wos-samples encoding predictions; do printf "%s: " "$d"; git log -1 --format="%H %s" 4b44ed3 -- "outputs/followup/step2/$d"; done && echo "=== All step2-wos commits (430ae64..4b44ed3) --stat ===" && git log --reverse --stat 430ae64..4b44ed3 && echo "=== History check for step2/results, *.npy, wos-fp32, WebOfScience ===" && git log --all --name-only --pretty=format: -- "outputs/followup/step2/results*" "*wos-fp32*" "*.npy" "*WebOfScience*" | sort -u | wc -l && echo "=== SHA256SUMS for encoding and predictions (validation.jsonl untouched) ===" && (cd outputs/followup/step2/encoding && shasum -a 256 -c SHA256SUMS) && (cd outputs/followup/step2/predictions && shasum -a 256 -c SHA256SUMS)
+=== Diff d71c9d7..4b44ed3 on step2_score, step2_predict, and their tests ===
+       0
+=== Commit chain f37d647^..4b44ed3 ===
+4b44ed3 (HEAD -> chore/verify-wos, step2-wos) docs(followup): mark step 2 predictions as frozen and scoring as pending
+07cf074 data(followup): freeze 1,500 WOS reversal predictions from calibration texts before scoring
+48285f6 docs(followup): document WOS encoding and scoring program checks before prediction
+b81fdf2 data(followup): record WOS encoding of 20,917 abstracts by four FP32 models from 7e37e37
+d71c9d7 feat(followup): add gated step 2 scoring and primary comparison with independent tests
+f37d647 (t3/036b1d1b) docs(followup): specify step 2 scoring outputs and test interfaces before any prediction
+=== Ancestry checks ===
+ANCESTOR_OK f37d647 -> d71c9d7
+ANCESTOR_OK d71c9d7 -> b81fdf2
+ANCESTOR_OK b81fdf2 -> 48285f6
+ANCESTOR_OK 48285f6 -> 07cf074
+ANCESTOR_OK 07cf074 -> 4b44ed3
+=== Stage directory last commits at 4b44ed3 ===
+baseline: 60133352598b0db30a23f527a15f9c066cfedf8b data(followup): fix the CLINC150 5x2 baseline reversal rates before drawing WOS bases
+wos-samples: 0ddcacdeed51baa9e785f21b6800c98f40cb7649 data(followup): freeze 100 WOS bases with calibration and validation splits, IDs only
+encoding: b81fdf272aa579dc021f2c19bf81f416c1bdf077 data(followup): record WOS encoding of 20,917 abstracts by four FP32 models from 7e37e37
+predictions: 07cf074b2f32572fc191ecd3602282099b14d1e0 data(followup): freeze 1,500 WOS reversal predictions from calibration texts before scoring
+=== All step2-wos commits (430ae64..4b44ed3) --stat ===
+commit e71d1fe8f0511eccd7ccbd807fa01d02722c2b1b
+Author: potatp-yen <EMAIL>
+Date:   Thu Dec 24 14:30:26 2026 +0800
+
+    docs(followup): fix step 2 execution details before any sampling
+
+ docs/followup/protocol.md | 55 ++++++++++++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 54 insertions(+), 1 deletion(-)
+
+commit 1d935dace03161561a892c35a32b29b33eeee0a7
+Author: potatp-yen <EMAIL>
+Date:   Thu Dec 24 14:40:29 2026 +0800
+
+    feat(followup): add step 2 baseline, WOS lists, encoding and isolated prediction with tests
+
+ .gitignore                          |  28 +++
+ diversity/followup/step2.py         | 469 ++++++++++++++++++++++++++++++++++++
+ diversity/followup/step2_predict.py | 191 +++++++++++++++
+ diversity/followup/wos_encode.py    | 294 ++++++++++++++++++++++
+ docs/followup/step2.md              |  76 ++++++
+ tests/test_step2.py                 | 302 +++++++++++++++++++++++
+ tests/test_step2_isolation.py       |  62 +++++
+ 7 files changed, 1422 insertions(+)
+
+commit 60133352598b0db30a23f527a15f9c066cfedf8b
+Author: potatp-yen <EMAIL>
+Date:   Thu Dec 24 14:43:20 2026 +0800
+
+    data(followup): fix the CLINC150 5x2 baseline reversal rates before drawing WOS bases
+
+ outputs/followup/step2/baseline/SHA256SUMS      |    5 +
+ outputs/followup/step2/baseline/baseline.csv    |   16 +
+ outputs/followup/step2/baseline/bases.jsonl     |  100 ++
+ outputs/followup/step2/baseline/replay.csv      |  301 +++++
+ outputs/followup/step2/baseline/run.json        |  108 ++
+ outputs/followup/step2/baseline/simulations.csv | 1501 +++++++++++++++++++++++
+ 6 files changed, 2031 insertions(+)
+
+commit 0ddcacdeed51baa9e785f21b6800c98f40cb7649
+Author: potatp-yen <EMAIL>
+Date:   Thu Dec 24 14:44:29 2026 +0800
+
+    data(followup): freeze 100 WOS bases with calibration and validation splits, IDs only
+
+ outputs/followup/step2/wos-samples/SHA256SUMS      |   3 +
+ .../followup/step2/wos-samples/calibration.jsonl   | 100 +++++++++++++++++++++
+ outputs/followup/step2/wos-samples/run.json        |  66 ++++++++++++++
+ .../followup/step2/wos-samples/validation.jsonl    | 100 +++++++++++++++++++++
+ 4 files changed, 269 insertions(+)
+
+commit 1b2b4b8e1f74f54c8a15a8158de0566150962195
+Author: potatp-yen <EMAIL>
+Date:   Thu Dec 24 14:44:30 2026 +0800
+
+    docs(followup): add step 2 baseline and list reproduction commands
+
+ docs/followup/step2.md | 32 +++++++++++++++++++++++++++++++-
+ 1 file changed, 31 insertions(+), 1 deletion(-)
+
+commit 7e37e372ec310316da7ae4197b261cbb9265d576
+Author: potatp-yen <EMAIL>
+Date:   Thu Dec 24 14:58:47 2026 +0800
+
+    docs(followup): record independent verification of the step 2 baseline, WOS lists and splits
+
+ README.md                                          |    4 +
+ docs/followup/README.md                            |    7 +-
+ docs/followup/step2.md                             |   23 +-
+ .../verification/step2-independent-raw.txt         |   56 +
+ docs/followup/verification/step2-raw.txt           | 1181 ++++++++++++++++++++
+ docs/followup/verification/step2.md                |   75 ++
+ docs/followup/verification/step2_independent.py    |  678 +++++++++++
+ 7 files changed, 2015 insertions(+), 9 deletions(-)
+
+commit f37d64740990d7ef610611641cb1a12824860e7c
+Author: potatp-yen <EMAIL>
+Date:   Thu Dec 24 15:13:36 2026 +0800
+
+    docs(followup): specify step 2 scoring outputs and test interfaces before any prediction
+
+ docs/followup/protocol.md | 27 +++++++++++++++++++++++++++
+ 1 file changed, 27 insertions(+)
+
+commit d71c9d783a85c7d35fa6b85cd05cce8140ea8e9e
+Author: potatp-yen <EMAIL>
+Date:   Thu Dec 24 15:19:39 2026 +0800
+
+    feat(followup): add gated step 2 scoring and primary comparison with independent tests
+
+ .gitignore                        |  14 +
+ diversity/followup/step2_score.py | 526 ++++++++++++++++++++++++++++++++++++++
+ docs/followup/step2.md            |  28 +-
+ tests/test_step2_score.py         | 251 ++++++++++++++++++
+ 4 files changed, 818 insertions(+), 1 deletion(-)
+
+commit b81fdf272aa579dc021f2c19bf81f416c1bdf077
+Author: potatp-yen <EMAIL>
+Date:   Thu Dec 24 16:50:28 2026 +0800
+
+    data(followup): record WOS encoding of 20,917 abstracts by four FP32 models from 7e37e37
+
+ outputs/followup/step2/encoding/SHA256SUMS  |     2 +
+ outputs/followup/step2/encoding/run.json    | 16062 ++++++++++++++++++++++++++
+ outputs/followup/step2/encoding/summary.csv |     5 +
+ 3 files changed, 16069 insertions(+)
+
+commit 48285f6a6de811579800ec3405b7f8d7862d15d7
+Author: potatp-yen <EMAIL>
+Date:   Thu Dec 24 16:50:57 2026 +0800
+
+    docs(followup): document WOS encoding and scoring program checks before prediction
+
+ README.md                                       |  2 +-
+ docs/followup/README.md                         |  2 +-
+ docs/followup/step2.md                          | 26 +++++++++---
+ docs/followup/verification/step2-encode-raw.txt | 53 +++++++++++++++++++++++++
+ docs/followup/verification/step2.md             | 36 ++++++++++++++---
+ 5 files changed, 106 insertions(+), 13 deletions(-)
+
+commit 07cf074b2f32572fc191ecd3602282099b14d1e0
+Author: potatp-yen <EMAIL>
+Date:   Thu Dec 24 16:56:00 2026 +0800
+
+    data(followup): freeze 1,500 WOS reversal predictions from calibration texts before scoring
+
+ outputs/followup/step2/predictions/SHA256SUMS      |    2 +
+ outputs/followup/step2/predictions/predictions.csv | 1501 ++++++++++++++++++++
+ outputs/followup/step2/predictions/run.json        |   76 +
+ 3 files changed, 1579 insertions(+)
+
+commit 4b44ed3ba5b104d71b835d1cabb0ba1e11adced1
+Author: potatp-yen <EMAIL>
+Date:   Thu Dec 24 16:56:17 2026 +0800
+
+    docs(followup): mark step 2 predictions as frozen and scoring as pending
+
+ README.md                           |  2 +-
+ docs/followup/README.md             |  2 +-
+ docs/followup/step2.md              |  7 ++++---
+ docs/followup/verification/step2.md | 12 ++++++++++--
+ 4 files changed, 16 insertions(+), 7 deletions(-)
+=== History check for step2/results, *.npy, wos-fp32, WebOfScience ===
+       0
+=== SHA256SUMS for encoding and predictions (validation.jsonl untouched) ===
+run.json: OK
+summary.csv: OK
+predictions.csv: OK
+run.json: OK
+[exit_code=0]
+
+========================================================================
+PART C.5: step2_score score without --confirmed refuses
+========================================================================
+$ .venv/bin/python -m diversity.followup.step2_score score
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "<WORK>/diversity/followup/step2_score.py", line 526, in <module>
+    main()
+  File "<WORK>/diversity/followup/step2_score.py", line 520, in main
+    score(arguments.confirmed)
+  File "<WORK>/diversity/followup/step2_score.py", line 445, in score
+    record, started = check_gates(confirmed), perf_counter()
+                      ^^^^^^^^^^^^^^^^^^^^^^
+  File "<WORK>/diversity/followup/step2_score.py", line 384, in check_gates
+    raise ValueError("Scoring needs --confirmed after the researcher has confirmed the predictions")
+ValueError: Scoring needs --confirmed after the researcher has confirmed the predictions
+[exit_code=1]
+
+========================================================================
+PART C.2 (AFTER): Final SHA-256 of 12 WOS cache files (after all checks)
+========================================================================
+$ shasum -a 256 <REPO>/data/followup/wos-fp32/{minilm,bge,qwen06b,qwen4b}/{run.json,row_ids.json,vectors.npy}
+dc9b79d91390276420e4dafdf2f04bf037d9216555fc6e4b6569d9a84f6008ab  <REPO>/data/followup/wos-fp32/minilm/run.json
+e25be8349304a718350b292a4e702b5e32d610195aaa58b0d5eb9536cac7bbd5  <REPO>/data/followup/wos-fp32/minilm/row_ids.json
+89970607aa36d7c1cc80c1dd1ae61b77dab1912010c605bd56a5d52828414d35  <REPO>/data/followup/wos-fp32/minilm/vectors.npy
+be396a6267d9b78b46658e6c1fd6cb797dbf6d3bcbabd87e0859efeeaff93ee4  <REPO>/data/followup/wos-fp32/bge/run.json
+e25be8349304a718350b292a4e702b5e32d610195aaa58b0d5eb9536cac7bbd5  <REPO>/data/followup/wos-fp32/bge/row_ids.json
+d393bd36bf07a56b95f4251ea66f5e6556df0a7d4917025b354d5a5f05de7b19  <REPO>/data/followup/wos-fp32/bge/vectors.npy
+c920f65ee11221d8ae0bed61a5b6d545677e495d6270e6b989464eb6518eac39  <REPO>/data/followup/wos-fp32/qwen06b/run.json
+e25be8349304a718350b292a4e702b5e32d610195aaa58b0d5eb9536cac7bbd5  <REPO>/data/followup/wos-fp32/qwen06b/row_ids.json
+8066337c0b9b151f4079fee23bf0a10edd8b3124c1294a9ffab790efd2e109a4  <REPO>/data/followup/wos-fp32/qwen06b/vectors.npy
+5a5d4a3f997a21c5a8853e4c3ef8fdeca7fa966577b819c35087ea3923eaeca2  <REPO>/data/followup/wos-fp32/qwen4b/run.json
+e25be8349304a718350b292a4e702b5e32d610195aaa58b0d5eb9536cac7bbd5  <REPO>/data/followup/wos-fp32/qwen4b/row_ids.json
+ea4d08c8100c95ac6d457f3988502796300f06b1e771fc5f1cbed427d1474f1d  <REPO>/data/followup/wos-fp32/qwen4b/vectors.npy
+[exit_code=0]
+

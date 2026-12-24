@@ -1,0 +1,53 @@
+START minilm 07:18:12
+Downloading https://data.mendeley.com/public-api/zip/9rw3vkcfy4/download/6
+Downloading https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/resolve/1110a243fdf4706b3f48f1d95db1a4f5529b4d41/tokenizer.json
+minilm: /content/wos/minilm, longest text 256 tokens
+  loaded in 3.7 s, dtypes {'parameters': {'torch.float32': 103}, 'buffers': {}, 'module_outputs': {'torch.float32': 114}, 'pooled': {'torch.float32': 1}}
+  100/654 blocks, 3 s
+  200/654 blocks, 7 s
+  300/654 blocks, 12 s
+  400/654 blocks, 16 s
+  500/654 blocks, 21 s
+  600/654 blocks, 27 s
+  complete and verified: (20917, 384), inference 26.3 s, sha256 89970607aa36d7c1cc80c1dd1ae61b77dab1912010c605bd56a5d52828414d35
+READY minilm 07:19:14
+START bge 07:19:14
+bge: /content/wos/bge, longest text 256 tokens
+  loaded in 4.3 s, dtypes {'parameters': {'torch.float32': 199}, 'buffers': {}, 'module_outputs': {'torch.float32': 216}, 'pooled': {'torch.float32': 1}}
+  100/654 blocks, 11 s
+  200/654 blocks, 26 s
+  300/654 blocks, 44 s
+  400/654 blocks, 64 s
+  500/654 blocks, 85 s
+  600/654 blocks, 106 s
+  complete and verified: (20917, 768), inference 114.6 s, sha256 d393bd36bf07a56b95f4251ea66f5e6556df0a7d4917025b354d5a5f05de7b19
+READY bge 07:21:34
+START qwen06b 07:21:34
+qwen06b: /content/wos/qwen06b, longest text 299 tokens
+/content/repo/.venv/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+  loaded in 9.8 s, dtypes {'parameters': {'torch.float32': 310}, 'buffers': {'torch.float32': 1}, 'module_outputs': {'torch.float32': 425}, 'pooled': {'torch.float32': 1}}
+  100/654 blocks, 63 s
+  200/654 blocks, 148 s
+  300/654 blocks, 246 s
+  400/654 blocks, 353 s
+  500/654 blocks, 465 s
+  600/654 blocks, 583 s
+  complete and verified: (20917, 1024), inference 647.2 s, sha256 8066337c0b9b151f4079fee23bf0a10edd8b3124c1294a9ffab790efd2e109a4
+READY qwen06b 07:32:56
+START qwen4b 07:32:56
+qwen4b: /content/wos/qwen4b, longest text 299 tokens
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:15<00:15, 15.22s/it]Fetching 2 files: 100%|██████████| 2/2 [00:22<00:00, 11.09s/it]Fetching 2 files: 100%|██████████| 2/2 [00:22<00:00, 11.09s/it]
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:01<00:01,  1.24s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:02<00:00,  1.01it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:02<00:00,  1.03s/it]
+/content/repo/.venv/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+  loaded in 33.1 s, dtypes {'parameters': {'torch.float32': 398}, 'buffers': {'torch.float32': 1}, 'module_outputs': {'torch.float32': 545}, 'pooled': {'torch.float32': 1}}
+  100/654 blocks, 419 s
+  200/654 blocks, 990 s
+  300/654 blocks, 1653 s
+  400/654 blocks, 2382 s
+  500/654 blocks, 3147 s
+  600/654 blocks, 3944 s
+  complete and verified: (20917, 2560), inference 4380.7 s, sha256 ea4d08c8100c95ac6d457f3988502796300f06b1e771fc5f1cbed427d1474f1d
+READY qwen4b 08:47:01
+ALL_DONE

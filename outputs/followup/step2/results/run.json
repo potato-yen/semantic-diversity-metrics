@@ -1,0 +1,161 @@
+{
+  "stage": "Step 2 WOS validation scores and the primary comparison",
+  "started_utc": "2026-12-24T09:15:47.043299+00:00",
+  "git_commit": "685e5ef0542aac17b448c670f24cbddc0009c743",
+  "command": "python -m diversity.followup.step2_score score --confirmed",
+  "seed": {
+    "wos_replacement": [
+      410000,
+      410299
+    ],
+    "clinc150_replacement": [
+      310000,
+      310299
+    ],
+    "interval": {
+      "wos": 480000,
+      "clinc150": 380000
+    }
+  },
+  "seed_note": "WOS base t and rate index j use default_rng(410000 + 3t + j) under the baseline replacement rule. The descriptive scores use the ordering of draw 0 only, with 310000 + 3t + j for CLINC150. Intervals resample bases with default_rng(480000) for WOS and default_rng(380000) for CLINC150, integers(0, 100, (10000, 1, 100)).",
+  "environment": {
+    "python": "3.12.13",
+    "platform": "macOS-27.3-arm64-arm-64bit",
+    "packages": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.10.0",
+      "sentence-transformers": "5.7.0",
+      "transformers": "4.57.6",
+      "torch": "2.15.0",
+      "matplotlib": "3.11.2"
+    },
+    "logical_cpus": 8
+  },
+  "confirmed": true,
+  "stage_commits": {
+    "baseline": "60133352598b0db30a23f527a15f9c066cfedf8b",
+    "wos-samples": "0ddcacdeed51baa9e785f21b6800c98f40cb7649",
+    "encoding": "b81fdf272aa579dc021f2c19bf81f416c1bdf077",
+    "predictions": "07cf074b2f32572fc191ecd3602282099b14d1e0"
+  },
+  "remote_branches": [
+    "origin/step2-wos"
+  ],
+  "input_sha256": {
+    "outputs/followup/step2/baseline/SHA256SUMS": "c984cd3f8daf6d991f17ff977f0d356c57dcaeb0cdc57ac8783bd08a6db3a881",
+    "outputs/followup/step2/baseline/baseline.csv": "5b7e36dcf2e3ebff0f36aa6db4cadf1bfc68c1a5ee51de48ed4eaf1986c1ea38",
+    "outputs/followup/step2/baseline/bases.jsonl": "a8e3aff959cba65d98b892dfad5785b7702f0ccb38c1b8dae79ead6528956a3a",
+    "outputs/followup/step2/baseline/replay.csv": "e851d5460f96faf81e8a09db7d7ddb70b7b1a153fe9902e0f9acd7defd990364",
+    "outputs/followup/step2/baseline/run.json": "4398f71368f1a3b4a1d01f3887b30a9d7b1022c22740f150c73380bbc09b815d",
+    "outputs/followup/step2/baseline/simulations.csv": "9bb0f8ceb24f942028d7daebbea257b3743a03c49243321f033e06b2345115f9",
+    "outputs/followup/step2/wos-samples/SHA256SUMS": "934ea5f104bff29d76066c027f0fcfc65d072a3148ac3d2e61f36f78fca69c79",
+    "outputs/followup/step2/wos-samples/calibration.jsonl": "06d216bbcd4a5a221e2ab2db0b106d10c1e91f62aa7a8c16287a53447faee021",
+    "outputs/followup/step2/wos-samples/run.json": "0840dbfd2209a3f90cd82122a75dfa92392c79470a600e20127fb66b473a9c58",
+    "outputs/followup/step2/wos-samples/validation.jsonl": "5f98f31fc91fcd2ddecb18695da8483bfbec1934defdf8104b3fd73f8b27c8de",
+    "outputs/followup/step2/encoding/SHA256SUMS": "87fcaf6642cd42a088509108a8bfa9be075d97bc8a3ccd4ddcc83b75fa28e398",
+    "outputs/followup/step2/encoding/run.json": "633cb1eb07724c38725b71533f0473be206a85bdd6f9a7de36412b0d6b2d651c",
+    "outputs/followup/step2/encoding/summary.csv": "d2febfbdcc9d0f08c8aae888fcc2d0a9e731cf7dcbe1eeea18b6f663c1b7059b",
+    "outputs/followup/step2/predictions/SHA256SUMS": "9b477685f73d6e31bfecdd602304800844f82c80e555e2b95bd283b6f4cf90ab",
+    "outputs/followup/step2/predictions/predictions.csv": "b3680b4f9969625e2b58922660033bc17c66b8c9f2d3034566eb10c49b3d0af4",
+    "outputs/followup/step2/predictions/run.json": "c32d99c810cedc311726f9130aec42858899345ca8ad7d397a41199febf9baec",
+    "uv.lock": "eb5983f3167bfecc7fe9eb749f4a5c77eba2f7b368830418793da0fd11133383"
+  },
+  "settings": {
+    "representations": [
+      "tfidf",
+      "minilm",
+      "bge",
+      "qwen",
+      "qwen4b"
+    ],
+    "percents": [
+      10,
+      30,
+      50
+    ],
+    "draws": 10000,
+    "sample_size": 600,
+    "error_unit": "percentage points",
+    "primary": "mean over bases of |formula - actual| - |fixed - actual|, equal cell weights",
+    "families": {
+      "none": [],
+      "tfidf": [
+        "tfidf"
+      ],
+      "minilm": [
+        "minilm"
+      ],
+      "bge": [
+        "bge"
+      ],
+      "qwen": [
+        "qwen",
+        "qwen4b"
+      ]
+    },
+    "kinds": [
+      "raw",
+      "centered"
+    ],
+    "metrics": [
+      "pairwise",
+      "nearest_neighbor",
+      "vendi",
+      "q2",
+      "qinf"
+    ],
+    "extra": [
+      "lambda_max",
+      "mean_norm2"
+    ],
+    "variants": {
+      "uniform": "m",
+      "3": 3,
+      "1": 1
+    },
+    "tfidf": {
+      "analyzer": "word",
+      "ngram_range": [
+        1,
+        1
+      ],
+      "lowercase": true,
+      "stop_words": null,
+      "norm": "l2",
+      "token_pattern": "(?u)\\b\\w\\w+\\b"
+    },
+    "centering": "subtract the full-corpus mean of unit rows, then L2",
+    "pair_atol": 1e-10,
+    "pair_rtol": 1e-08,
+    "gram_atol": 1e-10,
+    "eigenvalue_atol": 1e-10,
+    "interval": {
+      "draws": 10000,
+      "percentiles": [
+        2.5,
+        97.5
+      ],
+      "method": "linear"
+    }
+  },
+  "first_draw_max_identity_gap": 3.546425306200085e-16,
+  "table_rows": {
+    "errors": 1500,
+    "primary": 5,
+    "error_summary": 10,
+    "rate_difference": 20,
+    "p2": 600,
+    "e4": 180,
+    "direction": 10
+  },
+  "seconds": {
+    "check_stages": 0.35070641699712723,
+    "wos_simulations": 149.6802321249852,
+    "descriptive_scores": 1310.9814634170034,
+    "tables": 3.593646459048614,
+    "total": 1464.6060743340058
+  },
+  "peak_rss_bytes": 1828012032
+}

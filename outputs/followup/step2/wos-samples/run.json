@@ -1,0 +1,66 @@
+{
+  "stage": "Step 2 WOS bases split into validation and calibration texts",
+  "started_utc": "2026-12-24T06:43:21.469075+00:00",
+  "git_commit": "60133352598b0db30a23f527a15f9c066cfedf8b",
+  "command": "python -m diversity.followup.step2 sample",
+  "seed": {
+    "sampling": [
+      400000,
+      400099
+    ]
+  },
+  "seed_note": "Base t uses sampling.draw(pool, (5, 2, 70), 400000 + t) on the eligible rows in file order, with domains and Y sorted as integers. The first 60 drawn rows of each Y are validation texts and the last 10 are calibration texts.",
+  "environment": {
+    "python": "3.12.13",
+    "platform": "macOS-27.3-arm64-arm-64bit",
+    "packages": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.10.0",
+      "sentence-transformers": "5.7.0",
+      "transformers": "4.57.6",
+      "torch": "2.15.0",
+      "matplotlib": "3.11.2"
+    },
+    "logical_cpus": 8
+  },
+  "baseline_commit": "60133352598b0db30a23f527a15f9c066cfedf8b",
+  "source": {
+    "doi": "10.17632/9rw3vkcfy4.6",
+    "paper_doi": "10.1109/ICMLA.2017.0-134",
+    "licence": "CC BY 4.0 in the licence field, MIT-style terms in the description",
+    "archive_url": "https://data.mendeley.com/public-api/zip/9rw3vkcfy4/download/6",
+    "tokenizer_url": "https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/resolve/1110a243fdf4706b3f48f1d95db1a4f5529b4d41/tokenizer.json"
+  },
+  "input_sha256": {
+    "outputs/followup/E8/SHA256SUMS": "3c56e940d7c50bf7b4e382e3893f420cde54fb2bfd7f38d4602ecab1b79664f7",
+    "outputs/followup/E8/rows.csv": "6733546bb7944ea9c69a759f646fba8f1360e4f77b8db67bb42ca74aeca12db3",
+    "outputs/followup/step2/baseline/SHA256SUMS": "c984cd3f8daf6d991f17ff977f0d356c57dcaeb0cdc57ac8783bd08a6db3a881",
+    "outputs/followup/step2/baseline/baseline.csv": "5b7e36dcf2e3ebff0f36aa6db4cadf1bfc68c1a5ee51de48ed4eaf1986c1ea38",
+    "outputs/followup/step2/baseline/bases.jsonl": "a8e3aff959cba65d98b892dfad5785b7702f0ccb38c1b8dae79ead6528956a3a",
+    "outputs/followup/step2/baseline/replay.csv": "e851d5460f96faf81e8a09db7d7ddb70b7b1a153fe9902e0f9acd7defd990364",
+    "outputs/followup/step2/baseline/run.json": "4398f71368f1a3b4a1d01f3887b30a9d7b1022c22740f150c73380bbc09b815d",
+    "outputs/followup/step2/baseline/simulations.csv": "9bb0f8ceb24f942028d7daebbea257b3743a03c49243321f033e06b2345115f9",
+    "uv.lock": "eb5983f3167bfecc7fe9eb749f4a5c77eba2f7b368830418793da0fd11133383"
+  },
+  "settings": {
+    "condition": [
+      5,
+      2,
+      70
+    ],
+    "bases": 100,
+    "validation_per_class": 60,
+    "calibration_per_class": 10,
+    "population": "eligible E8 rows in file order",
+    "population_rows": 20917,
+    "subdomain": "Y, with the YL1 mode as its domain",
+    "qualifying_subdomains": 95,
+    "id": "wos- and the five-digit zero-based row",
+    "length": "MiniLM tokens with special tokens",
+    "max_tokens": 256
+  },
+  "seconds": 0.27295920898905024,
+  "peak_rss_bytes": 192741376
+}

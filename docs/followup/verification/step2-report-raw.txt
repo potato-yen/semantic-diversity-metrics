@@ -1,0 +1,145 @@
+STEP2_SOURCE_ROOT is the local read-only source checkout. Run from the review worktree.
+$ uv sync --locked --offline
+Resolved 63 packages in 17ms
+Checked 42 packages in 11ms
+$ uv --version
+uv 0.14.0 (5fa93ac02 2026-12-17 aarch64-apple-darwin)
+$ git rev-parse HEAD step2-wos
+94fae9f7ab4c66ccd580cdd14678a27221442096
+94fae9f7ab4c66ccd580cdd14678a27221442096
+$ git diff --name-status 5a8ec69 HEAD
+M	.gitignore
+M	README.md
+A	diversity/followup/step2_figures.py
+M	docs/followup/README.md
+M	docs/followup/step2.md
+A	docs/followup/verification/step2-scoring-raw.txt
+M	docs/followup/verification/step2.md
+A	docs/followup/verification/step2_scoring_independent.py
+A	outputs/followup/step2/figures/SHA256SUMS
+A	outputs/followup/step2/figures/direction.pdf
+A	outputs/followup/step2/figures/direction.png
+A	outputs/followup/step2/figures/p2_concentration.pdf
+A	outputs/followup/step2/figures/p2_concentration.png
+A	outputs/followup/step2/figures/run.json
+$ git diff --exit-code 5a8ec69 HEAD -- outputs/followup/step2/{results,predictions,baseline,wos-samples,encoding} tests
+Exit 0, no diff.
+$ git diff --exit-code 5a8ec69 HEAD -- diversity ':!diversity/followup/step2_figures.py'
+Exit 0, no diff.
+$ git merge-base --is-ancestor 07cf074 5a8ec69
+Exit 0, prediction commit precedes the scoring output.
+$ VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .venv/bin/python -u docs/followup/verification/step2_report_check.py --worktree . --repo "$STEP2_SOURCE_ROOT"
+Python 3.12.13, Darwin 27.3.0 arm64, NumPy 2.5.5, scikit-learn 1.10.0; CPU only
+OK published predictions: claimed 1500; computed 1500
+OK primary / exclude none: claimed 15 -7.84 [-8.04, -7.64]; computed 15 -7.84 [-8.04, -7.64]
+OK main README mean improvement and 95% endpoints: claimed 7.84 [7.64, 8.04]; computed 7.84 [7.64, 8.04]
+OK post hoc WOS bases with a negative difference, out of 100: claimed 100; computed 100
+Post hoc per-base difference range in pp: -9.847896 to -5.717687
+OK primary / exclude tfidf: claimed 12 -8.93 [-9.12, -8.74]; computed 12 -8.93 [-9.12, -8.74]
+OK primary / exclude minilm: claimed 12 -7.43 [-7.58, -7.27]; computed 12 -7.43 [-7.58, -7.27]
+OK primary / exclude bge: claimed 12 -8.99 [-9.23, -8.75]; computed 12 -8.99 [-9.23, -8.75]
+OK primary / exclude qwen: claimed 9 -5.41 [-5.71, -5.13]; computed 9 -5.41 [-5.71, -5.13]
+Reversal/error columns: WOS % by rate | fixed % by rate | both median AE pp | mean bias pp
+OK tfidf: claimed 25.1/12.2/6.6 29.9/18.0/11.9 1.58 5.18 -0.55; computed 25.1/12.2/6.6 29.9/18.0/11.9 1.58 5.18 -0.55
+OK minilm: claimed 34.9/25.0/19.3 42.3/36.9/33.4 1.37 10.93 -0.07; computed 34.9/25.0/19.3 42.3/36.9/33.4 1.37 10.93 -0.07
+OK bge: claimed 43.8/39.4/36.4 46.3/43.6/41.8 0.70 4.12 -0.26; computed 43.8/39.4/36.4 46.3/43.6/41.8 0.70 4.12 -0.26
+OK qwen: claimed 39.1/31.5/26.6 46.8/44.5/43.0 0.97 13.09 -0.03; computed 39.1/31.5/26.6 46.8/44.5/43.0 0.97 13.09 -0.03
+OK qwen4b: claimed 39.3/31.8/27.1 47.5/45.5/44.3 1.17 13.79 -0.16; computed 39.3/31.8/27.1 47.5/45.5/44.3 1.17 13.79 -0.16
+OK grouped error denominator: 100 bases x 3 rates: claimed 300; computed 300
+OK mean underestimation across representations, pp: claimed 0.03–0.55; computed 0.03–0.55
+OK followup README WOS reversal range, %: claimed 6.6–43.8; computed 6.6–43.8
+OK WOS means lower than fixed baseline, of 15: claimed 15; computed 15
+OK figure P2 gap wos tfidf: claimed 0.379; computed 0.379
+OK figure P2 gap wos minilm: claimed 0.236; computed 0.236
+OK figure P2 gap wos bge: claimed 0.118; computed 0.118
+OK figure P2 gap wos qwen: claimed 0.221; computed 0.221
+OK figure P2 gap wos qwen4b: claimed 0.215; computed 0.215
+OK P2 NN mean gap range wos 1 source(s) 10%: claimed 0.019–0.064; computed 0.019–0.064
+OK P2 NN mean gap range wos 1 source(s) 30%: claimed 0.067–0.219; computed 0.067–0.219
+OK P2 NN mean gap range wos 1 source(s) 50%: claimed 0.118–0.379; computed 0.118–0.379
+OK P2 NN mean gap range wos 3 source(s) 10%: claimed 0.012–0.038; computed 0.012–0.038
+OK P2 NN mean gap range wos 3 source(s) 30%: claimed 0.059–0.193; computed 0.059–0.193
+OK P2 NN mean gap range wos 3 source(s) 50%: claimed 0.110–0.353; computed 0.110–0.353
+OK P2 higher wos nearest_neighbor (of 3,000): claimed 3000 (100.0%); computed 3000 (100.0%)
+OK P2 higher wos pairwise (of 3,000): claimed 563 (18.8%); computed 563 (18.8%)
+OK P2 higher wos qinf (of 3,000): claimed 556 (18.5%); computed 556 (18.5%)
+OK P2 higher wos q2 (of 3,000): claimed 221 (7.4%); computed 221 (7.4%)
+OK P2 higher wos vendi (of 3,000): claimed 2 (0.1%); computed 2 (0.1%)
+OK direction wos tfidf (% with interval, then ratio): claimed 96.0 [93.7, 98.0] 0.936; computed 96.0 [93.7, 98.0] 0.936
+OK direction wos minilm (% with interval, then ratio): claimed 78.3 [73.7, 83.0] 0.669; computed 78.3 [73.7, 83.0] 0.669
+OK direction wos bge (% with interval, then ratio): claimed 99.7 [99.0, 100.0] 0.998; computed 99.7 [99.0, 100.0] 0.998
+OK direction wos qwen (% with interval, then ratio): claimed 97.7 [96.0, 99.0] 0.988; computed 97.7 [96.0, 99.0] 0.988
+OK direction wos qwen4b (% with interval, then ratio): claimed 97.7 [95.7, 99.3] 0.994; computed 97.7 [95.7, 99.3] 0.994
+OK centering wos raw pairwise range % (300 comparisons per representation): claimed 16.3–40.0; computed 16.3–40.0
+OK centering wos centered pairwise range % (300 comparisons per representation): claimed 0.0–23.3; computed 0.0–23.3
+OK figure P2 gap clinc150 tfidf: claimed 0.199; computed 0.199
+OK figure P2 gap clinc150 minilm: claimed 0.110; computed 0.110
+OK figure P2 gap clinc150 bge: claimed 0.060; computed 0.060
+OK figure P2 gap clinc150 qwen: claimed 0.066; computed 0.066
+OK figure P2 gap clinc150 qwen4b: claimed 0.062; computed 0.062
+OK P2 NN mean gap range clinc150 1 source(s) 10%: claimed 0.009–0.030; computed 0.009–0.030
+OK P2 NN mean gap range clinc150 1 source(s) 30%: claimed 0.032–0.108; computed 0.032–0.108
+OK P2 NN mean gap range clinc150 1 source(s) 50%: claimed 0.060–0.199; computed 0.060–0.199
+OK P2 NN mean gap range clinc150 3 source(s) 10%: claimed 0.005–0.018; computed 0.005–0.018
+OK P2 NN mean gap range clinc150 3 source(s) 30%: claimed 0.029–0.095; computed 0.029–0.095
+OK P2 NN mean gap range clinc150 3 source(s) 50%: claimed 0.056–0.185; computed 0.056–0.185
+OK P2 higher clinc150 nearest_neighbor (of 3,000): claimed 3000 (100.0%); computed 3000 (100.0%)
+OK P2 higher clinc150 pairwise (of 3,000): claimed 904 (30.1%); computed 904 (30.1%)
+OK P2 higher clinc150 qinf (of 3,000): claimed 920 (30.7%); computed 920 (30.7%)
+OK P2 higher clinc150 q2 (of 3,000): claimed 615 (20.5%); computed 615 (20.5%)
+OK P2 higher clinc150 vendi (of 3,000): claimed 45 (1.5%); computed 45 (1.5%)
+OK direction clinc150 tfidf (% with interval, then ratio): claimed 86.3 [82.0, 90.3] 0.827; computed 86.3 [82.0, 90.3] 0.827
+OK direction clinc150 minilm (% with interval, then ratio): claimed 89.0 [85.3, 92.3] 0.896; computed 89.0 [85.3, 92.3] 0.896
+OK direction clinc150 bge (% with interval, then ratio): claimed 97.7 [96.0, 99.0] 0.994; computed 97.7 [96.0, 99.0] 0.994
+OK direction clinc150 qwen (% with interval, then ratio): claimed 98.7 [97.3, 99.7] 0.990; computed 98.7 [97.3, 99.7] 0.990
+OK direction clinc150 qwen4b (% with interval, then ratio): claimed 97.3 [95.0, 99.0] 0.982; computed 97.3 [95.0, 99.0] 0.982
+OK centering clinc150 raw pairwise range % (300 comparisons per representation): claimed 23.0–47.0; computed 23.0–47.0
+OK centering clinc150 centered pairwise range % (300 comparisons per representation): claimed 10.3–30.3; computed 10.3–30.3
+OK centering CLINC150 TF-IDF q=inf raw to centered: claimed 29.3–30.7; computed 29.3–30.7
+OK followup README agreement range %: claimed 78.3–99.7; computed 78.3–99.7
+OK scatter total points / above 0.98: claimed 10 / 6; computed 10 / 6
+CLINC150 TF-IDF/MiniLM interval overlap in %: 85.333333 to 90.333333
+OK encoding minilm (dim, max tokens, seconds, rows/s, peak GiB): claimed 384 256 26.3 795.98 0.12; computed 384 256 26.3 795.98 0.12
+Encoding minilm: 20917 rows, 1 recorded session, peak 0.119822978973 GiB (CSV already rounded to 0.12).
+OK encoding bge (dim, max tokens, seconds, rows/s, peak GiB): claimed 768 256 114.6 182.46 0.48; computed 768 256 114.6 182.46 0.48
+Encoding bge: 20917 rows, 1 recorded session, peak 0.475367546082 GiB (CSV already rounded to 0.475).
+OK encoding qwen06b (dim, max tokens, seconds, rows/s, peak GiB): claimed 1024 299 647.2 32.32 2.34; computed 1024 299 647.2 32.32 2.34
+Encoding qwen06b: 20917 rows, 1 recorded session, peak 2.341762542725 GiB (CSV already rounded to 2.342).
+OK encoding qwen4b (dim, max tokens, seconds, rows/s, peak GiB): claimed 2560 299 4380.7 4.77 15.44; computed 2560 299 4380.7 4.77 15.44
+Encoding qwen4b: 20917 rows, 1 recorded session, peak 15.440914630890 GiB (CSV already rounded to 15.441).
+OK main README E6 historical median abs errors in pp: claimed 0.7 / 0.7; computed 0.7 / 0.7
+E6 medians in pp: 0.662127472 / 0.719406780
+Step 1 raw NN n=300, 10%, three sources identical-to-uniform cells: 500; retained comparisons: 5500; higher: 5500
+Figure recorded input matches outputs/followup/step2/results/direction.csv: 9c47615861b81f14dc1c3f2a92c0358f1bfb834776026de3cf3b207b04229798
+Figure recorded input matches outputs/followup/step2/results/p2.csv: af81506f849a3c5f04725537efa2b35a451597ec3339581500fab4b9a3def42d
+Figure SHA256SUMS matches all five files. Generator commit 1c1ded1b553d3915c63a233327594e64c1cbb4fd.
+OK WOS validation positions / distinct IDs: claimed 60000 / 17355; computed 60000 / 17355
+OK WOS base pairs sharing at least one article: claimed 72%; computed 72%
+Overlap numerator and denominator: 3579/4950 = 72.303030303%
+OK calibration/validation per WOS base: claimed 100 / 600; computed 100 / 600
+Synthetic trials: 20000, nested ties 13745, strict 6255, counterexamples 0. Without nesting found 5797 reversals.
+Non-nesting cosine example: R=A,B,C,D; uniform extras A,D; concentrated extras B,B; NN_u=0.333333333 NN_c=0.166666667
+wos: 300 full replacement-stream hashes match. Draw 0 verified same retained positions, equal totals/class counts, strict source inclusion and 10(m-k) lost sources.
+clinc150: 300 full replacement-stream hashes match. Draw 0 verified same retained positions, equal totals/class counts, strict source inclusion and 10(m-k) lost sources.
+Lost sources by 10/30/50%: k=3 yields 30/150/270, k=1 yields 50/170/290.
+OK WOS eligible population / conflicting rows excluded: claimed 20917 / 170; computed 20917 / 170
+WOS vector equality tfidf: 1 pairs across union, 1 in at least one base; ID pairs/base counts {('wos-17676', 'wos-17677'): 1}
+NN wos tfidf: 600 cells, minimum #delta>1e-12 = 30, max published gap residual 2.359e-16, max direct-score residual 1.110e-16, delta<=1e-12 counts by (rate, variant) {(10, '3'): np.int64(0), (10, '1'): np.int64(0), (30, '3'): np.int64(0), (30, '1'): np.int64(0), (50, '3'): np.int64(2), (50, '1'): np.int64(2)}
+WOS vector equality minilm: 1 pairs across union, 1 in at least one base; ID pairs/base counts {('wos-17676', 'wos-17677'): 1}
+NN wos minilm: 600 cells, minimum #delta>1e-12 = 30, max published gap residual 2.220e-16, max direct-score residual 0.000e+00, delta<=1e-12 counts by (rate, variant) {(10, '3'): np.int64(0), (10, '1'): np.int64(0), (30, '3'): np.int64(0), (30, '1'): np.int64(0), (50, '3'): np.int64(2), (50, '1'): np.int64(2)}
+WOS vector equality bge: 1 pairs across union, 1 in at least one base; ID pairs/base counts {('wos-17676', 'wos-17677'): 1}
+NN wos bge: 600 cells, minimum #delta>1e-12 = 30, max published gap residual 2.914e-16, max direct-score residual 1.621e-16, delta<=1e-12 counts by (rate, variant) {(10, '3'): np.int64(0), (10, '1'): np.int64(0), (30, '3'): np.int64(0), (30, '1'): np.int64(0), (50, '3'): np.int64(2), (50, '1'): np.int64(2)}
+WOS vector equality qwen: 0 pairs across union, 0 in at least one base; ID pairs/base counts {}
+NN wos qwen: 600 cells, minimum #delta>1e-12 = 30, max published gap residual 3.331e-16, max direct-score residual 2.010e-16, delta<=1e-12 counts by (rate, variant) {(10, '3'): np.int64(0), (10, '1'): np.int64(0), (30, '3'): np.int64(0), (30, '1'): np.int64(0), (50, '3'): np.int64(0), (50, '1'): np.int64(0)}
+WOS vector equality qwen4b: 0 pairs across union, 0 in at least one base; ID pairs/base counts {}
+NN wos qwen4b: 600 cells, minimum #delta>1e-12 = 30, max published gap residual 4.996e-16, max direct-score residual 3.675e-16, delta<=1e-12 counts by (rate, variant) {(10, '3'): np.int64(0), (10, '1'): np.int64(0), (30, '3'): np.int64(0), (30, '1'): np.int64(0), (50, '3'): np.int64(0), (50, '1'): np.int64(0)}
+NN clinc150 tfidf: 600 cells, minimum #delta>1e-12 = 27, max published gap residual 1.145e-16, max direct-score residual 8.327e-17, delta<=1e-12 counts by (rate, variant) {(10, '3'): np.int64(47), (10, '1'): np.int64(74), (30, '3'): np.int64(131), (30, '1'): np.int64(152), (50, '3'): np.int64(178), (50, '1'): np.int64(193)}
+NN clinc150 minilm: 600 cells, minimum #delta>1e-12 = 30, max published gap residual 1.943e-16, max direct-score residual 0.000e+00, delta<=1e-12 counts by (rate, variant) {(10, '3'): np.int64(0), (10, '1'): np.int64(0), (30, '3'): np.int64(0), (30, '1'): np.int64(0), (50, '3'): np.int64(1), (50, '1'): np.int64(1)}
+NN clinc150 bge: 600 cells, minimum #delta>1e-12 = 30, max published gap residual 2.776e-16, max direct-score residual 1.484e-16, delta<=1e-12 counts by (rate, variant) {(10, '3'): np.int64(0), (10, '1'): np.int64(0), (30, '3'): np.int64(0), (30, '1'): np.int64(0), (50, '3'): np.int64(1), (50, '1'): np.int64(1)}
+NN clinc150 qwen: 600 cells, minimum #delta>1e-12 = 30, max published gap residual 3.192e-16, max direct-score residual 2.235e-16, delta<=1e-12 counts by (rate, variant) {(10, '3'): np.int64(0), (10, '1'): np.int64(0), (30, '3'): np.int64(0), (30, '1'): np.int64(0), (50, '3'): np.int64(0), (50, '1'): np.int64(0)}
+NN clinc150 qwen4b: 600 cells, minimum #delta>1e-12 = 30, max published gap residual 4.788e-16, max direct-score residual 3.889e-16, delta<=1e-12 counts by (rate, variant) {(10, '3'): np.int64(0), (10, '1'): np.int64(0), (30, '3'): np.int64(0), (30, '1'): np.int64(0), (50, '3'): np.int64(0), (50, '1'): np.int64(0)}
+OK raw P2 cells checked / min strictly positive lost sources: claimed 6000 / >=27; computed 6000 / >=27
+All cells: minimum positive count 27, minimum gap 0.00320860240293, max abs sum(delta)/600 minus published gap 4.996e-16, max same residual using direct multiset scores 2.220e-16, largest computed exact-copy distance 1.887e-15
+OK distinct WOS ID pairs co-occurring and identical in TF-IDF, MiniLM, and BGE: claimed 1; computed 1
+Peak RSS bytes: 1407975424
+Exit 0.

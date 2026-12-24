@@ -1,0 +1,56 @@
+Step 2 independent CPU verification (Python 3.12.13, NumPy 2.5.5)
+Counts use weighted unit-vector norms; draw zero also checks direct pair distances and the identity.
+A computed 25/100 CLINC150 bases
+A computed 50/100 CLINC150 bases
+A computed 75/100 CLINC150 bases
+A computed 100/100 CLINC150 bases
+A independent compute 93.39 s
+B/C independent compute 17.00 s
+Independent text-free snapshot saved before comparison, SHA-256 6f19b6fac96eedf1ab5c393b4aee17acb9caa43f64bb91eb26ab9d8164e212a8
+A mean tfidf  10% independent=0.29870000000000002 published=0.2987 delta=+0 up/tie/down=298700/12/701288
+A mean tfidf  30% independent=0.17992999999999998 published=0.17993 delta=-2.78e-17 up/tie/down=179930/5/820065
+A mean tfidf  50% independent=0.118899 published=0.118899 delta=+0 up/tie/down=118899/3/881098
+A mean minilm 10% independent=0.42347499999999999 published=0.423475 delta=+0 up/tie/down=423475/9/576516
+A mean minilm 30% independent=0.368842 published=0.368842 delta=+0 up/tie/down=368842/4/631154
+A mean minilm 50% independent=0.33425699999999997 published=0.334257 delta=-5.55e-17 up/tie/down=334257/2/665741
+A mean bge    10% independent=0.46328800000000003 published=0.463288 delta=+5.55e-17 up/tie/down=463288/11/536701
+A mean bge    30% independent=0.43607999999999997 published=0.43608 delta=-5.55e-17 up/tie/down=436080/2/563918
+A mean bge    50% independent=0.418242 published=0.418242 delta=+0 up/tie/down=418242/3/581755
+A mean qwen   10% independent=0.468163 published=0.468163 delta=+0 up/tie/down=468163/4/531833
+A mean qwen   30% independent=0.44528999999999996 published=0.44529 delta=-5.55e-17 up/tie/down=445290/1/554709
+A mean qwen   50% independent=0.430448 published=0.430448 delta=+0 up/tie/down=430448/2/569550
+A mean qwen4b 10% independent=0.47503999999999996 published=0.47504 delta=-5.55e-17 up/tie/down=475040/1/524959
+A mean qwen4b 30% independent=0.45526299999999997 published=0.455263 delta=+0 up/tie/down=455263/5/544732
+A mean qwen4b 50% independent=0.44321899999999997 published=0.443219 delta=+0 up/tie/down=443219/2/556779
+A 100 bases, 300 array hashes, 1500 cells, 15000000 draws, 15 means
+A nearest boundary gap=3.6069532284992594e-11 t=51 qwen 10% draw=3735 drop=-5.5256981212892242e-09 tol=5.5617676535742168e-09
+A draw zero max direct/identity gap=3.2341750805242597e-16, direct/norm gap=5.5511151231257827e-16
+A clean score rounding differences=0/1500, max absolute gap=0
+A baseline PASS (0 discrepancies)
+B rows=46985, subdomains=134, qualifying=95, qualifying by YL1=[(0, 15), (1, 14), (2, 19), (3, 9), (4, 11), (5, 18), (6, 9)], independent totals={'duplicate': 0, 'label_conflict': 170, 'too_long': 26027, 'eligible': 20917}
+B WOS population PASS (0 discrepancies)
+C bases=100 validation/calibration entries=60000/10000, max listed tokens=256
+C actual seed ranges 300000-300099, 310000-310299, 400000-400099; WOS splits share each base seed
+C WOS lists and splits PASS (0 discrepancies)
+D overlap -> t=0 split overlap
+D swapped class -> t=0 split class order
+D wrong seed -> t=0 seed/index
+D over-length source row -> t=0 validation eligibility or metadata, t=0 validation token limit
+D altered count -> down expected=6847 actual=6848
+D five in-memory mutations PASS (0 discrepancies)
+E cache digest checks=24 (cache files and named source inputs)
+E commit e71d1fe paths=1
+E commit 1d935da paths=7
+E commit 6013335 paths=6
+E commit 0ddcacd paths=4
+E git order e71d1fe -> 1d935da -> 6013335 -> 0ddcacd
+E baseline manifest entries=5
+E baseline input hashes=5
+E wos-samples manifest entries=3
+E wos-samples input hashes=9
+E E8 manifest entries=5
+E E8 input hashes=3
+E linked baseline=6013335; 8 baseline cache references and 4 E8 zip-member digests checked
+E git content scope: artifact schemas/replay and git paths/blob identities; source/test blobs unread
+E provenance (source/test content inspection excluded) PASS (0 discrepancies)
+Total runtime 112.94 s

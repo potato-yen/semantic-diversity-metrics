@@ -1,0 +1,1181 @@
+# Step 2 Independent Documentation-Only Reproduction Raw Log
+# Placeholders:
+#   <REPO>        = read-only original repository
+#   <WORK_VERIFY> = fresh mktemp -d directory for Step 1 (verification) and Step 6 (tracked-files check)
+#   <WORK>        = fresh mktemp -d directory for Step 2 (verbatim replay) and Step 3 (run.json comparison)
+#   <WORK_GATE_A> = fresh mktemp -d directory for Step 5(a) (gate at commit 1d935da)
+#   <WORK_GATE_B> = fresh mktemp -d directory for Step 5(b) (gate at branch tip 1b2b4b8)
+#   <USER>        = local username sanitized from directory listings
+# Note: git clone progress carriage-return redraw lines are omitted; final summary lines are preserved verbatim.
+
+## Environment
+
+$ uname -smr
+Darwin 27.3.0 arm64
+[exit_code: 0]
+
+$ sw_vers
+ProductName:		macOS
+ProductVersion:		27.3
+BuildVersion:		26C62
+[exit_code: 0]
+
+$ sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize
+Apple M1
+8
+17179869184
+[exit_code: 0]
+
+$ git --version
+git version 2.98.0
+[exit_code: 0]
+
+$ uv --version
+uv 0.14.0 (5fa93ac02 2026-12-17 aarch64-apple-darwin)
+[exit_code: 0]
+
+$ python3 --version
+Python 3.14.11
+[exit_code: 0]
+
+# Virtual environment created by `uv sync --locked`:
+$ python --version
+Python 3.12.13
+[exit_code: 0]
+
+$ python -c "import numpy; print('numpy', numpy.__version__)"
+numpy 2.5.5
+[exit_code: 0]
+
+## Step 4 (Before): SHA-256 of the 12 CLINC150 FP32 Cache Files
+
+$ REPO=<REPO>
+$ find "$REPO/data/followup/clinc150-fp32" -maxdepth 2 -type f \( -name 'run.json' -o -name 'row_ids.json' -o -name 'vectors.npy' \) | sort | xargs shasum -a 256
+e98df3d93cc028a6101a6785d461bd89bbce6e71fedf50b15ab1e338e11f386d  <REPO>/data/followup/clinc150-fp32/bge/row_ids.json
+b724b8c6d9a7fc70bc119e5195b4187776992effee5aa0a6f52395cb2b3f2738  <REPO>/data/followup/clinc150-fp32/bge/run.json
+7a87857068309e55e60eacc5278fec80817d2c56e62fb10a44e1e9f0c971fcdd  <REPO>/data/followup/clinc150-fp32/bge/vectors.npy
+e98df3d93cc028a6101a6785d461bd89bbce6e71fedf50b15ab1e338e11f386d  <REPO>/data/followup/clinc150-fp32/minilm/row_ids.json
+7907578fae6fe1cd38ad87ecdf2bb94bbba2729459d04765851f8f4bdb8dabce  <REPO>/data/followup/clinc150-fp32/minilm/run.json
+fbb26b2107e82410c970b9f3d643e84ee744bf99cddc4ee7fad30a922391792e  <REPO>/data/followup/clinc150-fp32/minilm/vectors.npy
+e98df3d93cc028a6101a6785d461bd89bbce6e71fedf50b15ab1e338e11f386d  <REPO>/data/followup/clinc150-fp32/qwen06b/row_ids.json
+ffe2f77decfaedb2ef348c8e9886b2e178f558a0712e14c518bcf54f6a40fec8  <REPO>/data/followup/clinc150-fp32/qwen06b/run.json
+d5e249eb5c5117a9e884c9d9b279876b4ffc311d23a0fc7e882b5abf33574204  <REPO>/data/followup/clinc150-fp32/qwen06b/vectors.npy
+e98df3d93cc028a6101a6785d461bd89bbce6e71fedf50b15ab1e338e11f386d  <REPO>/data/followup/clinc150-fp32/qwen4b/row_ids.json
+be43d081a25ba158b74f60646517dd5e5c067dc5bca3759ca48c850cfe308dc6  <REPO>/data/followup/clinc150-fp32/qwen4b/run.json
+50de840ef69f19cad013659e2a277811ad87c612cd5ffb13d7bc75cb198e679d  <REPO>/data/followup/clinc150-fp32/qwen4b/vectors.npy
+[exit_code: 0]
+
+## Step 1: Fresh Clone (No Vector Cache), SHA256SUMS, Section 「核對」, and Full Test Suite
+
+$ REPO=<REPO>
+$ WORK1=$(mktemp -d)
+$ git clone --no-local --branch step2-wos "$REPO" "$WORK1/repo"
+$ cd "$WORK1/repo"
+$ git rev-parse HEAD
+$ echo "=== CHECK SHA256SUMS ==="
+$ for f in $(find outputs -name SHA256SUMS | sort); do
+  echo "--- $f ---"
+  (cd "$(dirname "$f")" && shasum -a 256 -c SHA256SUMS)
+  echo "EXIT=$?"
+done
+$ echo "=== UV SYNC ==="
+$ uv sync --locked
+$ echo "UV_SYNC_EXIT=$?"
+$ source .venv/bin/activate
+$ echo "=== VENV VERSIONS ==="
+$ python --version
+$ python -c "import numpy; print('numpy', numpy.__version__)"
+$ echo "=== STEP2 TESTS ==="
+$ python -m unittest discover -s tests -p 'test_step2*.py'
+$ echo "STEP2_TESTS_EXIT=$?"
+$ echo "=== STEP2 VERIFY ==="
+$ python -m diversity.followup.step2 verify
+$ echo "STEP2_VERIFY_EXIT=$?"
+$ echo "=== FULL TEST SUITE ==="
+$ python -m unittest discover -s tests
+$ echo "FULL_TESTS_EXIT=$?"
+
+WORK1=<WORK_VERIFY>
+正拓製到「<WORK_VERIFY>/repo」...
+remote: 枚舉物件: 746, 完成.
+remote: 正在計算物件數量: 100% (746/746), 完成.
+remote: 壓縮物件中: 100% (730/730), 完成.
+remote: 總共 746（差異 343），復用 0（差異 0），重用包 0（總共 0）
+接收物件中: 100% (746/746), 22.42 MiB | 12.49 MiB/秒, 完成.
+處理 delta 中: 100% (343/343), 完成.
+1b2b4b8e1f74f54c8a15a8158de0566150962195
+=== CHECK SHA256SUMS ===
+--- outputs/extension-4b/SHA256SUMS ---
+cliffs_delta.csv: OK
+figures/a_cliffs_delta.pdf: OK
+figures/a_cliffs_delta.png: OK
+figures/b_cliffs_delta.pdf: OK
+figures/b_cliffs_delta.png: OK
+figures/n300/a_scores.pdf: OK
+figures/n300/a_scores.png: OK
+figures/n300/b_scores.pdf: OK
+figures/n300/b_scores.png: OK
+figures/n300/c_paired_differences.pdf: OK
+figures/n300/c_paired_differences.png: OK
+figures/n300/c_paired_directions.pdf: OK
+figures/n300/c_paired_directions.png: OK
+figures/n300/c_scores.pdf: OK
+figures/n300/c_scores.png: OK
+figures/n600/a_scores.pdf: OK
+figures/n600/a_scores.png: OK
+figures/n600/b_scores.pdf: OK
+figures/n600/b_scores.png: OK
+figures/n600/c_paired_differences.pdf: OK
+figures/n600/c_paired_differences.png: OK
+figures/n600/c_paired_directions.pdf: OK
+figures/n600/c_paired_directions.png: OK
+figures/n600/c_scores.pdf: OK
+figures/n600/c_scores.png: OK
+figures/spearman_comparison.pdf: OK
+figures/spearman_comparison.png: OK
+independent_verification.json: OK
+paired_differences.csv: OK
+paired_summary.csv: OK
+process-time.txt: OK
+run.json: OK
+samples.jsonl: OK
+scores.csv: OK
+spearman.csv: OK
+summary.csv: OK
+verification.json: OK
+homelab/environment.freeze.txt: OK
+homelab/gpu.csv: OK
+homelab/source-commit.txt: OK
+homelab/verification.json: OK
+EXIT=0
+--- outputs/followup/E1/SHA256SUMS ---
+paired_differences.csv: OK
+run.json: OK
+scores.csv: OK
+summary.csv: OK
+summary_by_condition.csv: OK
+totals.csv: OK
+EXIT=0
+--- outputs/followup/E2/SHA256SUMS ---
+bases.jsonl: OK
+expectation.csv: OK
+pairs.csv: OK
+replay.csv: OK
+run.json: OK
+simulations.csv: OK
+summary.csv: OK
+EXIT=0
+--- outputs/followup/E3/SHA256SUMS ---
+bases.jsonl: OK
+formula_error.csv: OK
+formula_summary.csv: OK
+predictions.csv: OK
+replay.csv: OK
+run.json: OK
+selections.jsonl: OK
+simulations.csv: OK
+summary.csv: OK
+EXIT=0
+--- outputs/followup/E4/SHA256SUMS ---
+agreement.csv: OK
+pairs.csv: OK
+ratio.csv: OK
+run.json: OK
+scores.csv: OK
+EXIT=0
+--- outputs/followup/E5/SHA256SUMS ---
+concentration.jsonl: OK
+concentration_by_size.csv: OK
+concentration_pairs.csv: OK
+concentration_summary.csv: OK
+concentration_totals.csv: OK
+run.json: OK
+scores.csv: OK
+selection.csv: OK
+selection.jsonl: OK
+selection_summary.csv: OK
+EXIT=0
+--- outputs/followup/E6/SHA256SUMS ---
+errors.csv: OK
+predictions.csv: OK
+replay.csv: OK
+run.json: OK
+selections.jsonl: OK
+summary.csv: OK
+EXIT=0
+--- outputs/followup/E7/SHA256SUMS ---
+bases.jsonl: OK
+confidence_intervals.csv: OK
+draws.csv: OK
+pairs.csv: OK
+prediction_intervals.csv: OK
+replay.csv: OK
+run.json: OK
+EXIT=0
+--- outputs/followup/E8/SHA256SUMS ---
+domains.csv: OK
+exclusions.csv: OK
+rows.csv: OK
+run.json: OK
+subdomains.csv: OK
+EXIT=0
+--- outputs/followup/E9/SHA256SUMS ---
+flow_comparison.csv: OK
+paired_differences.csv: OK
+run.json: OK
+scores.csv: OK
+summary.csv: OK
+summary_by_condition.csv: OK
+EXIT=0
+--- outputs/followup/P2-L4/SHA256SUMS ---
+report.json: OK
+run.json: OK
+EXIT=0
+--- outputs/followup/P2/SHA256SUMS ---
+ids.json: OK
+run.json: OK
+EXIT=0
+--- outputs/followup/course-figures/SHA256SUMS ---
+a_cliffs_delta.pdf: OK
+a_cliffs_delta.png: OK
+b_cliffs_delta.pdf: OK
+b_cliffs_delta.png: OK
+c_pairwise_increases.pdf: OK
+c_pairwise_increases.png: OK
+n300/a_scores.pdf: OK
+n300/a_scores.png: OK
+n300/b_scores.pdf: OK
+n300/b_scores.png: OK
+n300/c_paired_differences.pdf: OK
+n300/c_paired_differences.png: OK
+n300/c_paired_directions.pdf: OK
+n300/c_paired_directions.png: OK
+n300/c_scores.pdf: OK
+n300/c_scores.png: OK
+n600/a_scores.pdf: OK
+n600/a_scores.png: OK
+n600/b_scores.pdf: OK
+n600/b_scores.png: OK
+n600/c_paired_differences.pdf: OK
+n600/c_paired_differences.png: OK
+n600/c_paired_directions.pdf: OK
+n600/c_paired_directions.png: OK
+n600/c_scores.pdf: OK
+n600/c_scores.png: OK
+run.json: OK
+spearman_comparison.pdf: OK
+spearman_comparison.png: OK
+EXIT=0
+--- outputs/followup/course/SHA256SUMS ---
+cliffs_delta.csv: OK
+cliffs_delta_comparison.csv: OK
+direction_comparison.csv: OK
+direction_summary.csv: OK
+paired_differences.csv: OK
+paired_summary.csv: OK
+paired_summary_comparison.csv: OK
+run.json: OK
+score_changes.csv: OK
+scores.csv: OK
+spearman.csv: OK
+spearman_comparison.csv: OK
+summary.csv: OK
+summary_comparison.csv: OK
+EXIT=0
+--- outputs/followup/full/SHA256SUMS ---
+run.json: OK
+summary.csv: OK
+EXIT=0
+--- outputs/followup/step1/results/SHA256SUMS ---
+e4.csv: OK
+p1.csv: OK
+p1_pooled.csv: OK
+p2.csv: OK
+run.json: OK
+scores.csv: OK
+EXIT=0
+--- outputs/followup/step1/samples/SHA256SUMS ---
+bases.jsonl: OK
+run.json: OK
+variants.jsonl: OK
+EXIT=0
+--- outputs/followup/step2/baseline/SHA256SUMS ---
+baseline.csv: OK
+bases.jsonl: OK
+replay.csv: OK
+run.json: OK
+simulations.csv: OK
+EXIT=0
+--- outputs/followup/step2/wos-samples/SHA256SUMS ---
+calibration.jsonl: OK
+run.json: OK
+validation.jsonl: OK
+EXIT=0
+--- outputs/formal/SHA256SUMS ---
+./cliffs_delta.csv: OK
+./paired_differences.csv: OK
+./paired_summary.csv: OK
+./scores.csv: OK
+./spearman.csv: OK
+./summary.csv: OK
+./run.json: OK
+./verification.json: OK
+./samples.jsonl: OK
+./process-time.txt: OK
+figures/a_scores.pdf: OK
+figures/a_scores.png: OK
+figures/b_scores.pdf: OK
+figures/b_scores.png: OK
+figures/c_paired_differences.pdf: OK
+figures/c_paired_differences.png: OK
+figures/c_paired_directions.pdf: OK
+figures/c_paired_directions.png: OK
+figures/c_scores.pdf: OK
+figures/c_scores.png: OK
+EXIT=0
+=== UV SYNC ===
+Using CPython 3.12.13
+Creating virtual environment at: .venv
+Resolved 63 packages in 11ms
+Installed 42 packages in 403ms
+ + certifi==2026.11.20
+ + charset-normalizer==3.5.3
+ + cloudpickle==3.1.3
+ + contourpy==1.4.0
+ + cycler==0.12.1
+ + filelock==4.5.0
+ + fonttools==4.69.1
+ + fsspec==2026.9.0
+ + hf-xet==1.8.2
+ + huggingface-hub==0.36.2
+ + idna==3.22
+ + jinja2==3.1.6
+ + joblib==1.6.0
+ + kiwisolver==3.1.3
+ + markupsafe==3.0.4
+ + matplotlib==3.11.2
+ + mpmath==1.3.0
+ + narwhals==2.31.0
+ + networkx==3.7
+ + numpy==2.5.5
+ + packaging==26.4
+ + pandas==3.1.2
+ + pillow==13.0.0
+ + pyparsing==3.3.3
+ + python-dateutil==4.0.0
+ + pyyaml==6.0.4
+ + regex==2026.12.10
+ + requests==2.34.2
+ + safetensors==0.8.0
+ + scikit-learn==1.10.0
+ + scipy==1.18.1
+ + sentence-transformers==5.7.0
+ + setuptools==84.2.1
+ + sympy==1.14.0
+ + threadpoolctl==3.8.0
+ + tokenizers==0.22.2
+ + torch==2.15.0
+ + tqdm==4.70.1
+ + transformers==4.57.6
+ + typing-extensions==4.16.0
+ + tzdata==2026.6
+ + urllib3==2.8.0
+UV_SYNC_EXIT=0
+=== VENV VERSIONS ===
+Python 3.12.13
+numpy 2.5.5
+=== STEP2 TESTS ===
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 0.139s
+
+OK
+STEP2_TESTS_EXIT=0
+=== STEP2 VERIFY ===
+  tfidf   10%  29.870%
+  tfidf   30%  17.993%
+  tfidf   50%  11.890%
+  minilm  10%  42.347%
+  minilm  30%  36.884%
+  minilm  50%  33.426%
+  bge     10%  46.329%
+  bge     30%  43.608%
+  bge     50%  41.824%
+  qwen    10%  46.816%
+  qwen    30%  44.529%
+  qwen    50%  43.045%
+  qwen4b  10%  47.504%
+  qwen4b  30%  45.526%
+  qwen4b  50%  44.322%
+Verified 100 CLINC150 bases, 300 replacement arrays, and 15 baseline rates
+  validation: 100 bases, 60000 places, 17355 distinct texts, tokens 26-256, median 196
+  calibration: 100 bases, 10000 places, 7359 distinct texts, tokens 29-256, median 196
+Verified 100 WOS bases against a fresh replay
+STEP2_VERIFY_EXIT=0
+=== FULL TEST SUITE ===
+.............................................................................
+----------------------------------------------------------------------
+Ran 77 tests in 2.186s
+
+OK
+FULL_TESTS_EXIT=0
+[exit_code: 0]
+
+## Step 2: Section 「重現基準與清單」 Verbatim Execution (Changing Only REPO)
+
+$ trap 'rc=$?; echo "REPLAY_WORK=$WORK"; echo "REPLAY_EXIT=$rc"' EXIT
+$ set -e
+$ REPO=<REPO>
+$ CACHE=$REPO/data/followup/clinc150-fp32
+$ WORK=$(mktemp -d)
+$ git clone --no-local --branch step2-wos "$REPO" "$WORK/repo"
+$ cd "$WORK/repo"
+$ PUBLISHED=$WORK/published
+$ cp -R outputs/followup/step2 "$PUBLISHED"
+$ git checkout --detach 1d935da
+$ mkdir -p data/followup
+$ ln -s "$CACHE" data/followup/clinc150-fp32
+$ uv sync --locked
+$ source .venv/bin/activate
+$ python -m diversity.followup.step2 baseline
+$ git add outputs/followup/step2/baseline
+$ git -c user.name=replay -c user.email=replay@example.invalid commit -qm "replay baseline"
+$ python -m diversity.followup.step2 sample
+$ for file in baseline/bases.jsonl baseline/simulations.csv baseline/replay.csv baseline/baseline.csv \
+            wos-samples/validation.jsonl wos-samples/calibration.jsonl; do
+  cmp "outputs/followup/step2/$file" "$PUBLISHED/$file" && echo "identical $file"
+done
+
+正拓製到「<WORK>/repo」...
+remote: 枚舉物件: 746, 完成.
+remote: 正在計算物件數量: 100% (746/746), 完成.
+remote: 壓縮物件中: 100% (730/730), 完成.
+remote: 總共 746（差異 343），復用 0（差異 0），重用包 0（總共 0）
+接收物件中: 100% (746/746), 22.42 MiB | 12.49 MiB/秒, 完成.
+處理 delta 中: 100% (343/343), 完成.
+HEAD 目前位於 1d935da feat(followup): add step 2 baseline, WOS lists, encoding and isolated prediction with tests
+Using CPython 3.12.13
+Creating virtual environment at: .venv
+Resolved 63 packages in 12ms
+Installed 42 packages in 388ms
+ + certifi==2026.11.20
+ + charset-normalizer==3.5.3
+ + cloudpickle==3.1.3
+ + contourpy==1.4.0
+ + cycler==0.12.1
+ + filelock==4.5.0
+ + fonttools==4.69.1
+ + fsspec==2026.9.0
+ + hf-xet==1.8.2
+ + huggingface-hub==0.36.2
+ + idna==3.22
+ + jinja2==3.1.6
+ + joblib==1.6.0
+ + kiwisolver==3.1.3
+ + markupsafe==3.0.4
+ + matplotlib==3.11.2
+ + mpmath==1.3.0
+ + narwhals==2.31.0
+ + networkx==3.7
+ + numpy==2.5.5
+ + packaging==26.4
+ + pandas==3.1.2
+ + pillow==13.0.0
+ + pyparsing==3.3.3
+ + python-dateutil==4.0.0
+ + pyyaml==6.0.4
+ + regex==2026.12.10
+ + requests==2.34.2
+ + safetensors==0.8.0
+ + scikit-learn==1.10.0
+ + scipy==1.18.1
+ + sentence-transformers==5.7.0
+ + setuptools==84.2.1
+ + sympy==1.14.0
+ + threadpoolctl==3.8.0
+ + tokenizers==0.22.2
+ + torch==2.15.0
+ + tqdm==4.70.1
+ + transformers==4.57.6
+ + typing-extensions==4.16.0
+ + tzdata==2026.6
+ + urllib3==2.8.0
+base 0
+base 10
+base 20
+base 30
+base 40
+base 50
+base 60
+base 70
+base 80
+base 90
+  tfidf   10%  29.870%
+  tfidf   30%  17.993%
+  tfidf   50%  11.890%
+  minilm  10%  42.347%
+  minilm  30%  36.884%
+  minilm  50%  33.426%
+  bge     10%  46.329%
+  bge     30%  43.608%
+  bge     50%  41.824%
+  qwen    10%  46.816%
+  qwen    30%  44.529%
+  qwen    50%  43.045%
+  qwen4b  10%  47.504%
+  qwen4b  30%  45.526%
+  qwen4b  50%  44.322%
+Saved the fixed baseline to outputs/followup/step2/baseline. Commit it before drawing the WOS bases.
+  validation: 100 bases, 60000 places, 17355 distinct texts, tokens 26-256, median 196
+  calibration: 100 bases, 10000 places, 7359 distinct texts, tokens 29-256, median 196
+Saved the WOS lists to outputs/followup/step2/wos-samples. Commit them before encoding.
+identical baseline/bases.jsonl
+identical baseline/simulations.csv
+identical baseline/replay.csv
+identical baseline/baseline.csv
+identical wos-samples/validation.jsonl
+identical wos-samples/calibration.jsonl
+REPLAY_WORK=<WORK>
+REPLAY_EXIT=0
+[exit_code: 0]
+
+## Step 3: Field-by-Field Comparison of Replayed vs Published run.json (and SHA256SUMS)
+
+$ WORK=<WORK>
+$ REPLAY="$WORK/repo/outputs/followup/step2"
+$ PUBLISHED="$WORK/published"
+$ echo "=== FILE LIST COMPARISON ==="
+$ diff -u <(cd "$PUBLISHED" && find . -type f | sort) <(cd "$REPLAY" && find . -type f | sort) && echo "file lists identical"
+$ echo "=== SHA256SUMS DIFF ==="
+$ for sub in baseline wos-samples; do
+  echo "--- $sub/SHA256SUMS ---"
+  diff -u "$PUBLISHED/$sub/SHA256SUMS" "$REPLAY/$sub/SHA256SUMS" || true
+done
+$ echo "=== VERIFY REPLAYED SHA256SUMS ==="
+$ for sub in baseline wos-samples; do
+  echo "--- verify replayed $sub/SHA256SUMS ---"
+  (cd "$REPLAY/$sub" && shasum -a 256 -c SHA256SUMS)
+done
+$ echo "=== FIELD-BY-FIELD run.json COMPARISON ==="
+$ "$WORK/repo/.venv/bin/python" - "$PUBLISHED" "$REPLAY" <<'PY'
+import json, pathlib, sys
+
+published_root = pathlib.Path(sys.argv[1])
+replay_root = pathlib.Path(sys.argv[2])
+
+def compare(pub, rep, path=""):
+    diffs = []
+    if type(pub) is not type(rep):
+        diffs.append((path, pub, rep))
+    elif isinstance(pub, dict):
+        keys = sorted(set(pub.keys()) | set(rep.keys()))
+        for k in keys:
+            p = f"{path}.{k}" if path else k
+            if k not in pub:
+                diffs.append((p, "<MISSING>", rep[k]))
+            elif k not in rep:
+                diffs.append((p, pub[k], "<MISSING>"))
+            else:
+                diffs.extend(compare(pub[k], rep[k], p))
+    elif isinstance(pub, list):
+        if pub != rep:
+            diffs.append((path, pub, rep))
+    else:
+        if pub != rep:
+            diffs.append((path, pub, rep))
+    return diffs
+
+def leaf_count(obj):
+    if isinstance(obj, dict):
+        return sum(leaf_count(v) for v in obj.values())
+    return 1
+
+for rel in ["baseline/run.json", "wos-samples/run.json"]:
+    pub = json.loads((published_root / rel).read_text())
+    rep = json.loads((replay_root / rel).read_text())
+    diffs = compare(pub, rep)
+    print(f"=== {rel} (published_leaves={leaf_count(pub)}, replay_leaves={leaf_count(rep)}, diffs={len(diffs)}) ===")
+    for field, pv, rv in diffs:
+        print(f"  DIFF {field}:")
+        print(f"    published: {pv!r}")
+        print(f"    replayed : {rv!r}")
+PY
+$ echo "=== FULL DIFF OF run.json ==="
+$ for rel in baseline/run.json wos-samples/run.json; do
+  echo "--- diff -u $rel ---"
+  diff -u "$PUBLISHED/$rel" "$REPLAY/$rel" || true
+done
+
+=== FILE LIST COMPARISON ===
+file lists identical
+=== SHA256SUMS DIFF ===
+--- baseline/SHA256SUMS ---
+--- <WORK>/published/baseline/SHA256SUMS	2026-12-24 14:49:44
++++ <WORK>/repo/outputs/followup/step2/baseline/SHA256SUMS	2026-12-24 14:52:09
+@@ -1,5 +1,5 @@
+ 5b7e36dcf2e3ebff0f36aa6db4cadf1bfc68c1a5ee51de48ed4eaf1986c1ea38  baseline.csv
+ a8e3aff959cba65d98b892dfad5785b7702f0ccb38c1b8dae79ead6528956a3a  bases.jsonl
+ e851d5460f96faf81e8a09db7d7ddb70b7b1a153fe9902e0f9acd7defd990364  replay.csv
+-4398f71368f1a3b4a1d01f3887b30a9d7b1022c22740f150c73380bbc09b815d  run.json
++52032b7a235083f335f4ac4ab82417a08cf3bfd58e418c8016269445f4262743  run.json
+ 9bb0f8ceb24f942028d7daebbea257b3743a03c49243321f033e06b2345115f9  simulations.csv
+--- wos-samples/SHA256SUMS ---
+--- <WORK>/published/wos-samples/SHA256SUMS	2026-12-24 14:49:44
++++ <WORK>/repo/outputs/followup/step2/wos-samples/SHA256SUMS	2026-12-24 14:52:11
+@@ -1,3 +1,3 @@
+ 06d216bbcd4a5a221e2ab2db0b106d10c1e91f62aa7a8c16287a53447faee021  calibration.jsonl
+-0840dbfd2209a3f90cd82122a75dfa92392c79470a600e20127fb66b473a9c58  run.json
++1105de19048c9811b0b9229cdf27183aaabbc69654d9b308e9bd14e9fa19b725  run.json
+ 5f98f31fc91fcd2ddecb18695da8483bfbec1934defdf8104b3fd73f8b27c8de  validation.jsonl
+=== VERIFY REPLAYED SHA256SUMS ===
+--- verify replayed baseline/SHA256SUMS ---
+baseline.csv: OK
+bases.jsonl: OK
+replay.csv: OK
+run.json: OK
+simulations.csv: OK
+--- verify replayed wos-samples/SHA256SUMS ---
+calibration.jsonl: OK
+run.json: OK
+validation.jsonl: OK
+=== FIELD-BY-FIELD run.json COMPARISON ===
+=== baseline/run.json (published_leaves=57, replay_leaves=57, diffs=5) ===
+  DIFF peak_rss_bytes:
+    published: 1651261440
+    replayed : 1361412096
+  DIFF seconds.load_and_validate:
+    published: 1.3060444580041803
+    replayed : 2.7886020420119166
+  DIFF seconds.simulate:
+    published: 111.07155087502906
+    replayed : 134.68023516598623
+  DIFF seconds.total:
+    published: 112.41035662498325
+    replayed : 137.5031507500098
+  DIFF started_utc:
+    published: '2026-12-24T06:40:30.038347+00:00'
+    replayed : '2026-12-24T06:49:52.064635+00:00'
+=== wos-samples/run.json (published_leaves=45, replay_leaves=45, diffs=7) ===
+  DIFF baseline_commit:
+    published: '60133352598b0db30a23f527a15f9c066cfedf8b'
+    replayed : 'bc7eea5074187159da859d98490efb41af5fe829'
+  DIFF git_commit:
+    published: '60133352598b0db30a23f527a15f9c066cfedf8b'
+    replayed : 'bc7eea5074187159da859d98490efb41af5fe829'
+  DIFF input_sha256.outputs/followup/step2/baseline/SHA256SUMS:
+    published: 'c984cd3f8daf6d991f17ff977f0d356c57dcaeb0cdc57ac8783bd08a6db3a881'
+    replayed : 'b835b27eff06179b2f256890cc7f6fae3be98ca9b6551ceaa31033c2d98f4eb1'
+  DIFF input_sha256.outputs/followup/step2/baseline/run.json:
+    published: '4398f71368f1a3b4a1d01f3887b30a9d7b1022c22740f150c73380bbc09b815d'
+    replayed : '52032b7a235083f335f4ac4ab82417a08cf3bfd58e418c8016269445f4262743'
+  DIFF peak_rss_bytes:
+    published: 192741376
+    replayed : 192790528
+  DIFF seconds:
+    published: 0.27295920898905024
+    replayed : 0.2796048750169575
+  DIFF started_utc:
+    published: '2026-12-24T06:43:21.469075+00:00'
+    replayed : '2026-12-24T06:52:10.805758+00:00'
+=== FULL DIFF OF run.json ===
+--- diff -u baseline/run.json ---
+--- <WORK>/published/baseline/run.json	2026-12-24 14:49:44
++++ <WORK>/repo/outputs/followup/step2/baseline/run.json	2026-12-24 14:52:09
+@@ -1,6 +1,6 @@
+ {
+   "stage": "Step 2 fixed CLINC150 baseline of pairwise reversal rates",
+-  "started_utc": "2026-12-24T06:40:30.038347+00:00",
++  "started_utc": "2026-12-24T06:49:52.064635+00:00",
+   "git_commit": "1d935dace03161561a892c35a32b29b33eeee0a7",
+   "command": "python -m diversity.followup.step2 baseline",
+   "seed": {
+@@ -100,9 +100,9 @@
+   },
+   "first_draw_max_identity_gap": 3.1994806110047236e-16,
+   "seconds": {
+-    "load_and_validate": 1.3060444580041803,
+-    "simulate": 111.07155087502906,
+-    "total": 112.41035662498325
++    "load_and_validate": 2.7886020420119166,
++    "simulate": 134.68023516598623,
++    "total": 137.5031507500098
+   },
+-  "peak_rss_bytes": 1651261440
++  "peak_rss_bytes": 1361412096
+ }
+--- diff -u wos-samples/run.json ---
+--- <WORK>/published/wos-samples/run.json	2026-12-24 14:49:44
++++ <WORK>/repo/outputs/followup/step2/wos-samples/run.json	2026-12-24 14:52:11
+@@ -1,7 +1,7 @@
+ {
+   "stage": "Step 2 WOS bases split into validation and calibration texts",
+-  "started_utc": "2026-12-24T06:43:21.469075+00:00",
+-  "git_commit": "60133352598b0db30a23f527a15f9c066cfedf8b",
++  "started_utc": "2026-12-24T06:52:10.805758+00:00",
++  "git_commit": "bc7eea5074187159da859d98490efb41af5fe829",
+   "command": "python -m diversity.followup.step2 sample",
+   "seed": {
+     "sampling": [
+@@ -25,7 +25,7 @@
+     },
+     "logical_cpus": 8
+   },
+-  "baseline_commit": "60133352598b0db30a23f527a15f9c066cfedf8b",
++  "baseline_commit": "bc7eea5074187159da859d98490efb41af5fe829",
+   "source": {
+     "doi": "10.17632/9rw3vkcfy4.6",
+     "paper_doi": "10.1109/ICMLA.2017.0-134",
+@@ -36,11 +36,11 @@
+   "input_sha256": {
+     "outputs/followup/E8/SHA256SUMS": "3c56e940d7c50bf7b4e382e3893f420cde54fb2bfd7f38d4602ecab1b79664f7",
+     "outputs/followup/E8/rows.csv": "6733546bb7944ea9c69a759f646fba8f1360e4f77b8db67bb42ca74aeca12db3",
+-    "outputs/followup/step2/baseline/SHA256SUMS": "c984cd3f8daf6d991f17ff977f0d356c57dcaeb0cdc57ac8783bd08a6db3a881",
++    "outputs/followup/step2/baseline/SHA256SUMS": "b835b27eff06179b2f256890cc7f6fae3be98ca9b6551ceaa31033c2d98f4eb1",
+     "outputs/followup/step2/baseline/baseline.csv": "5b7e36dcf2e3ebff0f36aa6db4cadf1bfc68c1a5ee51de48ed4eaf1986c1ea38",
+     "outputs/followup/step2/baseline/bases.jsonl": "a8e3aff959cba65d98b892dfad5785b7702f0ccb38c1b8dae79ead6528956a3a",
+     "outputs/followup/step2/baseline/replay.csv": "e851d5460f96faf81e8a09db7d7ddb70b7b1a153fe9902e0f9acd7defd990364",
+-    "outputs/followup/step2/baseline/run.json": "4398f71368f1a3b4a1d01f3887b30a9d7b1022c22740f150c73380bbc09b815d",
++    "outputs/followup/step2/baseline/run.json": "52032b7a235083f335f4ac4ab82417a08cf3bfd58e418c8016269445f4262743",
+     "outputs/followup/step2/baseline/simulations.csv": "9bb0f8ceb24f942028d7daebbea257b3743a03c49243321f033e06b2345115f9",
+     "uv.lock": "eb5983f3167bfecc7fe9eb749f4a5c77eba2f7b368830418793da0fd11133383"
+   },
+@@ -61,6 +61,6 @@
+     "length": "MiniLM tokens with special tokens",
+     "max_tokens": 256
+   },
+-  "seconds": 0.27295920898905024,
+-  "peak_rss_bytes": 192741376
++  "seconds": 0.2796048750169575,
++  "peak_rss_bytes": 192790528
+ }
+[exit_code: 0]
+
+## Step 4 (After): SHA-256 of the 12 CLINC150 FP32 Cache Files
+
+$ REPO=<REPO>
+$ find "$REPO/data/followup/clinc150-fp32" -maxdepth 2 -type f \( -name 'run.json' -o -name 'row_ids.json' -o -name 'vectors.npy' \) | sort | xargs shasum -a 256
+e98df3d93cc028a6101a6785d461bd89bbce6e71fedf50b15ab1e338e11f386d  <REPO>/data/followup/clinc150-fp32/bge/row_ids.json
+b724b8c6d9a7fc70bc119e5195b4187776992effee5aa0a6f52395cb2b3f2738  <REPO>/data/followup/clinc150-fp32/bge/run.json
+7a87857068309e55e60eacc5278fec80817d2c56e62fb10a44e1e9f0c971fcdd  <REPO>/data/followup/clinc150-fp32/bge/vectors.npy
+e98df3d93cc028a6101a6785d461bd89bbce6e71fedf50b15ab1e338e11f386d  <REPO>/data/followup/clinc150-fp32/minilm/row_ids.json
+7907578fae6fe1cd38ad87ecdf2bb94bbba2729459d04765851f8f4bdb8dabce  <REPO>/data/followup/clinc150-fp32/minilm/run.json
+fbb26b2107e82410c970b9f3d643e84ee744bf99cddc4ee7fad30a922391792e  <REPO>/data/followup/clinc150-fp32/minilm/vectors.npy
+e98df3d93cc028a6101a6785d461bd89bbce6e71fedf50b15ab1e338e11f386d  <REPO>/data/followup/clinc150-fp32/qwen06b/row_ids.json
+ffe2f77decfaedb2ef348c8e9886b2e178f558a0712e14c518bcf54f6a40fec8  <REPO>/data/followup/clinc150-fp32/qwen06b/run.json
+d5e249eb5c5117a9e884c9d9b279876b4ffc311d23a0fc7e882b5abf33574204  <REPO>/data/followup/clinc150-fp32/qwen06b/vectors.npy
+e98df3d93cc028a6101a6785d461bd89bbce6e71fedf50b15ab1e338e11f386d  <REPO>/data/followup/clinc150-fp32/qwen4b/row_ids.json
+be43d081a25ba158b74f60646517dd5e5c067dc5bca3759ca48c850cfe308dc6  <REPO>/data/followup/clinc150-fp32/qwen4b/run.json
+50de840ef69f19cad013659e2a277811ad87c612cd5ffb13d7bc75cb198e679d  <REPO>/data/followup/clinc150-fp32/qwen4b/vectors.npy
+[exit_code: 0]
+
+## Step 5(a): Stage Gate at Commit 1d935da (No Committed Baseline)
+
+$ REPO=<REPO>
+$ WORK_G1=$(mktemp -d)
+$ git clone --no-local --branch step2-wos "$REPO" "$WORK_G1/repo"
+$ cd "$WORK_G1/repo"
+$ git checkout --detach 1d935da
+$ git rev-parse HEAD
+$ uv sync --locked
+$ source .venv/bin/activate
+$ echo "=== GATE 5a: step2 sample at 1d935da ==="
+$ set +e
+$ python -m diversity.followup.step2 sample
+$ rc=$?
+$ echo "GATE_5A_EXIT=$rc"
+$ echo "=== git status after 5a ==="
+$ git status --short
+$ ls -la outputs/followup/step2 2>&1 || true
+
+WORK_G1=<WORK_GATE_A>
+正拓製到「<WORK_GATE_A>/repo」...
+remote: 枚舉物件: 746, 完成.
+remote: 正在計算物件數量: 100% (746/746), 完成.
+remote: 壓縮物件中: 100% (730/730), 完成.
+remote: 總共 746（差異 343），復用 0（差異 0），重用包 0（總共 0）
+接收物件中: 100% (746/746), 22.42 MiB | 12.49 MiB/秒, 完成.
+處理 delta 中: 100% (343/343), 完成.
+HEAD 目前位於 1d935da feat(followup): add step 2 baseline, WOS lists, encoding and isolated prediction with tests
+1d935dace03161561a892c35a32b29b33eeee0a7
+Using CPython 3.12.13
+Creating virtual environment at: .venv
+Resolved 63 packages in 4ms
+Installed 42 packages in 378ms
+ + certifi==2026.11.20
+ + charset-normalizer==3.5.3
+ + cloudpickle==3.1.3
+ + contourpy==1.4.0
+ + cycler==0.12.1
+ + filelock==4.5.0
+ + fonttools==4.69.1
+ + fsspec==2026.9.0
+ + hf-xet==1.8.2
+ + huggingface-hub==0.36.2
+ + idna==3.22
+ + jinja2==3.1.6
+ + joblib==1.6.0
+ + kiwisolver==3.1.3
+ + markupsafe==3.0.4
+ + matplotlib==3.11.2
+ + mpmath==1.3.0
+ + narwhals==2.31.0
+ + networkx==3.7
+ + numpy==2.5.5
+ + packaging==26.4
+ + pandas==3.1.2
+ + pillow==13.0.0
+ + pyparsing==3.3.3
+ + python-dateutil==4.0.0
+ + pyyaml==6.0.4
+ + regex==2026.12.10
+ + requests==2.34.2
+ + safetensors==0.8.0
+ + scikit-learn==1.10.0
+ + scipy==1.18.1
+ + sentence-transformers==5.7.0
+ + setuptools==84.2.1
+ + sympy==1.14.0
+ + threadpoolctl==3.8.0
+ + tokenizers==0.22.2
+ + torch==2.15.0
+ + tqdm==4.70.1
+ + transformers==4.57.6
+ + typing-extensions==4.16.0
+ + tzdata==2026.6
+ + urllib3==2.8.0
+=== GATE 5a: step2 sample at 1d935da ===
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "<WORK_GATE_A>/repo/diversity/followup/step2.py", line 469, in <module>
+    main()
+  File "<WORK_GATE_A>/repo/diversity/followup/step2.py", line 465, in main
+    {"baseline": baseline, "sample": sample, "verify": verify}[parser.parse_args().command]()
+  File "<WORK_GATE_A>/repo/diversity/followup/step2.py", line 406, in sample
+    baseline_commit = require_committed(BASELINE, BASELINE_FILES)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WORK_GATE_A>/repo/diversity/followup/step2.py", line 149, in require_committed
+    raise ValueError(f"Commit exactly {sorted(expected)} first")
+ValueError: Commit exactly ['outputs/followup/step2/baseline/SHA256SUMS', 'outputs/followup/step2/baseline/baseline.csv', 'outputs/followup/step2/baseline/bases.jsonl', 'outputs/followup/step2/baseline/replay.csv', 'outputs/followup/step2/baseline/run.json', 'outputs/followup/step2/baseline/simulations.csv'] first
+GATE_5A_EXIT=1
+=== git status after 5a ===
+ls: outputs/followup/step2: No such file or directory
+[exit_code: 0 (outer shell); python exit_code: 1]
+
+## Step 5(b): Stage Gate at Branch Tip 1b2b4b8 (No Encoding Record)
+
+$ REPO=<REPO>
+$ WORK_G2=$(mktemp -d)
+$ git clone --no-local --branch step2-wos "$REPO" "$WORK_G2/repo"
+$ cd "$WORK_G2/repo"
+$ git rev-parse HEAD
+$ uv sync --locked
+$ source .venv/bin/activate
+$ echo "=== BEFORE 5b ==="
+$ ls -la outputs/followup/step2
+$ test -e outputs/followup/step2/predictions && echo "predictions_exists=yes" || echo "predictions_exists=no"
+$ echo "=== GATE 5b: step2_predict predict at tip ==="
+$ set +e
+$ python -m diversity.followup.step2_predict predict
+$ rc=$?
+$ echo "GATE_5B_EXIT=$rc"
+$ echo "=== AFTER 5b ==="
+$ ls -la outputs/followup/step2
+$ test -e outputs/followup/step2/predictions && echo "predictions_exists=yes" || echo "predictions_exists=no"
+$ echo "=== git status after 5b ==="
+$ git status --short
+
+WORK_G2=<WORK_GATE_B>
+正拓製到「<WORK_GATE_B>/repo」...
+remote: 枚舉物件: 746, 完成.
+remote: 正在計算物件數量: 100% (746/746), 完成.
+remote: 壓縮物件中: 100% (730/730), 完成.
+remote: 總共 746（差異 343），復用 0（差異 0），重用包 0（總共 0）
+接收物件中: 100% (746/746), 22.42 MiB | 12.49 MiB/秒, 完成.
+處理 delta 中: 100% (343/343), 完成.
+1b2b4b8e1f74f54c8a15a8158de0566150962195
+Using CPython 3.12.13
+Creating virtual environment at: .venv
+Resolved 63 packages in 13ms
+Installed 42 packages in 394ms
+ + certifi==2026.11.20
+ + charset-normalizer==3.5.3
+ + cloudpickle==3.1.3
+ + contourpy==1.4.0
+ + cycler==0.12.1
+ + filelock==4.5.0
+ + fonttools==4.69.1
+ + fsspec==2026.9.0
+ + hf-xet==1.8.2
+ + huggingface-hub==0.36.2
+ + idna==3.22
+ + jinja2==3.1.6
+ + joblib==1.6.0
+ + kiwisolver==3.1.3
+ + markupsafe==3.0.4
+ + matplotlib==3.11.2
+ + mpmath==1.3.0
+ + narwhals==2.31.0
+ + networkx==3.7
+ + numpy==2.5.5
+ + packaging==26.4
+ + pandas==3.1.2
+ + pillow==13.0.0
+ + pyparsing==3.3.3
+ + python-dateutil==4.0.0
+ + pyyaml==6.0.4
+ + regex==2026.12.10
+ + requests==2.34.2
+ + safetensors==0.8.0
+ + scikit-learn==1.10.0
+ + scipy==1.18.1
+ + sentence-transformers==5.7.0
+ + setuptools==84.2.1
+ + sympy==1.14.0
+ + threadpoolctl==3.8.0
+ + tokenizers==0.22.2
+ + torch==2.15.0
+ + tqdm==4.70.1
+ + transformers==4.57.6
+ + typing-extensions==4.16.0
+ + tzdata==2026.6
+ + urllib3==2.8.0
+=== BEFORE 5b ===
+total 0
+drwxr-xr-x@  4 <USER>  staff  128 Dec 24 14:50 .
+drwxr-xr-x@ 18 <USER>  staff  576 Dec 24 14:50 ..
+drwxr-xr-x@  8 <USER>  staff  256 Dec 24 14:50 baseline
+drwxr-xr-x@  6 <USER>  staff  192 Dec 24 14:50 wos-samples
+predictions_exists=no
+=== GATE 5b: step2_predict predict at tip ===
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "<WORK_GATE_B>/repo/diversity/followup/step2_predict.py", line 191, in <module>
+    main()
+  File "<WORK_GATE_B>/repo/diversity/followup/step2_predict.py", line 187, in main
+    {"predict": predict, "verify": verify}[parser.parse_args().command]()
+  File "<WORK_GATE_B>/repo/diversity/followup/step2_predict.py", line 125, in predict
+    commits = {directory.name: require_committed(directory, files) for directory, files in (
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WORK_GATE_B>/repo/diversity/followup/step2.py", line 149, in require_committed
+    raise ValueError(f"Commit exactly {sorted(expected)} first")
+ValueError: Commit exactly ['outputs/followup/step2/encoding/SHA256SUMS', 'outputs/followup/step2/encoding/run.json', 'outputs/followup/step2/encoding/summary.csv'] first
+GATE_5B_EXIT=1
+=== AFTER 5b ===
+total 0
+drwxr-xr-x@  4 <USER>  staff  128 Dec 24 14:50 .
+drwxr-xr-x@ 18 <USER>  staff  576 Dec 24 14:50 ..
+drwxr-xr-x@  8 <USER>  staff  256 Dec 24 14:50 baseline
+drwxr-xr-x@  6 <USER>  staff  192 Dec 24 14:50 wos-samples
+predictions_exists=no
+=== git status after 5b ===
+[exit_code: 0 (outer shell); python exit_code: 1]
+
+## Step 6: Confirm No WOS Prediction, Score, Vector, or Abstract Text in Tracked Git Files at Tip 1b2b4b8
+
+$ cd <WORK_VERIFY>/repo
+$ echo "=== TRACKED FILES COUNT ==="
+$ git ls-files | wc -l
+$ echo "=== TOP-LEVEL DIRS/FILES ==="
+$ git ls-files | cut -d/ -f1 | sort | uniq -c
+$ echo "=== ALL TRACKED FILES UNDER outputs/followup/step2 and outputs/followup/E8 and data/ ==="
+$ git ls-files outputs/followup/step2 outputs/followup/E8 data
+$ echo "=== ANY TRACKED .npy/.npz/.pt/.pth/.bin/.safetensors/.parquet/.pkl/.h5 ==="
+$ git ls-files | grep -E '\.(npy|npz|pt|pth|bin|safetensors|parquet|pkl|h5|feather|arrow)$' || echo "(none)"
+$ echo "=== ANY TRACKED FILES MATCHING wos OR predict OR encoding OR score UNDER outputs/ ==="
+$ git ls-files outputs | grep -iE 'wos|predict|encod|step2' || echo "(none)"
+
+=== TRACKED FILES COUNT ===
+     300
+=== TOP-LEVEL DIRS/FILES ===
+   1 .gitattributes
+   1 .github
+   1 .gitignore
+   1 .python-version
+   1 README.md
+  29 diversity
+  44 docs
+ 208 outputs
+   1 pyproject.toml
+  12 tests
+   1 uv.lock
+=== ALL TRACKED FILES UNDER outputs/followup/step2 and outputs/followup/E8 and data/ ===
+outputs/followup/E8/SHA256SUMS
+outputs/followup/E8/domains.csv
+outputs/followup/E8/exclusions.csv
+outputs/followup/E8/rows.csv
+outputs/followup/E8/run.json
+outputs/followup/E8/subdomains.csv
+outputs/followup/step2/baseline/SHA256SUMS
+outputs/followup/step2/baseline/baseline.csv
+outputs/followup/step2/baseline/bases.jsonl
+outputs/followup/step2/baseline/replay.csv
+outputs/followup/step2/baseline/run.json
+outputs/followup/step2/baseline/simulations.csv
+outputs/followup/step2/wos-samples/SHA256SUMS
+outputs/followup/step2/wos-samples/calibration.jsonl
+outputs/followup/step2/wos-samples/run.json
+outputs/followup/step2/wos-samples/validation.jsonl
+=== ANY TRACKED .npy/.npz/.pt/.pth/.bin/.safetensors/.parquet/.pkl/.h5 ===
+(none)
+=== ANY TRACKED FILES MATCHING wos OR predict OR encoding OR score UNDER outputs/ ===
+outputs/followup/E3/predictions.csv
+outputs/followup/E6/predictions.csv
+outputs/followup/E7/prediction_intervals.csv
+outputs/followup/step2/baseline/SHA256SUMS
+outputs/followup/step2/baseline/baseline.csv
+outputs/followup/step2/baseline/bases.jsonl
+outputs/followup/step2/baseline/replay.csv
+outputs/followup/step2/baseline/run.json
+outputs/followup/step2/baseline/simulations.csv
+outputs/followup/step2/wos-samples/SHA256SUMS
+outputs/followup/step2/wos-samples/calibration.jsonl
+outputs/followup/step2/wos-samples/run.json
+outputs/followup/step2/wos-samples/validation.jsonl
+[exit_code: 0]
+
+$ cd <WORK_VERIFY>/repo
+$ source .venv/bin/activate
+$ python - <<'PY'
+import csv, json, pathlib, subprocess
+
+tracked = subprocess.check_output(["git", "ls-files"], text=True).splitlines()
+print(f"Total tracked files: {len(tracked)}")
+
+data_files = [p for p in tracked if p.startswith("data/")]
+print("Tracked under data/:", data_files)
+
+step2_files = [p for p in tracked if p.startswith("outputs/followup/step2/")]
+step2_subdirs = sorted({p.split("/")[3] for p in step2_files})
+print("outputs/followup/step2 subdirs:", step2_subdirs)
+print("outputs/followup/step2 files:")
+for p in step2_files:
+    print(f"  {p} ({pathlib.Path(p).stat().st_size} bytes)")
+
+for name in [
+    "outputs/followup/step2/wos-samples/validation.jsonl",
+    "outputs/followup/step2/wos-samples/calibration.jsonl",
+]:
+    path = pathlib.Path(name)
+    top_keys = set()
+    item_keys = set()
+    n_lines = 0
+    n_items = 0
+    non_int_fields = set()
+    with path.open() as f:
+        for line in f:
+            n_lines += 1
+            obj = json.loads(line)
+            top_keys.update(obj.keys())
+            for k, v in obj.items():
+                if isinstance(v, list):
+                    for it in v:
+                        n_items += 1
+                        if isinstance(it, dict):
+                            item_keys.update(it.keys())
+                            for ik, iv in it.items():
+                                if not isinstance(iv, (int, float)):
+                                    non_int_fields.add((ik, type(iv).__name__))
+                        else:
+                            if not isinstance(it, (int, float)):
+                                non_int_fields.add((f"list<{k}>", type(it).__name__))
+    print(f"{name}: lines={n_lines}, top_keys={sorted(top_keys)}, item_keys={sorted(item_keys)}, total_items={n_items}, non_numeric_item_fields={sorted(non_int_fields)}")
+
+for name in [
+    "outputs/followup/E8/rows.csv",
+    "outputs/followup/E8/domains.csv",
+    "outputs/followup/E8/subdomains.csv",
+    "outputs/followup/E8/exclusions.csv",
+]:
+    path = pathlib.Path(name)
+    with path.open() as f:
+        reader = csv.reader(f)
+        header = next(reader)
+        rows = list(reader)
+    max_len = max((len(cell) for r in rows for cell in r), default=0)
+    print(f"{name}: rows={len(rows)}, header={header}, max_cell_len={max_len}")
+
+for name in [
+    "outputs/followup/step2/wos-samples/run.json",
+    "outputs/followup/step2/baseline/run.json",
+    "outputs/followup/E8/run.json",
+]:
+    obj = json.loads(pathlib.Path(name).read_text())
+    print(f"{name}: top_keys={sorted(obj.keys())}")
+PY
+
+Total tracked files: 300
+Tracked under data/: []
+outputs/followup/step2 subdirs: ['baseline', 'wos-samples']
+outputs/followup/step2 files:
+  outputs/followup/step2/baseline/SHA256SUMS (391 bytes)
+  outputs/followup/step2/baseline/baseline.csv (631 bytes)
+  outputs/followup/step2/baseline/bases.jsonl (4301674 bytes)
+  outputs/followup/step2/baseline/replay.csv (26025 bytes)
+  outputs/followup/step2/baseline/run.json (3458 bytes)
+  outputs/followup/step2/baseline/simulations.csv (73011 bytes)
+  outputs/followup/step2/wos-samples/SHA256SUMS (242 bytes)
+  outputs/followup/step2/wos-samples/calibration.jsonl (554170 bytes)
+  outputs/followup/step2/wos-samples/run.json (2966 bytes)
+  outputs/followup/step2/wos-samples/validation.jsonl (3305498 bytes)
+outputs/followup/step2/wos-samples/validation.jsonl: lines=100, top_keys=['samples', 'seed', 't'], item_keys=['id', 'tokens', 'y', 'yl1'], total_items=60000, non_numeric_item_fields=[('id', 'str')]
+outputs/followup/step2/wos-samples/calibration.jsonl: lines=100, top_keys=['samples', 'seed', 't'], item_keys=['id', 'tokens', 'y', 'yl1'], total_items=10000, non_numeric_item_fields=[('id', 'str')]
+outputs/followup/E8/rows.csv: rows=46985, header=['row', 'y', 'yl1', 'yl2', 'tokens', 'first_row'], max_cell_len=5
+outputs/followup/E8/domains.csv: rows=7, header=['yl1', 'subdomains', 'eligible', 'qualifying_subdomains', 'eligible_in_qualifying', 'enough_subdomains'], max_cell_len=4
+outputs/followup/E8/subdomains.csv: rows=134, header=['y', 'yl1', 'yl2', 'rows', 'duplicate', 'conflicting', 'too_long', 'eligible', 'qualifies'], max_cell_len=5
+outputs/followup/E8/exclusions.csv: rows=3, header=['step', 'matching', 'removed', 'remaining'], max_cell_len=11
+outputs/followup/step2/wos-samples/run.json: top_keys=['baseline_commit', 'command', 'environment', 'git_commit', 'input_sha256', 'peak_rss_bytes', 'seconds', 'seed', 'seed_note', 'settings', 'source', 'stage', 'started_utc']
+outputs/followup/step2/baseline/run.json: top_keys=['command', 'environment', 'first_draw_max_identity_gap', 'git_commit', 'input_sha256', 'peak_rss_bytes', 'seconds', 'seed', 'seed_note', 'settings', 'stage', 'started_utc', 'vectors']
+outputs/followup/E8/run.json: top_keys=['command', 'environment', 'git_commit', 'input_sha256', 'member_sha256', 'peak_rss_bytes', 'seconds', 'seed', 'seed_note', 'settings', 'source', 'stage', 'started_utc', 'summary']
+[exit_code: 0]
+
+$ cd <WORK_VERIFY>/repo
+$ source .venv/bin/activate
+$ python - <<'PY'
+import json, pathlib, re, subprocess
+
+for name in [
+    "outputs/followup/step2/wos-samples/validation.jsonl",
+    "outputs/followup/step2/wos-samples/calibration.jsonl",
+]:
+    max_id_len = 0
+    bad_ids = []
+    sample_ids = []
+    with pathlib.Path(name).open() as f:
+        for line in f:
+            obj = json.loads(line)
+            for item in obj["samples"]:
+                sid = item["id"]
+                max_id_len = max(max_id_len, len(sid))
+                if len(sample_ids) < 3:
+                    sample_ids.append(sid)
+                if not re.fullmatch(r"[A-Za-z0-9_:-]{1,24}", sid):
+                    bad_ids.append(sid)
+    print(f"{name}: max_id_len={max_id_len}, sample_ids={sample_ids}, bad_ids_count={len(bad_ids)}")
+
+for name in [
+    "outputs/followup/E3/run.json",
+    "outputs/followup/E6/run.json",
+    "outputs/followup/E7/run.json",
+]:
+    obj = json.loads(pathlib.Path(name).read_text())
+    print(f"{name}: stage={obj.get('stage')}, command={obj.get('command')}, inputs={sorted(obj.get('input_sha256', {}).keys())}")
+
+tracked_outputs = subprocess.check_output(["git", "ls-files", "outputs"], text=True).splitlines()
+wos_named = [p for p in tracked_outputs if "wos" in p.lower() or "e8" in p.lower()]
+print("Tracked outputs matching wos/E8:", wos_named)
+
+tracked = subprocess.check_output(["git", "ls-files"], text=True).splitlines()
+large = [(p, pathlib.Path(p).stat().st_size) for p in tracked if pathlib.Path(p).stat().st_size > 1_000_000]
+print("Tracked files > 1MB:", sorted(large, key=lambda x: -x[1]))
+PY
+
+outputs/followup/step2/wos-samples/validation.jsonl: max_id_len=9, sample_ids=['wos-42585', 'wos-23338', 'wos-18828'], bad_ids_count=0
+outputs/followup/step2/wos-samples/calibration.jsonl: max_id_len=9, sample_ids=['wos-10497', 'wos-15657', 'wos-29898'], bad_ids_count=0
+outputs/followup/E3/run.json: stage=E3 simulated reversal rates and formula error, command=python -m diversity.followup.simulation, inputs=['clean_corpus_jsonl', 'data/raw/data_full.json', 'data/raw/domains.json', 'outputs/extension-4b/SHA256SUMS', 'outputs/extension-4b/run.json', 'outputs/extension-4b/samples.jsonl', 'outputs/extension-4b/scores.csv', 'uv.lock']
+outputs/followup/E6/run.json: stage=E6 reversal rates predicted from 100 texts, command=python -m diversity.followup.simulation, inputs=['clean_corpus_jsonl', 'data/raw/data_full.json', 'data/raw/domains.json', 'outputs/extension-4b/SHA256SUMS', 'outputs/extension-4b/run.json', 'outputs/extension-4b/samples.jsonl', 'outputs/extension-4b/scores.csv', 'uv.lock']
+outputs/followup/E7/run.json: stage=E7 confidence and prediction intervals, command=python -m diversity.followup.simulation, inputs=['clean_corpus_jsonl', 'data/raw/data_full.json', 'data/raw/domains.json', 'outputs/extension-4b/SHA256SUMS', 'outputs/extension-4b/run.json', 'outputs/extension-4b/samples.jsonl', 'outputs/extension-4b/scores.csv', 'uv.lock']
+Tracked outputs matching wos/E8: ['outputs/followup/E8/SHA256SUMS', 'outputs/followup/E8/domains.csv', 'outputs/followup/E8/exclusions.csv', 'outputs/followup/E8/rows.csv', 'outputs/followup/E8/run.json', 'outputs/followup/E8/subdomains.csv', 'outputs/followup/step2/wos-samples/SHA256SUMS', 'outputs/followup/step2/wos-samples/calibration.jsonl', 'outputs/followup/step2/wos-samples/run.json', 'outputs/followup/step2/wos-samples/validation.jsonl']
+Tracked files > 1MB: [('outputs/extension-4b/samples.jsonl', 27542358), ('outputs/formal/samples.jsonl', 9184479), ('outputs/followup/step1/samples/bases.jsonl', 6421662), ('outputs/followup/step1/samples/variants.jsonl', 5005858), ('outputs/followup/step2/baseline/bases.jsonl', 4301674), ('outputs/followup/step2/wos-samples/validation.jsonl', 3305498), ('outputs/followup/step1/results/scores.csv', 3270402), ('outputs/followup/E4/scores.csv', 1288514), ('outputs/extension-4b/figures/n300/c_paired_differences.png', 1247245), ('outputs/followup/course-figures/n300/c_paired_differences.png', 1245636), ('outputs/followup/E7/draws.csv', 1243448), ('outputs/followup/course-figures/n600/c_paired_differences.png', 1226827), ('outputs/extension-4b/figures/n600/c_paired_differences.png', 1225664), ('outputs/followup/E8/rows.csv', 1085151)]
+[exit_code: 0]

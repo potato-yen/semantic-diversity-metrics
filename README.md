@@ -40,7 +40,7 @@ python -m diversity.followup.course --tfidf-only
 
 [E1–E8 的重現對照](docs/followup/reproduction.md)沿用舊版流程。E1–E7 使用舊向量，E8 只用舊版 MiniLM 斷詞器核對 WOS 篇數與名額，沒有建立向量或計分。[E9](docs/followup/course.md#e9-課程延伸探索) 比較新舊兩套 Qwen 向量截短後的結果。
 
-在 CLINC150 內部，公式和直接採用其他基底平均值的絕對誤差中位數都約為 0.7 個百分點。這批探索不足以證明公式明顯優於固定平均，也尚未檢驗跨資料集預測能力。
+在 CLINC150 內部，公式和直接採用其他基底平均值的絕對誤差中位數都約為 0.7 個百分點。這批探索不足以證明公式明顯優於固定平均。跨資料集的檢驗見下方 Step 2。
 
 ## 版本沿革
 
@@ -49,3 +49,7 @@ python -m diversity.followup.course --tfidf-only
 ## 論文 Step 1
 
 [CLINC150 新基底實驗與重現方式](docs/followup/step1.md)使用獨立抽樣清單。備妥 CLINC150 原始檔後，執行 `python -m diversity.followup.step1 verify` 重播抽樣並從已發布分數重建統計表。
+
+## 論文 Step 2
+
+每份 WOS 基底以 100 篇摘要校準公式，預測另外 600 篇在完全重複後，平均成對距離反而上升的比例。相較直接沿用 CLINC150 的平均值，絕對誤差平均少 7.84 個百分點，95% 區間為 7.64 至 8.04。預測在計分前已提交並公開。結論限於這兩份資料與五種表示。[結果、限制與重現方式](docs/followup/step2.md)
