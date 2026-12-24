@@ -165,3 +165,30 @@ E4 與 P2 描述沿用 Step 1 的分數、處理方式與定義。每格只用�
 - step2_predict.calibrate(X, percents) 接受 10 類連續排列的校準單位向量，回傳 (d_w, s⁺, 機率清單)，預測目標固定為 n=600，s⁺=0 拋 ValueError。
 - step2_predict.predict_representation(bases, index, matrix, percents) 的 bases 每筆含 t 與 samples（各有 id），回傳依 t、比例排列的字典清單，欄位為 t、percent、d_w、s_plus、predicted。
 - wos_encode.encode_corpus(ids, texts, directory, identity, embed) 依傳入順序每塊 32 筆編碼，可續跑，排序由呼叫端先完成。identity 為含 settings.dimension 的字典，寫入 run.json，續跑時不同即拋 ValueError。embed 接受至多 8 筆文字並回傳 FP32 陣列。回傳 Float64 單位向量，目錄可通過 full.verify_model。
+
+### 計分程式的輸出與測試介面（2026-12-24 補）
+
+執行定案已由研究者核可。本節只補驗證計分程式的檔案格式與介面，統計規則不變，並在 WOS 編碼完成、任何預測產生之前提交。程式為 diversity/followup/step2_score.py，只用合成資料或 CLINC150 測試。正式計分前，predictions/ 須已提交且未變更，該 commit 須已存在於遠端追蹤分支，並由研究者確認後以 --confirmed 明確啟動，缺一即停止。
+
+輸出存於 results/，含 run.json 與 SHA256SUMS。
+
+|檔案|內容|
+|---|---|
+|simulations.csv、replay.csv|WOS 每基底 × 比例 × 表示的計數與變化陣列雜湊，格式同 baseline/|
+|errors.csv|每基底 × 比例 × 表示的預測、基準、實測（機率），以及兩個絕對誤差與其差（百分點）|
+|primary.csv|主要比較一列，逐一排除四個家族各一列|
+|error_summary.csv|每表示 × 預測方法的四分位數、第 90 百分位與區間|
+|rate_difference.csv|每表示的 15 格與三比例平均的 WOS 反轉率減固定基準與區間|
+|descriptive_scores.csv|兩資料集乾淨版與三種來源版的五個分數、λ_max、‖x̄‖²，原始與去均值|
+|p2.csv、e4.csv|兩資料集依 Step 1 定義的集中比較與方向一致率，n=600|
+|direction.csv|共同方向假說的 10 個點|
+
+獨立測試介面 diversity.followup.step2_score。誤差陣列形狀一律為 (基底, 表示, 比例)，表示依 tfidf、minilm、bge、qwen、qwen4b，比例依 10、30、50。無效形狀或非有限值拋 ValueError。
+
+- absolute_errors(predicted, fixed, actual) 接受機率陣列，predicted 與 actual 形狀如上，fixed 為 (表示, 比例)，回傳百分點的 (公式絕對誤差, 基準絕對誤差)。
+- primary(formula_errors, fixed_errors, seed) 回傳五個字典，excluded 依序為 none、tfidf、minilm、bge、qwen，欄位另有 cells、mean、low、high、formula_better。mean 為公式減基準，先在基底內對剩餘格等權平均，再對基底平均。formula_better 僅在 high 小於零時為真。排除 qwen 時同時移除 qwen 與 qwen4b。
+- error_quantiles(errors, seed) 接受一種表示的 (基底, 比例) 絕對誤差，回傳字典，鍵為 q25、median、q75、p90 及各自的 _low、_high。
+- rate_difference(actual, fixed, seed) 接受一種表示的 (基底, 比例) 實測機率與長度為比例數的基準，回傳字典清單，percent 依序為 10、30、50、all，欄位另有 wos、fixed、difference、low、high，以百分點表示。
+- first_sources(b, m, seed) 回傳 uniform、3、1 三個字串鍵至全域零起始來源索引陣列，排序取自與第 0 次模擬相同的亂數。
+
+所有區間以 default_rng(seed).integers(0,B,size=(10000,1,B)) 重抽 B 個基底，取 2.5 與 97.5 百分位（線性插值）。
