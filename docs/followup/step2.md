@@ -2,7 +2,7 @@
 
 設計、種子與公式見[事前規格](protocol.md#step-2-執行定案2026-12-24)。本步只用每份基底的 100 篇校準摘要，預測另外 600 篇在完全重複後的反轉率，再與事先固定的 CLINC150 平均比較。
 
-> **目前只涵蓋使用 GPU 之前的階段。** 沒有任何 WOS 向量、距離、預測或分數，也不能對公式的準確度下任何結論。
+> **目前只完成使用 GPU 之前的階段（第 1、2 階段）。** 沒有任何 WOS 向量、距離、預測或分數，也不能對公式的準確度下任何結論。
 
 ## 階段
 
@@ -42,6 +42,36 @@ python -m diversity.followup.step2 verify
 ```
 
 `verify` 重播兩份抽樣清單與 300 個替換陣列的雜湊，並由逐基底計數重建 15 個基準值。它不能檢查計數本身是否由向量正確算出，這需要備妥四份 [CLINC150 快取](full.md)後重跑 `baseline`。
+
+## 重現基準與清單
+
+需要 macOS 或 Linux、Python 3.12、uv 與網路（下載套件與 CLINC150）。`CACHE` 指向備妥的四份 CLINC150 FP32 快取，產生方式見[全量編碼](full.md)。以下在全新副本重跑程式版本 1d935da，不更動原專案。
+
+```sh
+set -e
+REPO=/path/to/semantic-diversity-metrics
+CACHE=$REPO/data/followup/clinc150-fp32
+WORK=$(mktemp -d)
+git clone --no-local --branch step2-wos "$REPO" "$WORK/repo"
+cd "$WORK/repo"
+PUBLISHED=$WORK/published
+cp -R outputs/followup/step2 "$PUBLISHED"
+git checkout --detach 1d935da
+mkdir -p data/followup
+ln -s "$CACHE" data/followup/clinc150-fp32
+uv sync --locked
+source .venv/bin/activate
+python -m diversity.followup.step2 baseline
+git add outputs/followup/step2/baseline
+git -c user.name=replay -c user.email=replay@example.invalid commit -qm "replay baseline"
+python -m diversity.followup.step2 sample
+for file in baseline/bases.jsonl baseline/simulations.csv baseline/replay.csv baseline/baseline.csv \
+            wos-samples/validation.jsonl wos-samples/calibration.jsonl; do
+  cmp "outputs/followup/step2/$file" "$PUBLISHED/$file" && echo "identical $file"
+done
+```
+
+預期六個檔案都相同。`run.json` 的時間、記憶體、commit 與環境欄位會不同，連帶影響 `SHA256SUMS` 與清單所記的基準雜湊。其他平台的浮點捨入可能使 `clean_pairwise` 的末位不同，這時改以研究規格的容差比較，計數仍應相同。
 
 ## 編碼（尚未執行）
 
