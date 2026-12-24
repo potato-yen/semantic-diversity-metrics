@@ -76,6 +76,17 @@ test("redraws the vector field in the new theme's color", async ({ page }) => {
   await expect(page.getByRole("link", { name: "GitHub repository" })).toHaveAttribute("href", "https://github.com/potato-yen/semantic-diversity-metrics");
 });
 
+test("keeps a selected option readable while the pointer is on it", async ({ page }) => {
+  for (const theme of ["light", "dark"]) {
+    await open(page, "intent-richness", { theme });
+    if (theme === "dark") await page.getByRole("button", { name: "Switch to dark theme" }).click();
+    const label = page.locator(".segmented label", { has: page.locator("input:checked") }).first();
+    await label.hover();
+    const { violations } = await new AxeBuilder({ page }).include(".segmented").withRules(["color-contrast"]).analyze();
+    expect(violations.map((v) => v.nodes.map((n) => n.target)), theme).toEqual([]);
+  }
+});
+
 test("opens the same navigation in a drawer on phones", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await open(page, "overview");
