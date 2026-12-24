@@ -112,6 +112,7 @@ test("opens the same navigation in a drawer on phones", async ({ page }) => {
   await page.getByRole("dialog").getByRole("link", { name: /Prediction/ }).click();
   await expect(page.getByRole("dialog")).toBeHidden();
   await expect(page).toHaveURL(/#\/prediction$/);
+  await expect(page.locator("main")).toBeFocused();
 });
 
 test("stops the vector field when reduced motion is requested", async ({ page }) => {

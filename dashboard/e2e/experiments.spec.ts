@@ -53,8 +53,9 @@ test("the workbench fits the first screen of a laptop window", async ({ page }) 
   await page.mouse.move(box.x + box.width / 2 - 80, box.y + box.height / 2 + 60, { steps: 3 });
   await page.mouse.up();
   const after = (await spot.boundingBox())!;
-  expect(Math.abs(after.x - box.x + 80)).toBeLessThan(2);
-  expect(Math.abs(after.y - box.y - 60)).toBeLessThan(2);
+  // WebKit counts the focus outline of the dot in its box, so allow that much.
+  expect(Math.abs(after.x - box.x + 80)).toBeLessThan(5);
+  expect(Math.abs(after.y - box.y - 60)).toBeLessThan(5);
 });
 
 test("the corpus explorer works with the keyboard and mouse and shows licensed sentences", async ({ page }) => {
@@ -249,6 +250,21 @@ test("figures stay readable after everything is revealed on a phone", async ({ p
     await expect(page.locator(".loading")).toHaveCount(0);
     expect(await labelProblems(page), path).toEqual([]);
   }
+});
+
+test("values stay inside their rows on a phone after they change", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const outside = () => page.locator(".values > div, .readout > div, .slider").evaluateAll((rows) => rows.flatMap((row) =>
+    [...row.children].filter((cell) => cell.getBoundingClientRect().right > row.getBoundingClientRect().right + 1 || cell.scrollWidth > cell.clientWidth + 1).map((cell) => cell.textContent)));
+  await open(page, "prediction");
+  await choose(page, "Replaced", "50%");
+  for (const name of ["Predict", "Reveal empirical"]) { await page.getByRole("button", { name, exact: true }).click(); await expect(page.getByTestId("predicted")).toHaveText("17.22%"); expect(await outside()).toEqual([]); }
+  await open(page, "intent-richness");
+  await page.getByRole("button", { name: "Draw one" }).click();
+  expect(await outside()).toEqual([]);
+  await open(page, "formula");
+  await page.getByTestId("formula-lab").getByRole("slider").first().fill("5");
+  expect(await outside()).toEqual([]);
 });
 
 test("predictions come first and never outlive their question", async ({ page }) => {

@@ -21,10 +21,10 @@ npm run test:data    # 生成器測試，含 15 種故意弄壞的來源，約 1
 npm run lint
 npm run typecheck
 npm test             # 數學、抽樣狀態與資料核對
-npx playwright install chromium && npm run test:e2e
+npx playwright install chromium webkit && npm run test:e2e
 ```
 
-本機已有 Chrome 時，可用 `PW_CHANNEL=chrome npm run test:e2e` 免下載 Chromium。需要截圖時先執行 `npm run preview`，再執行 `node scripts/screenshots.mjs --full`，圖片存於不進版控的 `screenshots/`。
+測試會跑 Chromium 與 Safari 的引擎 WebKit。本機已有 Chrome 時，可用 `PW_CHANNEL=chrome npm run test:e2e -- --project=chromium` 只跑 Chrome，免下載。需要截圖時先執行 `npm run preview`，再執行 `node scripts/screenshots.mjs --full`，圖片存於不進版控的 `screenshots/`。
 
 ## 資料
 
