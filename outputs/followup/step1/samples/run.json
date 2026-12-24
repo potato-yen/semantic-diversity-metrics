@@ -1,0 +1,77 @@
+{
+  "stage": "Step 1 sampling: CLINC150 bases and copy positions",
+  "started_utc": "2026-12-24T04:19:44.554146+00:00",
+  "git_commit": "06a4c773850e50a7b76fa55715d8165aeca862ef",
+  "command": "python -m diversity.followup.step1 sample",
+  "seed": {
+    "sampling": [
+      200000,
+      200199
+    ],
+    "replacement": [
+      210000,
+      210599
+    ],
+    "interval": [
+      280000,
+      280002
+    ]
+  },
+  "seed_note": "Bases t = 0..199: t = 100 * size index + base_id, n=300 first. sampling.draw(pool, (10, 1, n/10), 200000 + t) on the clean corpus in its cleaning order. For rate index j, default_rng(210000 + 3t + j) calls permutation(b) once per class in drawn order; the first m positions are replaced by the next m, 3 or 1 positions in rotation. Intervals resample bases with default_rng(280000 + size index).integers(0, 100, (10000, 1, 100)), shared by every row of that size, and default_rng(280002).integers(0, 100, (10000, 2, 100)) for the uniform P1 pooled over sizes and rates.",
+  "environment": {
+    "python": "3.12.13",
+    "platform": "macOS-27.3-arm64-arm-64bit",
+    "packages": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.10.0",
+      "sentence-transformers": "5.7.0",
+      "transformers": "4.57.6",
+      "torch": "2.15.0",
+      "matplotlib": "3.11.2"
+    },
+    "logical_cpus": 8
+  },
+  "input_sha256": {
+    "data/raw/data_full.json": "36923c3705a59e08fe9c3883d8bc2dd966ef93e22cb78ac41171782a698d56e0",
+    "data/raw/domains.json": "b947b579d3b8e74b06f93b01083d8efaff2888b43a3e362533bd88a6e1211b3a",
+    "clean_corpus_jsonl": "5e5ddc10a7c706256a257ba068f8cf62038f04e01b620f8a454f57fd405a0f37",
+    "uv.lock": "eb5983f3167bfecc7fe9eb749f4a5c77eba2f7b368830418793da0fd11133383"
+  },
+  "settings": {
+    "sizes": [
+      300,
+      600
+    ],
+    "bases_per_size": 100,
+    "classes": 10,
+    "conditions": {
+      "300": [
+        10,
+        1,
+        30
+      ],
+      "600": [
+        10,
+        1,
+        60
+      ]
+    },
+    "rates_percent": [
+      10,
+      30,
+      50
+    ],
+    "variants": {
+      "uniform": "m",
+      "3": 3,
+      "1": 1
+    },
+    "population": "clean CLINC150 corpus in cleaning order"
+  },
+  "bases": 200,
+  "variant_records": 600,
+  "seconds": 1.8423139579826966,
+  "peak_rss_bytes": 309428224
+}
