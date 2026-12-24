@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { fixed } from "../components/format";
+import { easeOut, useTween } from "../components/useTween";
 import type { CourseMetric } from "../data/contracts";
 import { useT } from "../i18n/locale";
 import { clampPoint, distance, PLANE, scorePlane, singles, type PlaneScores, type Point } from "../math/plane";
@@ -46,18 +47,17 @@ export function MetricBench() {
   // Scores to compare with: the start, or the state just before a run of copies.
   const [reference, setReference] = useState(() => scorePlane(START));
   const [copied, setCopied] = useState(false);
-  const [moving, setMoving] = useState(false);
-  const svg = useRef<SVGSVGElement>(null), frame = useRef(0);
+  const { moving, start, stop } = useTween();
+  const svg = useRef<SVGSVGElement>(null);
   const scores = useMemo(() => scorePlane(points), [points]);
   const alone = singles(points);
-  useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
   const put = (index: number, to: Point) => {
     if (moving) return;
     if (copied) { setReference(scores); setCopied(false); }
     setPoints(points.map((point, i) => (i === index ? clampPoint(to) : point)));
   };
-  const reset = () => { cancelAnimationFrame(frame.current); setMoving(false); setPoints(START); setReference(scorePlane(START)); setCopied(false); };
+  const reset = () => { stop(); setPoints(START); setReference(scorePlane(START)); setCopied(false); };
   const replace = () => {
     const pool = [...alone];
     const take = () => pool.splice(Math.floor(Math.random() * pool.length), 1)[0] as number;
@@ -65,15 +65,7 @@ export function MetricBench() {
     const from = points[removed] as Point, to = points[source] as Point, base = points;
     if (!copied) { setReference(scores); setCopied(true); }
     const show = (share: number) => setPoints(base.map((point, i) => (i !== removed ? point : share === 1 ? to : [from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share])));
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { show(1); return; }
-    setMoving(true);
-    const began = performance.now();
-    const step = (now: number) => {
-      const time = Math.min(1, Math.max(0, (now - began) / 600));
-      show(time === 1 ? 1 : 1 - (1 - time) ** 3);
-      if (time < 1) frame.current = requestAnimationFrame(step); else setMoving(false);
-    };
-    frame.current = requestAnimationFrame(step);
+    start(600, (share) => show(share === 1 ? 1 : easeOut(share)));
   };
 
   const names: Record<CourseMetric, string> = { pairwise: t("Mean pairwise distance", "平均成對距離"), nearest_neighbor: t("Mean nearest neighbor distance", "平均最近鄰距離"), vendi: "Vendi Score (q=1)" };

@@ -144,16 +144,30 @@ test("dropdowns open below their button and work from the keyboard", async ({ pa
   }
 });
 
-test("the duplication demo reverses on the first click", async ({ page }) => {
+test("the duplication demo slides the vector and reverses on the first click", async ({ page }) => {
   await open(page, "duplication");
+  const demo = page.getByTestId("reversal"), reset = demo.getByRole("button", { name: "Reset" });
   const value = async (name: string) => Number(await page.getByTestId(`demo-${name}`).textContent());
   const before = [await value("pairwise"), await value("nearest_neighbor")];
+  // Collect every pairwise value painted while the vector is on its way.
+  await page.evaluate(() => {
+    const seen = new Set<string>(), node = document.querySelector("[data-testid=demo-pairwise]")!;
+    (window as unknown as { seen: Set<string> }).seen = seen;
+    new MutationObserver(() => seen.add(node.textContent ?? "")).observe(node, { characterData: true, subtree: true, childList: true });
+  });
   await page.getByRole("button", { name: /Replace −5°/ }).click();
-  expect(await value("pairwise")).toBeGreaterThan(before[0]!);
+  await expect(demo).toContainText("×2");
+  await expect(reset).toBeEnabled();
+  expect(await page.evaluate(() => (window as unknown as { seen: Set<string> }).seen.size)).toBeGreaterThan(5);
+  expect(await value("pairwise")).toBe(0.3973);
   expect(await value("nearest_neighbor")).toBeLessThan(before[1]!);
-  await expect(page.getByTestId("reversal")).toContainText("×2");
-  await page.getByTestId("reversal").getByRole("button", { name: "Reset" }).click();
-  expect(await value("pairwise")).toBe(before[0]);
+  await reset.click();
+  await expect(demo.getByRole("button", { name: /Replace −5°/ })).toBeEnabled();
+  expect([await value("pairwise"), await value("nearest_neighbor")]).toEqual(before);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await demo.getByRole("button", { name: /Replace −5°/ }).click();
+  await expect(reset).toBeEnabled({ timeout: 300 });
 });
 
 test("experiment C reaches the formal counts and shows the stored replacements", async ({ page }) => {

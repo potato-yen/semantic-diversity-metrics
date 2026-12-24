@@ -8,8 +8,14 @@ export const place = (angle: number, radius = RADIUS) => {
 };
 
 /** Unit vectors on a circle. Copies share one mark with a count. */
-export function Circle({ angles, label, children }: { angles: readonly number[]; label: string; children?: ReactNode }) {
+export function Circle({ angles, label, children, moving = null }: {
+  angles: readonly number[]; label: string; children?: ReactNode;
+  /** Index of a vector in motion. It is drawn last and without its number, which would run over the others. */
+  moving?: number | null;
+}) {
   const groups = stacks(angles);
+  const inMotion = (members: number[]) => moving !== null && members.length === 1 && members[0] === moving;
+  if (moving !== null) groups.sort((a, b) => Number(inMotion(a.members)) - Number(inMotion(b.members)));
   return (
     <svg viewBox="0 0 300 300" className="circle" role="img" aria-label={label}>
       <circle className="ring" cx={CENTER} cy={CENTER} r={RADIUS} />
@@ -20,7 +26,7 @@ export function Circle({ angles, label, children }: { angles: readonly number[];
         return (
           <g key={members[0]}>
             <circle className="point" cx={p.x} cy={p.y} r={members.length > 1 ? 9 : 7} />
-            <text x={text.x} y={text.y} dy="0.35em" textAnchor="middle">{members.length > 1 ? `×${members.length}` : (members[0] as number) + 1}</text>
+            {!inMotion(members) && <text x={text.x} y={text.y} dy="0.35em" textAnchor="middle">{members.length > 1 ? `×${members.length}` : (members[0] as number) + 1}</text>}
           </g>
         );
       })}

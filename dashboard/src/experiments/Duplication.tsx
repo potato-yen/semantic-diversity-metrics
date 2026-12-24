@@ -10,6 +10,7 @@ import { ReplacementMap } from "../components/ReplacementMap";
 import { DrawNote, RunnerControls } from "../components/RunnerControls";
 import { Legend } from "../components/chart";
 import { COURSE_METRICS, PERCENTS, REPRESENTATIONS, type Corpus, type CourseC, type CourseMetric, type CoursePair, type Direction, type Percent, type Representation } from "../data/contracts";
+import { easeInOut, useTween } from "../components/useTween";
 import { useData } from "../data/load";
 import { courseMetricIndex, decodeId, repIndex, rows, tally } from "../data/select";
 import { ARROWS, metricName, metricShort, REPRESENTATION_NAMES } from "../i18n/labels";
@@ -20,10 +21,16 @@ import { REMOVED_INDEX, REVERSAL_AFTER, REVERSAL_BEFORE, SOURCE_INDEX } from "./
 
 function ReversalDemo() {
   const t = useT();
-  const [replaced, setReplaced] = useState(false);
+  // 0 is the start and 1 the finished replacement. In between, the vector is on its way from -5° to 65°.
+  const [progress, setProgress] = useState(0);
+  const { moving, start } = useTween();
+  const replaced = progress === 1;
+  const from = REVERSAL_BEFORE[REMOVED_INDEX] as number, to = REVERSAL_BEFORE[SOURCE_INDEX] as number;
+  const angles = useMemo(() => (progress === 1 ? REVERSAL_AFTER : REVERSAL_BEFORE.map((angle, i) => (i === REMOVED_INDEX ? angle + (to - from) * progress : angle))), [progress, from, to]);
   const before = useMemo(() => scoreCircle(REVERSAL_BEFORE), []);
-  const after = useMemo(() => scoreCircle(REVERSAL_AFTER), []);
-  const removed = place(REVERSAL_BEFORE[REMOVED_INDEX] as number), source = place(REVERSAL_BEFORE[SOURCE_INDEX] as number);
+  const now = useMemo(() => scoreCircle(angles), [angles]);
+  const slide = (target: 0 | 1) => start(900, (share) => setProgress(share === 1 ? target : target ? easeInOut(share) : 1 - easeInOut(share)));
+  const removed = place(from), source = place(to), traveller = place(angles[REMOVED_INDEX] as number);
   const others = REVERSAL_BEFORE.filter((_, i) => i !== REMOVED_INDEX && i !== SOURCE_INDEX);
   const average = (index: number) => {
     const rest = REVERSAL_BEFORE.filter((_, i) => i !== index);
@@ -35,40 +42,41 @@ function ReversalDemo() {
     return (
       <div key={metric}>
         <span>{metricName(t, metric)}<br /><span className="muted">{t("before ", "替換前 ")}{fixed(a, 4)}</span></span>
-        <span className="big" data-testid={`demo-${metric}`}>{fixed(replaced ? b : a, 4)}</span>
-        <span className={`change ${replaced && found === "increase" ? "accent" : ""}`}>{replaced ? `${ARROWS[found]} ${signed(b - a, 4)}` : ""}</span>
+        <span className="big" data-testid={`demo-${metric}`}>{fixed(b, 4)}</span>
+        <span className={`change ${found === "increase" ? "accent" : ""}`}>{progress > 0 ? `${ARROWS[found]} ${signed(b - a, 4)}` : ""}</span>
       </div>
     );
   };
   return (
     <div className="device" data-testid="reversal">
       <div>
-        <Circle angles={replaced ? REVERSAL_AFTER : REVERSAL_BEFORE}
+        <Circle angles={angles} moving={moving ? REMOVED_INDEX : null}
           label={replaced ? t("The vector at −5° is gone. The vector at 65° now counts twice.", "−5° 的向量已移除，65° 的向量現在計算兩次。") : t("Six vectors at −25, −15, −5, 5, 15 and 65 degrees", "六個向量，角度為 −25、−15、−5、5、15、65 度")}>
           {others.map((angle) => {
             const p = place(angle);
             return (
               <g key={angle}>
-                <line className={replaced ? "loss" : "chord"} x1={p.x} y1={p.y} x2={removed.x} y2={removed.y} />
-                <line className={replaced ? "gain" : "chord"} x1={p.x} y1={p.y} x2={source.x} y2={source.y} />
+                <line className="chord" x1={p.x} y1={p.y} x2={source.x} y2={source.y} />
+                {progress > 0 && <line className="loss" x1={p.x} y1={p.y} x2={removed.x} y2={removed.y} />}
+                <line className={progress > 0 ? "gain" : "chord"} x1={p.x} y1={p.y} x2={traveller.x} y2={traveller.y} />
               </g>
             );
           })}
-          {replaced && <circle className="ghost" cx={removed.x} cy={removed.y} r={8} />}
+          {progress > 0 && <circle className="ghost" cx={removed.x} cy={removed.y} r={8} />}
         </Circle>
-        <Legend items={replaced
-          ? [{ label: t("distances lost with the removed vector", "隨移除點消失的距離"), line: "dotted", tone: "gray" }, { label: t("distances counted twice", "計算兩次的距離"), line: "solid", tone: "accent" }]
+        <Legend items={progress > 0
+          ? [{ label: t("distances lost with the removed vector", "隨移除點消失的距離"), line: "dotted", tone: "gray" }, { label: replaced ? t("distances counted twice", "計算兩次的距離") : t("distances of the moving vector", "移動中向量的距離"), line: "solid", tone: "accent" }]
           : [{ label: t("distances from −5° and 65° to the rest", "−5° 與 65° 到其他點的距離"), line: "solid", tone: "pale" }]} />
       </div>
       <div>
         <div className="bench-actions">
-          <button type="button" className="primary" disabled={replaced} onClick={() => setReplaced(true)}>{t("Replace −5° with a copy of 65°", "把 −5° 換成 65° 的複本")}</button>
-          <button type="button" disabled={!replaced} onClick={() => setReplaced(false)}>{t("Reset", "重設")}</button>
+          <button type="button" className="primary" disabled={moving || replaced} onClick={() => slide(1)}>{t("Replace −5° with a copy of 65°", "把 −5° 換成 65° 的複本")}</button>
+          <button type="button" disabled={moving || !replaced} onClick={() => slide(0)}>{t("Reset", "重設")}</button>
         </div>
-        <div className="readout" aria-live="polite">
-          {line("pairwise", before.pairwise, after.pairwise)}
-          {line("nearest_neighbor", before.nearest, after.nearest)}
-          {line("vendi", before.vendi, after.vendi)}
+        <div className="readout" aria-live={moving ? "off" : "polite"}>
+          {line("pairwise", before.pairwise, now.pairwise)}
+          {line("nearest_neighbor", before.nearest, now.nearest)}
+          {line("vendi", before.vendi, now.vendi)}
         </div>
         <p className="claim">{replaced
           ? t(`One distinct vector fewer, yet the average distance grew. The vector at −5° sat ${fixed(average(REMOVED_INDEX), 3)} from the others on average; its replacement sits ${fixed(average(SOURCE_INDEX), 3)} away.`,
