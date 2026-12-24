@@ -1,0 +1,83 @@
+{
+  "stage": "Step 3 exp2 samples",
+  "started_utc": "2026-12-24T13:42:46.270886+00:00",
+  "git_commit": "c2673ea6c6d4f1b6d6cc3ea09e1c625583af32ec",
+  "command": "python -m diversity.followup.step3_scale sample",
+  "seed": {
+    "clinc150": {
+      "sampling": 600000,
+      "replacement": 610000,
+      "interval": 680000
+    },
+    "wos": {
+      "sampling": 605000,
+      "replacement": 630000,
+      "interval": 680001
+    }
+  },
+  "seed_note": "Bases use seed + t. Replacements use seed + 3(levels t + level) + rate. Intervals resample the 100 bases.",
+  "environment": {
+    "python": "3.12.13",
+    "platform": "macOS-27.3-arm64-arm-64bit",
+    "packages": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.10.0",
+      "sentence-transformers": "5.7.0",
+      "transformers": "4.57.6",
+      "torch": "2.15.0",
+      "matplotlib": "3.11.2"
+    },
+    "logical_cpus": 8
+  },
+  "input_sha256": {
+    "outputs/followup/E8/SHA256SUMS": "3c56e940d7c50bf7b4e382e3893f420cde54fb2bfd7f38d4602ecab1b79664f7",
+    "outputs/followup/E8/rows.csv": "6733546bb7944ea9c69a759f646fba8f1360e4f77b8db67bb42ca74aeca12db3",
+    "data/raw/data_full.json": "36923c3705a59e08fe9c3883d8bc2dd966ef93e22cb78ac41171782a698d56e0",
+    "data/raw/domains.json": "b947b579d3b8e74b06f93b01083d8efaff2888b43a3e362533bd88a6e1211b3a",
+    "clean_corpus_jsonl": "5e5ddc10a7c706256a257ba068f8cf62038f04e01b620f8a454f57fd405a0f37",
+    "uv.lock": "eb5983f3167bfecc7fe9eb749f4a5c77eba2f7b368830418793da0fd11133383"
+  },
+  "settings": {
+    "representations": [
+      "tfidf",
+      "minilm",
+      "bge",
+      "qwen",
+      "qwen4b"
+    ],
+    "percents": [
+      10,
+      30,
+      50
+    ],
+    "bases": 100,
+    "validation_per_class": 60,
+    "draws": 10000,
+    "domains": 5,
+    "classes_per_domain": {
+      "clinc150": [
+        2,
+        4,
+        8,
+        15
+      ],
+      "wos": [
+        2,
+        4,
+        8
+      ]
+    },
+    "calibration_per_class": 10,
+    "fixed_calibration": "first 2 classes per domain",
+    "primary": {
+      "dataset": "clinc150",
+      "n": 4500,
+      "setting": "fixed",
+      "opponent": "fifty"
+    }
+  },
+  "seconds": 2.1291066250414588,
+  "peak_rss_bytes": 307789824
+}
