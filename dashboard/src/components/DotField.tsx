@@ -19,9 +19,11 @@ export interface FieldLayout { height: number; dots: Dot[]; decoration?: ReactNo
  * A field of marks with one tab stop. Arrow keys move between marks, Enter selects, and hover or tap
  * finds the nearest mark, so 600 marks never fill the tab order.
  */
-export function DotField({ label, layout, selected, onSelect, reach = 16 }: {
+export function DotField({ label, layout, selected, onSelect, reach = 16, live = false }: {
   label: string; layout: (width: number) => FieldLayout; selected?: string | null;
   onSelect?: (key: string) => void; reach?: number;
+  /** Hovering or moving with the keys selects at once. The page then shows the details, so no tooltip or ring is drawn. */
+  live?: boolean;
 }) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const { height, dots, decoration } = useMemo(() => (width > 0 ? layout(width) : { height: 0, dots: [], decoration: null }), [layout, width]);
@@ -68,7 +70,9 @@ export function DotField({ label, layout, selected, onSelect, reach = 16 }: {
       return;
     } else return;
     event.preventDefault();
-    if (next) { setCursor(next.key); showAt(next); }
+    if (!next) return;
+    setCursor(next.key);
+    if (live) onSelect?.(next.key); else showAt(next);
   };
 
   return (
@@ -82,9 +86,9 @@ export function DotField({ label, layout, selected, onSelect, reach = 16 }: {
           </div>
         )}
         <svg ref={svg} width={width} height={height} aria-hidden="true"
-          onPointerMove={(event) => { const dot = nearest(event); if (dot) tooltip.show(dot.tip, event.clientX, event.clientY); else tooltip.hide(); }}
+          onPointerMove={(event) => { const dot = nearest(event); if (live) { if (dot && dot.key !== selected && event.pointerType === "mouse") onSelect?.(dot.key); } else if (dot) tooltip.show(dot.tip, event.clientX, event.clientY); else tooltip.hide(); }}
           onPointerLeave={() => tooltip.hide()}
-          onClick={(event) => { const dot = nearest(event); if (dot) { setCursor(dot.key); onSelect?.(dot.key); showAt(dot); } }}>
+          onClick={(event) => { const dot = nearest(event); if (dot) { setCursor(dot.key); onSelect?.(dot.key); if (!live) showAt(dot); } }}>
           {decoration}
           {dots.map((dot) => (
             <path key={dot.key} d={markPath(dot.shape, dot.x, dot.y, dot.r)}
@@ -92,7 +96,7 @@ export function DotField({ label, layout, selected, onSelect, reach = 16 }: {
               style={dot.delay ? { animationDelay: `${dot.delay}ms` } : undefined} />
           ))}
           {dots.filter((dot) => dot.badge).map((dot) => <text key={dot.key} className="badge" x={inside(dot.x, width, dot.badge ?? "")} y={dot.y - dot.r - 4} textAnchor="middle">{dot.badge}</text>)}
-          {dots.filter((dot) => dot.key === selected).map((dot) => <circle key="selected" className="selected" cx={dot.x} cy={dot.y} r={dot.r + 4} />)}
+          {!live && dots.filter((dot) => dot.key === selected).map((dot) => <circle key="selected" className="selected" cx={dot.x} cy={dot.y} r={dot.r + 4} />)}
           {focused && active && <circle className="cursor" cx={active.x} cy={active.y} r={active.r + 5} />}
         </svg>
       </div>

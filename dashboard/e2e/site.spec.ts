@@ -56,7 +56,7 @@ test("remembers language and theme and sets the document language", async ({ pag
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", "zh-Hant");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await expect(page.locator("h1")).toHaveText("三種計算多樣性的方式");
+  await expect(page.locator("h1")).toHaveText("什麼是多樣性？");
 });
 
 test("redraws the vector field in the new theme's color", async ({ page }) => {

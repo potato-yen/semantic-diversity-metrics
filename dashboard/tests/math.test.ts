@@ -1,34 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { cosineDistance, normaliseAngle, scoreCircle, stacks, vendi } from "../src/math/circle";
+import { cosineDistance, scoreCircle, stacks, vendi } from "../src/math/circle";
+import { clampPoint, eigenvalues, scorePlane, singles, type Point } from "../src/math/plane";
 import { expectedChange, normalCdf, reversalRate } from "../src/math/formula";
 import { REPRESENTATIONS, PERCENTS } from "../src/data/contracts";
 import { REVERSAL_AFTER, REVERSAL_BEFORE } from "../src/experiments/reversalExample";
 import { file } from "./files";
-
-/** Eigenvalues of a symmetric matrix by Jacobi rotations, independent of the closed form. */
-function eigenvalues(input: number[][]): number[] {
-  const a = input.map((row) => [...row]);
-  const n = a.length;
-  const at = (i: number, j: number) => (a[i] as number[])[j] as number;
-  for (let sweep = 0; sweep < 100; sweep += 1) {
-    for (let p = 0; p < n; p += 1) for (let q = p + 1; q < n; q += 1) {
-      if (Math.abs(at(p, q)) < 1e-15) continue;
-      const angle = Math.atan2(2 * at(p, q), at(q, q) - at(p, p)) / 2;
-      const [c, s] = [Math.cos(angle), Math.sin(angle)];
-      for (let k = 0; k < n; k += 1) {
-        const [x, y] = [at(k, p), at(k, q)];
-        (a[k] as number[])[p] = c * x - s * y;
-        (a[k] as number[])[q] = s * x + c * y;
-      }
-      for (let k = 0; k < n; k += 1) {
-        const [x, y] = [at(p, k), at(q, k)];
-        (a[p] as number[])[k] = c * x - s * y;
-        (a[q] as number[])[k] = s * x + c * y;
-      }
-    }
-  }
-  return a.map((_, i) => at(i, i)).sort((x, y) => y - x);
-}
 
 describe("circle scores", () => {
   it("matches hand-computed orthogonal and opposite vectors", () => {
@@ -77,9 +53,39 @@ describe("circle scores", () => {
     expect(() => scoreCircle([1])).toThrow(RangeError);
   });
 
-  it("stacks copies and wraps angles", () => {
+  it("stacks copies", () => {
     expect(stacks([5, 9, 5])).toEqual([{ angle: 5, members: [0, 2] }, { angle: 9, members: [1] }]);
-    expect([normaliseAngle(190), normaliseAngle(-181), normaliseAngle(-180)]).toEqual([-170, 179, 180]);
+  });
+});
+
+describe("plane sketch", () => {
+  it("finds eigenvalues of known matrices", () => {
+    eigenvalues([[2, 1, 0], [1, 2, 0], [0, 0, 5]]).forEach((value, i) => expect(value).toBeCloseTo([5, 3, 1][i]!, 12));
+    // An n x n matrix of ones over n has one eigenvalue 1 and the rest 0.
+    const ones = eigenvalues(Array.from({ length: 8 }, () => Array<number>(8).fill(1 / 8)));
+    expect(ones[0]).toBeCloseTo(1, 12);
+    expect(Math.max(...ones.slice(1).map(Math.abs))).toBeLessThan(1e-12);
+  });
+
+  it("scores a 3-4-5 triangle by hand", () => {
+    const scores = scorePlane([[0, 0], [120, 0], [120, 160]]); // sides 120, 160, 200 in units of 200
+    expect(scores.pairwise).toBeCloseTo((0.6 + 0.8 + 1) / 3, 12);
+    expect(scores.nearest).toBeCloseTo((0.6 + 0.6 + 0.8) / 3, 12);
+    expect(scores.neighbors).toEqual([1, 0, 1]);
+    expect(scores.spectrum.reduce((sum, value) => sum + value, 0)).toBeCloseTo(1, 12);
+  });
+
+  it("counts copies as one effective item and far points as distinct", () => {
+    const same = scorePlane([[50, 50], [50, 50], [50, 50]]);
+    expect([same.pairwise, same.nearest]).toEqual([0, 0]);
+    expect(same.vendi).toBeCloseTo(1, 10);
+    expect(scorePlane([[0, 0], [1e5, 0], [0, 1e5], [1e5, 1e5]]).vendi).toBeCloseTo(4, 10);
+    const pairs: Point[] = [[0, 0], [0, 0], [1e5, 0], [1e5, 0]];
+    expect(scorePlane(pairs).vendi).toBeCloseTo(2, 10);
+    expect(scorePlane(pairs).nearest).toBe(0);
+    expect(singles([[1, 1], [2, 2], [1, 1]])).toEqual([1]);
+    expect(clampPoint([-5, 900])).toEqual([22, 398]);
+    expect(() => scorePlane([[0, 0]])).toThrow(RangeError);
   });
 });
 

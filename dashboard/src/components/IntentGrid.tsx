@@ -25,12 +25,15 @@ export function IntentGrid({ corpus, label, lit, perIntent, order, selected, onS
     const cell = Math.min(34, (width - start) / 15);
     const row = side ? Math.min(34, Math.max(26, cell)) : 40;
     const dots: Dot[] = [];
+    // Without a sample to light up, the grid is a browser: it marks the chosen intent and its domain.
+    const row0 = lit || selected == null ? -1 : Math.floor(selected / 15);
     corpus.domains.forEach((domain, d) => domain.intents.forEach((intent, i) => {
       const index = d * 15 + i;
       const on = lit ? lit.has(index) : true;
       dots.push({
         key: String(index), x: start + cell * (i + 0.5), y: side ? row * (d + 0.5) : row * d + 28,
-        r: on ? Math.min(8, cell * 0.32) : 2.5, shape: "dot", tone: lit ? (on ? "ink" : "pale") : "gray",
+        r: !lit ? (index === selected ? Math.min(8.5, cell * 0.4) : Math.min(4.5, cell * 0.24)) : on ? Math.min(8, cell * 0.32) : 2.5, shape: "dot",
+        tone: lit ? (on ? "ink" : "pale") : index === selected ? "ink" : d === row0 ? "gray" : "pale",
         ...(on && order ? { delay: Math.min(600, (order.get(index) ?? 0) * 14) } : {}),
         tip: { title: intent.name, rows: [
           { label: t("Domain", "領域"), value: domainName(t, domain.name) },
@@ -41,9 +44,9 @@ export function IntentGrid({ corpus, label, lit, perIntent, order, selected, onS
     return {
       height: Math.ceil(row * 10), dots,
       decoration: corpus.domains.map((domain, d) => (
-        <text key={domain.name} className="row-label" x={0} y={side ? row * (d + 0.5) : row * d + 13} dy={side ? "0.32em" : 0}>{domainName(t, domain.name)}</text>
+        <text key={domain.name} className={d === row0 ? "row-label on" : "row-label"} x={0} y={side ? row * (d + 0.5) : row * d + 13} dy={side ? "0.32em" : 0}>{domainName(t, domain.name)}</text>
       )),
     };
-  }, [corpus, lit, order, perIntent, t]);
-  return <DotField label={label} layout={layout} selected={selected == null ? null : String(selected)} onSelect={onSelect && ((key) => onSelect(Number(key)))} />;
+  }, [corpus, lit, order, perIntent, selected, t]);
+  return <DotField live={!lit} label={label} layout={layout} selected={selected == null ? null : String(selected)} onSelect={onSelect && ((key) => onSelect(Number(key)))} />;
 }

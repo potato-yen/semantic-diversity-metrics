@@ -1,45 +1,58 @@
 import { tally } from "../src/data/select";
 import { choose, data, expect, labelProblems, open, test } from "./helpers";
 
-test("the workbench reacts to dragging, keys, copies and reset", async ({ page }) => {
+test("the workbench reacts to dragging, keys, copies, lenses and reset", async ({ page }) => {
   await open(page, "overview");
-  const pairwise = page.getByTestId("bench-pairwise"), nearest = page.getByTestId("bench-nearest"), vendi = page.getByTestId("bench-vendi");
-  const start = [await pairwise.textContent(), await nearest.textContent(), await vendi.textContent()];
-  const handle = page.getByRole("slider", { name: "Point 8", exact: true }).first();
-  await handle.focus();
-  await page.keyboard.press("Shift+ArrowUp");
-  await expect(handle).toHaveAttribute("aria-valuenow", "136");
-  await expect(pairwise).not.toHaveText(start[0] as string);
-  await page.getByRole("button", { name: "Reset" }).click();
-  const box = await handle.locator(".point").boundingBox();
-  if (!box) throw new Error("No handle");
+  const names = ["pairwise", "nearest_neighbor", "vendi"];
+  const read = () => Promise.all(names.map((name) => page.getByTestId(`bench-${name}`).textContent()));
+  const bench = page.getByTestId("bench"), reset = page.getByRole("button", { name: "Reset" });
+  const start = await read();
+  expect(start).toEqual(["0.97", "0.58", "5.46"]);
+  await expect(bench).toContainText("= unchanged");
+  const point = page.getByRole("button", { name: "Sentence 8" });
+  await point.focus();
+  for (let i = 0; i < 5; i += 1) await page.keyboard.press("ArrowLeft");
+  expect((await read())[0]).not.toBe(start[0]);
+  await reset.click();
+  const box = (await point.locator(".spot").boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
-  await page.mouse.move(box.x - 60, box.y + 90, { steps: 4 });
+  await page.mouse.move(box.x - 150, box.y + 120, { steps: 4 });
   await page.mouse.up();
-  await expect(vendi).not.toHaveText(start[2] as string);
-  await page.getByRole("button", { name: "Reset" }).click();
-  await expect(pairwise).toHaveText(start[0] as string);
+  await expect(bench.locator(".lens").first()).toContainText("↓ lower");
+  await reset.click();
+  expect(await read()).toEqual(start);
+
+  await expect(bench.locator(".question")).toHaveText("How different are any two sentences, on average?");
+  await expect(bench.locator(".canvas line")).toHaveCount(28);
+  await bench.getByRole("button", { name: /nearest neighbor/ }).click();
+  await expect(bench.locator(".canvas line")).toHaveCount(8);
+  await expect(bench.locator(".question")).toContainText("closest one");
+  await bench.getByRole("button", { name: /Vendi/ }).click();
+  await expect(bench.locator(".canvas line")).toHaveCount(0);
+  expect(await read()).toEqual(start);
+
   const replace = page.getByRole("button", { name: "Replace one with a copy" });
-  for (let i = 0; i < 4; i += 1) await replace.click();
+  for (let i = 0; i < 4; i += 1) { await expect(replace).toBeEnabled(); await replace.click(); await expect(bench.locator(".canvas text")).toHaveCount(i + 1); }
   await expect(replace).toBeDisabled();
-  await expect(nearest).toHaveText("0.000");
-  expect(Number(await pairwise.textContent())).toBeGreaterThan(Number(start[0]));
-  await expect(page.locator(".circle").first()).toContainText("×2");
+  await expect(page.getByTestId("bench-nearest_neighbor")).toHaveText("0.00");
+  await expect(bench).toContainText("straight-line distance and an RBF kernel");
 });
 
-test("the corpus explorer works with the keyboard and shows licensed sentences", async ({ page }) => {
+test("the corpus explorer works with the keyboard and mouse and shows licensed sentences", async ({ page }) => {
   await open(page, "overview");
-  const corpus = data("corpus/clinc150.json");
-  const grid = page.getByRole("listbox", { name: /150 intents/ });
-  await grid.focus();
+  const corpus = data("corpus/clinc150.json"), card = page.locator(".intent-card");
+  await expect(card.locator("h3")).toHaveText("Roll dice");
+  await page.getByRole("listbox", { name: /150 intents/ }).focus();
+  await page.keyboard.press("Home");
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("ArrowRight");
-  await page.keyboard.press("Enter");
   const intent = corpus.domains[1]!.intents[1]!;
-  await expect(page.locator(".intent-card h3")).toHaveText(intent.name);
-  await expect(page.locator(".intent-card")).toContainText(intent.examples[0]!.text);
-  await expect(page.locator(".intent-card")).toContainText("CC BY 3.0");
+  await expect(card.locator("h3")).toHaveText(intent.name.charAt(0).toUpperCase() + intent.name.slice(1).replaceAll("_", " "));
+  await expect(card).toContainText(intent.examples[0]!.text);
+  await expect(card).toContainText("CC BY 3.0");
+  await page.locator(".lab .dot").first().hover();
+  await expect(card).toContainText(corpus.domains[0]!.intents[0]!.examples[0]!.text);
 });
 
 test("experiment A draws real subsets and keeps levels apart", async ({ page }) => {

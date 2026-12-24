@@ -1,7 +1,7 @@
 /**
  * Diversity scores of unit vectors on a circle, given as angles in degrees.
  *
- * This is the synthetic workbench only. It uses the same definitions as the study
+ * This serves the synthetic reversal example only. It uses the same definitions as the study
  * (cosine distance, K = XXᵀ, eigenvalues of K/n) but two-dimensional vectors, so K has rank
  * at most 2 and every Vendi Score is at most 2.
  */
@@ -72,9 +72,4 @@ export function stacks(angles: readonly number[]): { angle: number; members: num
   const groups = new Map<number, number[]>();
   angles.forEach((angle, index) => groups.set(angle, [...(groups.get(angle) ?? []), index]));
   return [...groups].map(([angle, members]) => ({ angle, members }));
-}
-
-export function normaliseAngle(angle: number): number {
-  const turned = ((((angle + 180) % 360) + 360) % 360) - 180;
-  return turned === -180 ? 180 : turned;
 }
