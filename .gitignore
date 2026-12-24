@@ -223,3 +223,17 @@ docs/tmp/
 !/outputs/followup/step2/predictions/SHA256SUMS
 !/outputs/followup/step2/predictions/run.json
 !/outputs/followup/step2/predictions/predictions.csv
+!/outputs/followup/step2/results/
+/outputs/followup/step2/results/*
+!/outputs/followup/step2/results/SHA256SUMS
+!/outputs/followup/step2/results/run.json
+!/outputs/followup/step2/results/simulations.csv
+!/outputs/followup/step2/results/replay.csv
+!/outputs/followup/step2/results/errors.csv
+!/outputs/followup/step2/results/primary.csv
+!/outputs/followup/step2/results/error_summary.csv
+!/outputs/followup/step2/results/rate_difference.csv
+!/outputs/followup/step2/results/descriptive_scores.csv
+!/outputs/followup/step2/results/p2.csv
+!/outputs/followup/step2/results/e4.csv
+!/outputs/followup/step2/results/direction.csv

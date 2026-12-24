@@ -16,7 +16,7 @@
 | 4 | 核對快取並發布編碼紀錄 | `wos_encode summary` | `encoding/` |
 | 5 | 預測 | `step2_predict predict` | `predictions/` |
 | 6 | 研究者 push 並確認預測 | | |
-| 7 | 驗證計分與主要比較 | 尚未實作 | |
+| 7 | 驗證計分與主要比較 | `step2_score score --confirmed` | `results/` |
 
 指令都以 `python -m diversity.followup.` 開頭，輸出在 `outputs/followup/step2/`。第 3 階段起須另行授權。
 
@@ -95,6 +95,32 @@ python -m diversity.followup.step2_predict verify    # recomputes predictions fr
 ```
 
 提交預測後即停止，等研究者 push 並確認。
+
+## 驗證計分（尚未執行）
+
+程式已寫好，只用合成資料與 CLINC150 測試。啟動前會依序檢查以下條件，缺一就停止，此時還沒有載入向量或擬合 TF-IDF。
+
+- 指令帶有 `--confirmed`，表示研究者已確認預測。
+- 基準、清單、編碼紀錄、預測四個目錄都已提交且未變更。
+- 提交預測的 commit 已存在於遠端追蹤分支。
+- `results/` 不存在，WOS 與 CLINC150 的快取檔都在。
+
+```bash
+python -m diversity.followup.step2_score score --confirmed   # then commit outputs/followup/step2/results
+python -m diversity.followup.step2_score verify              # no vectors or texts
+```
+
+計分先完成 WOS 的替換模擬，再計算兩份資料的 E4 與 P2 描述分數。所有統計表都由已存檔的計數、預測、基準與分數導出，`verify` 以相同檔案重建各表，並重播 300 個替換陣列。計數與描述分數本身是否由向量正確算出，需要備妥快取重跑才能檢查。
+
+| `results/` 的檔案 | 內容 |
+|---|---|
+| `simulations.csv`、`replay.csv` | WOS 每格的上升、持平、下降次數與替換雜湊 |
+| `errors.csv` | 每格的預測、基準、實測，以及兩個絕對誤差與其差 |
+| `primary.csv` | 主要比較與逐一排除四個家族 |
+| `error_summary.csv` | 各表示的誤差四分位數、第 90 百分位與區間 |
+| `rate_difference.csv` | WOS 反轉率減固定基準與區間 |
+| `descriptive_scores.csv` | 兩份資料的五個分數，乾淨版與三種來源版 |
+| `p2.csv`、`e4.csv`、`direction.csv` | 集中比較、方向一致率、共同方向的 10 個點 |
 
 ## 檔案
 
