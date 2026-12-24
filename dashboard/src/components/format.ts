@@ -12,6 +12,13 @@ export const pp = (value: number, digits = 2) => `${fixed(value, digits)} pp`;
 export const signedPp = (value: number, digits = 2) => `${signed(value, digits)} pp`;
 export const count = (value: number) => value.toLocaleString("en-US");
 
+/** Shortest fixed format that shows every tick exactly, so 0.025 is never printed as 0.03. */
+export function tickFormat(ticks: readonly number[], sign = false): (value: number) => string {
+  let digits = 0;
+  while (digits < 6 && ticks.some((tick) => Math.abs(Number(tick.toFixed(digits)) - tick) > 1e-9)) digits += 1;
+  return (value) => (sign ? signed(value, digits) : fixed(value, digits));
+}
+
 /** Scores span 0.01 to several hundred. Four significant digits stay readable. */
 export function score(value: number): string {
   if (value === 0) return "0";

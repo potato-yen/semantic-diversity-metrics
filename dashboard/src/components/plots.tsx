@@ -2,9 +2,9 @@ import { useMemo, type PointerEvent, type ReactNode } from "react";
 import type { Direction } from "../data/contracts";
 import { ARROWS } from "../i18n/labels";
 import { useT } from "../i18n/locale";
-import { extent, linear, log, markPath, Plot, XAxis, YAxis, type Scale, type Shape } from "./chart";
+import { extent, inside, linear, log, markPath, Plot, textWidth, XAxis, YAxis, type Scale, type Shape } from "./chart";
 import { DotField, type Dot, type FieldLayout } from "./DotField";
-import { fixed, interval, signed } from "./format";
+import { fixed, interval, signed, tickFormat } from "./format";
 import { useTooltip, type Tip } from "./Tooltip";
 
 type Tone = "ink" | "gray" | "pale" | "accent";
@@ -33,8 +33,8 @@ export function Forest({ label, rows, band, unit = "pp", digits = 2, lowSide, hi
           <>
             {band && <rect className="band" x={x(-band)} width={x(band) - x(-band)} y={box.top} height={box.bottom - box.top} />}
             <line className="zero" x1={x(0)} x2={x(0)} y1={box.top - 4} y2={box.bottom} />
-            {lowSide && x(0) - left > 70 && <text className="hint" x={x(0) - 8} y={box.top - 10} textAnchor="end">← {lowSide}</text>}
-            {highSide && right - x(0) > 70 && <text className="hint" x={x(0) + 8} y={box.top - 10}>{highSide} →</text>}
+            {lowSide && x(0) > textWidth(lowSide) + 24 && <text className="hint" x={x(0) - 8} y={box.top - 10} textAnchor="end">← {lowSide}</text>}
+            {highSide && box.width - x(0) > textWidth(highSide) + 24 && <text className="hint" x={x(0) + 8} y={box.top - 10}>{highSide} →</text>}
             {rows.map((row, i) => (
               <g key={row.key} className={`estimate ${row.strong ? "strong" : ""} tone-${row.accent ? "accent" : "ink"}`}
                 onPointerMove={(event) => tooltip.show({ title: row.label, rows: [{ label: t("Mean", "平均"), value: `${signed(row.mean, digits)} ${unit}` }, { label: t("95% interval", "95% 區間"), value: interval(row.low, row.high, digits) }] }, event.clientX, event.clientY)}
@@ -47,7 +47,39 @@ export function Forest({ label, rows, band, unit = "pp", digits = 2, lowSide, hi
                 <path className="fill" d={markPath("dot", x(row.mean), y(i), row.strong ? 5 : 4)} />
               </g>
             ))}
-            <XAxis box={inner} scale={x} format={(v) => signed(v, Math.abs(range[1] - range[0]) < 1 ? 2 : 1)} title={unit === "pp" ? t("percentage points", "百分點（pp）") : unit} />
+            <XAxis box={inner} scale={x} format={tickFormat(x.ticks, true)} title={unit === "pp" ? t("percentage points", "百分點（pp）") : unit} />
+          </>
+        );
+      }}
+    </Plot>
+  );
+}
+
+/* ---------- Single magnitudes ---------- */
+export interface LollipopRow { key: string; label: string; detail?: string; value: number; shape: Shape; tone: Tone; strong?: boolean }
+/** Values from zero on one shared scale, with the inputs of each row spelled out. */
+export function Lollipop({ label, rows, format, title }: { label: string; rows: LollipopRow[]; format: (value: number) => string; title: string }) {
+  const max = Math.max(...rows.map((row) => row.value)) * 1.06;
+  return (
+    <Plot label={`${label}. ${rows.map((row) => `${row.label}: ${format(row.value)}`).join("; ")}`} height={(width) => rows.length * (width < 700 ? 64 : 46) + 48} margin={{ left: 0, right: 0, top: 4, bottom: 40 }}>
+      {(box) => {
+        const wide = box.width >= 700, left = wide ? 330 : 8, right = box.width - (wide ? 84 : 60), step = wide ? 46 : 64;
+        const x = linear([0, max], [left, right]);
+        return (
+          <>
+            {rows.map((row, i) => {
+              const top = box.top + step * i, y = top + (wide ? step / 2 : 48);
+              return (
+                <g key={row.key} className={`estimate ${row.strong ? "strong" : ""} tone-${row.tone}`}>
+                  <text x={0} y={wide ? y - 8 : top + 14} dy="0.32em">{row.label}</text>
+                  {row.detail && <text className="hint" x={0} y={wide ? y + 9 : top + 30} dy="0.32em">{row.detail}</text>}
+                  <line className="stroke thin" x1={x(0)} x2={x(row.value)} y1={y} y2={y} />
+                  <path className={row.shape === "ring" ? "stroke open filled" : "fill"} d={markPath(row.shape, x(row.value), y, 5)} />
+                  <text className="value" x={x(row.value) + 12} y={y} dy="0.32em">{format(row.value)}</text>
+                </g>
+              );
+            })}
+            <XAxis box={{ ...box, left, right }} scale={x} format={tickFormat(x.ticks)} title={title} />
           </>
         );
       }}
@@ -108,9 +140,9 @@ export function LineChart({ label, series, height = 300, xFormat, yFormat, xTitl
 
 /* ---------- Scores of independent subsets by level ---------- */
 export interface LevelPoint { id: string; level: number; value: number }
-export function LevelPlot({ label, levels, points, means, highlight, domain, height = 230, format, xTitle }: {
+export function LevelPlot({ label, levels, points, means, highlight, domain, height = 230, xTitle }: {
   label: string; levels: readonly number[]; points: LevelPoint[]; means: { level: number; mean: number; sd?: number }[];
-  highlight?: string | null; domain: [number, number]; height?: number; format: (value: number) => string; xTitle: string;
+  highlight?: string | null; domain: [number, number]; height?: number; xTitle: string;
 }) {
   return (
     <Plot label={label} height={height} margin={{ left: 50, right: 8, top: 10, bottom: 42 }}>
@@ -124,7 +156,7 @@ export function LevelPlot({ label, levels, points, means, highlight, domain, hei
         const active = points.find((point) => point.id === highlight);
         return (
           <>
-            <YAxis box={box} scale={y} format={format} />
+            <YAxis box={box} scale={y} format={tickFormat(y.ticks)} />
             <g className="axis">
               <line x1={box.left} x2={box.right} y1={box.bottom} y2={box.bottom} />
               {levels.map((level) => <text key={level} x={center(level)} y={box.bottom + 17} textAnchor="middle">{level}</text>)}
@@ -151,11 +183,13 @@ export function LevelPlot({ label, levels, points, means, highlight, domain, hei
 /* ---------- Paired differences around zero ---------- */
 export interface DeltaPoint { id: string; delta: number; direction: Direction; tip: Tip }
 /** Stacked dots around a zero line. Rises are blue triangles, falls gray dots, ties open rings. */
-export function DeltaStrip({ label, points, selected, onSelect, format, title, domainPoints }: {
+export function DeltaStrip({ label, points, selected, onSelect, format, title, domainPoints, plain = false }: {
   label: string; points: DeltaPoint[]; selected?: string | null; onSelect?: (id: string) => void;
   format: (value: number) => string; title: string;
   /** Every value the axis must cover, so it does not move while records are revealed. */
   domainPoints?: readonly number[];
+  /** Use neutral dots when a positive difference is not a reversal. */
+  plain?: boolean;
 }) {
   const range = useMemo(() => extent([0, ...(domainPoints ?? points.map((p) => p.delta))], 0.05), [domainPoints, points]);
   const layout = useMemo(() => (width: number): FieldLayout => {
@@ -171,8 +205,8 @@ export function DeltaStrip({ label, points, selected, onSelect, format, title, d
     const dots: Dot[] = [...bins].sort((a, b) => a[0] - b[0]).flatMap(([key, group]) =>
       [...group].sort((a, b) => a.delta - b.delta).map((point, i): Dot => ({
         key: point.id, x: key * bin, y: base - step * (i + 0.5), r: Math.min(3.8, Math.max(1.6, step * 0.42)),
-        shape: point.direction === "increase" ? "up" : point.direction === "tie" ? "ring" : "dot",
-        tone: point.direction === "increase" ? "accent" : "gray", tip: point.tip,
+        shape: point.direction === "increase" && !plain ? "up" : point.direction === "tie" ? "ring" : "dot",
+        tone: point.direction === "increase" && !plain ? "accent" : plain ? "ink" : "gray", tip: point.tip,
       })));
     return {
       height: base + 40, dots,
@@ -180,12 +214,12 @@ export function DeltaStrip({ label, points, selected, onSelect, format, title, d
         <>
           <line className="zero" x1={x(0)} x2={x(0)} y1={4} y2={base + 4} />
           <g className="axis"><line x1={6} x2={width - 6} y1={base} y2={base} />
-            {x.ticks.map((tick) => <text key={tick} x={Math.max(16, Math.min(width - 22, x(tick)))} y={base + 17} textAnchor="middle">{tick === 0 ? "0" : format(tick)}</text>)}
+            {x.ticks.map((tick) => <text key={tick} x={inside(x(tick), width, format(tick))} y={base + 17} textAnchor="middle">{tick === 0 ? "0" : format(tick)}</text>)}
             <text className="axis-title" x={width / 2} y={base + 35} textAnchor="middle">{title}</text></g>
         </>
       ),
     };
-  }, [points, range, format, title]);
+  }, [points, range, format, title, plain]);
   return <DotField label={label} layout={layout} selected={selected ?? null} {...(onSelect ? { onSelect } : {})} reach={12} />;
 }
 

@@ -132,7 +132,7 @@ export default function Overview() {
   const manifest = useData("manifest.json");
   return (
     <div className="page">
-      <PageHead title={t("Three ways to score diversity", "三種計算多樣性的方式")}
+      <PageHead title={t("Three ways to score diversity", "三種計算多樣性的方式")} apparatus={t("Metric workbench", "指標工作台")}
         jumps={[{ id: "corpus", label: t("The corpus", "語料") }, { id: "route", label: t("How the study proceeds", "研究如何推進") }]}>
         <p>{t("The same points, three different answers. Move one, or replace it with a copy, and watch which scores notice.", "同一批點，三種答案。移動其中一點，或把它換成複本，看看哪些分數會察覺。")}</p>
       </PageHead>

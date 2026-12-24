@@ -67,6 +67,14 @@ export function Plot({ label, height, margin = {}, children, className }: {
   );
 }
 
+/** Rough width of a 12px label. Chinese characters are about twice as wide as Latin ones. */
+export const textWidth = (text: string) => [...text].reduce((sum, c) => sum + (c > "\u2e7f" ? 12.5 : 7), 0);
+/** Shift a centred label just enough to stay inside the drawing. */
+export function inside(x: number, width: number, text: string): number {
+  const half = textWidth(text) / 2;
+  return Math.max(half, Math.min(width - half, x));
+}
+
 export function XAxis({ box, scale, format, title, ticks = scale.ticks }: {
   box: Box; scale: Scale; format: (value: number) => string; title?: string; ticks?: number[];
 }) {
@@ -75,10 +83,10 @@ export function XAxis({ box, scale, format, title, ticks = scale.ticks }: {
       <line x1={box.left} x2={box.right} y1={box.bottom} y2={box.bottom} />
       {ticks.map((tick) => (
         <g key={tick} transform={`translate(${scale(tick)},${box.bottom})`}>
-          <line y2={4} /><text y={17} textAnchor="middle">{format(tick)}</text>
+          <line y2={4} /><text x={inside(scale(tick), box.width, format(tick)) - scale(tick)} y={17} textAnchor="middle">{format(tick)}</text>
         </g>
       ))}
-      {title && <text className="axis-title" x={(box.left + box.right) / 2} y={box.bottom + 33} textAnchor="middle">{title}</text>}
+      {title && <text className="axis-title" x={inside((box.left + box.right) / 2, box.width, title)} y={box.bottom + 33} textAnchor="middle">{title}</text>}
     </g>
   );
 }

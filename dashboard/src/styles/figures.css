@@ -22,6 +22,8 @@ svg text { fill: var(--ink); font-size: 13px; }
 .band { fill: var(--soft); }
 .hit { fill: transparent; }
 .estimate .stroke { stroke-width: 1.5; }
+.stroke.thin { stroke-width: 1; opacity: 0.6; }
+.stroke.filled { fill: var(--bg); }
 .estimate.strong text { font-weight: 600; }
 .estimate .value { font-size: 12.5px; }
 .dot { transition: fill 200ms, opacity 200ms, stroke 200ms; }
@@ -76,7 +78,6 @@ svg text { fill: var(--ink); font-size: 13px; }
 .circle .halo { fill: transparent; stroke: none; }
 .circle .handle[aria-current="true"] .halo { stroke: var(--ink); stroke-width: 1.3; }
 .circle .ghost { fill: var(--bg); stroke: var(--gray); stroke-width: 1.5; stroke-dasharray: 3 3; }
-.circle .copy { fill: var(--ink); stroke: var(--bg); stroke-width: 2; }
 .circle .loss { stroke: var(--gray); stroke-width: 1; stroke-dasharray: 3 3; }
 .circle .gain { stroke: var(--accent); stroke-width: 1.4; }
 .circle text { font-size: 12px; font-weight: 500; }
@@ -96,7 +97,7 @@ svg text { fill: var(--ink); font-size: 13px; }
 .rates th, .rates td { padding: 8px 10px; }
 .rates th[scope="row"], .rates tr > :first-child { padding-left: 0; white-space: nowrap; }
 .rates tbody td { min-width: 86px; border: 2px solid var(--bg); background: color-mix(in srgb, var(--accent) calc(var(--level) * 34%), var(--soft)); }
-.rates b { display: block; font-weight: 500; } .rates small { color: var(--ink-2); }
+.rates b { display: block; font-weight: 500; } .rates small { font-size: 12px; }
 .math { max-width: 100%; margin: 10px 0; padding: 6px 0; overflow-x: auto; font-size: 20px; }
 math { font-family: "STIX Two Math", "Cambria Math", math, serif; }
 
@@ -126,3 +127,11 @@ math { font-family: "STIX Two Math", "Cambria Math", math, serif; }
   .readout > div { grid-template-columns: minmax(0, 1fr) auto; }
   .readout .change { grid-column: 2; }
 }
+.sliders { display: grid; gap: 16px; margin-bottom: var(--s3); }
+.checks { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: var(--s3) 0 12px; border: 0; font-size: 14px; }
+.checks legend { float: left; margin-right: 20px; color: var(--ink-2); }
+.checks label { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; }
+.checks input { width: 17px; height: 17px; accent-color: var(--ink); }
+h3.part { margin: var(--s4) 0 10px; font-size: 20px; }
+.dot-block svg { display: block; }
+.claim p + p { margin-top: 8px; }

@@ -43,7 +43,7 @@ function ReversalDemo() {
   return (
     <div className="device" data-testid="reversal">
       <div>
-        <Circle angles={replaced ? REVERSAL_BEFORE.filter((_, i) => i !== REMOVED_INDEX) : REVERSAL_BEFORE}
+        <Circle angles={replaced ? REVERSAL_AFTER : REVERSAL_BEFORE}
           label={replaced ? t("The vector at −5° is gone. The vector at 65° now counts twice.", "−5° 的向量已移除，65° 的向量現在計算兩次。") : t("Six vectors at −25, −15, −5, 5, 15 and 65 degrees", "六個向量，角度為 −25、−15、−5、5、15、65 度")}>
           {others.map((angle) => {
             const p = place(angle);
@@ -55,7 +55,6 @@ function ReversalDemo() {
             );
           })}
           {replaced && <circle className="ghost" cx={removed.x} cy={removed.y} r={8} />}
-          {replaced && <circle className="copy" cx={source.x} cy={source.y} r={13} />}
         </Circle>
         <Legend items={replaced
           ? [{ label: t("distances lost with the removed vector", "隨移除點消失的距離"), line: "dotted", tone: "gray" }, { label: t("distances counted twice", "計算兩次的距離"), line: "solid", tone: "accent" }]
@@ -204,7 +203,7 @@ export default function Duplication() {
   return (
     <div className="page">
       <PageHead kicker={t("Course study, Experiment C", "課程研究 · 實驗 C")} title={t("Copies remove diversity. Some scores rise.", "複本減少多樣性，有些分數卻上升")}
-        jumps={[{ id: "draw", label: t("Draw real pairs", "抽取真實配對") }, { id: "results", label: t("Full results", "完整結果") }, { id: "why", label: t("Why it happens", "為什麼會這樣") }]}>
+        apparatus={t("Six synthetic vectors", "六個人工向量")} jumps={[{ id: "draw", label: t("Draw real pairs", "抽取真實配對") }, { id: "results", label: t("Full results", "完整結果") }, { id: "why", label: t("Why it happens", "為什麼會這樣") }]}>
         <p>{t("Replace a sentence with a copy of another and the set holds one distinct sentence fewer. A diversity score should drop. Start with six vectors where it does not.", "把一句換成另一句的複本，集合就少了一句相異的句子，多樣性分數應該下降。先看六個向量，它在這裡沒有下降。")}</p>
       </PageHead>
       <ReversalDemo />

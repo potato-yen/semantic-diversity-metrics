@@ -65,7 +65,7 @@ function Wall({ pairs, records, selected, onSelect, sorted }: {
         const record = records.get(pair.id);
         dots.push({
           key: pair.id, x: x + cell * ((i % 10) + 0.5), y: y + 24 + cell * (Math.floor(i / 10) + 0.5),
-          r: record ? cell * (record.direction === "increase" ? 0.36 : 0.29) : Math.max(1.6, cell * 0.11),
+          r: record ? cell * (record.direction === "increase" ? 0.36 : 0.29) : Math.max(1.8, cell * 0.13),
           shape: !record ? "dot" : record.direction === "increase" ? "up" : record.direction === "tie" ? "ring" : "dot",
           tone: !record ? "pale" : record.direction === "increase" ? "accent" : "gray",
           tip: record ? pairTip(t, describe(pair.id), [t("clean", "乾淨"), t("contaminated", "污染")], record) : { title: describe(pair.id), rows: [{ label: t("Result", "結果"), value: t("not revealed", "尚未揭曉") }] },
@@ -355,7 +355,7 @@ export default function Robustness() {
   return (
     <div className="page">
       <PageHead kicker={t("Follow-up, Step 1", "後續研究 · Step 1")} title={t("Two hundred new bases, the same reversal", "兩百個新基底，反轉仍在")}
-        jumps={[{ id: "results", label: t("Full results", "完整結果") }, { id: "balance", label: t("Concentrated copies", "集中複製") }, { id: "diagnostics", label: t("Diagnostics", "診斷") }]}>
+        apparatus={t("Memory wall", "記憶牆")} jumps={[{ id: "results", label: t("Full results", "完整結果") }, { id: "balance", label: t("Concentrated copies", "集中複製") }, { id: "diagnostics", label: t("Diagnostics", "診斷") }]}>
         <p>{t("Every mark below is one stored comparison: a clean subset and the same subset after duplication. Reveal them and watch the reversals accumulate.", "下面每個標記是一組已存的比較：一份乾淨子集，與它加入重複後的版本。逐一揭曉，看反轉如何累積。")}</p>
       </PageHead>
       <Load files={[stats, corpus]} height={700}>{(data, words) => (

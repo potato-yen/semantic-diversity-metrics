@@ -4,8 +4,8 @@ import { usePreferences, useT } from "../i18n/locale";
 import { REPOSITORY } from "../app/nav";
 
 /** Page header. The jump links let a reader skip the device and go straight to full results. */
-export function PageHead({ title, kicker, children, jumps = [] }: {
-  title: string; kicker?: string; children: ReactNode; jumps?: { id: string; label: string }[];
+export function PageHead({ title, kicker, children, jumps = [], apparatus }: {
+  title: string; /** Spoken heading of the device that follows, for pages that open with one. */ apparatus?: string; kicker?: string; children: ReactNode; jumps?: { id: string; label: string }[];
 }) {
   const t = useT();
   return (
@@ -18,6 +18,7 @@ export function PageHead({ title, kicker, children, jumps = [] }: {
           {jumps.map((jump) => <JumpLink key={jump.id} {...jump} />)}
         </nav>
       )}
+      {apparatus && <h2 className="visually-hidden">{apparatus}</h2>}
     </header>
   );
 }

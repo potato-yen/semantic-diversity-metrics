@@ -16,7 +16,6 @@ import { useRunner } from "../runner/useRunner";
 type Experiment = "A" | "B";
 const LEVELS: Record<Experiment, number[]> = { A: [10, 30, 50, 100, 150], B: [1, 2, 5, 10] };
 const SIZES = [300, 600];
-const axis = (value: number) => (Math.abs(value) >= 100 ? value.toFixed(0) : value >= 10 ? value.toFixed(0) : value.toFixed(2));
 
 function valueOf(subset: LevelSubset, representation: Representation, metric: CourseMetric) {
   return subset.scores[repIndex(representation)]?.[courseMetricIndex(metric)] as number;
@@ -79,7 +78,7 @@ function Sampler({ experiment, data, corpus }: { experiment: Experiment; data: C
             <div key={metric}>
               <h3>{metricName(t, metric)}</h3>
               <LevelPlot label={t(`${metricName(t, metric)} of ${drawn.length} drawn subsets by level`, `已抽出 ${drawn.length} 份子集的${metricName(t, metric)}`)}
-                levels={levels} xTitle={what} format={axis} highlight={current?.id ?? null}
+                levels={levels} xTitle={what} highlight={current?.id ?? null}
                 domain={extent(pool.map((s) => valueOf(s, representation, metric)))}
                 points={drawn.map((s) => ({ id: s.id, level: s.level, value: valueOf(s, representation, metric) }))}
                 means={levels.flatMap((value) => { const m = mean(drawn.filter((s) => s.level === value).map((s) => valueOf(s, representation, metric))); return m === null ? [] : [{ level: value, mean: m }]; })} />
@@ -112,7 +111,7 @@ function Results({ experiment, data }: { experiment: Experiment; data: CourseAB 
           return (
             <Figure key={representation} title={<>{REPRESENTATION_NAMES[representation]} <span className="muted">ρ = {rho === null ? "–" : fixed(rho, 2)}</span></>}>
               <LevelPlot label={t(`${REPRESENTATION_NAMES[representation]}: ${means.map((m) => `${m.level}: ${score(m.mean)}`).join(", ")}`, `${REPRESENTATION_NAMES[representation]}：${means.map((m) => `${m.level}：${score(m.mean)}`).join("，")}`)}
-                levels={levels} xTitle={what} format={axis} points={points} means={means}
+                levels={levels} xTitle={what} points={points} means={means}
                 domain={extent([...points.map((p) => p.value), ...means.flatMap((m) => [m.mean - m.sd, m.mean + m.sd])])} height={220} />
             </Figure>
           );
@@ -143,7 +142,7 @@ export default function LevelStudy({ experiment }: { experiment: Experiment }) {
     <div className="page">
       <PageHead kicker={isA ? t("Course study, Experiment A", "課程研究 · 實驗 A") : t("Course study, Experiment B", "課程研究 · 實驗 B")}
         title={isA ? t("More intents, higher scores?", "意圖越多，分數越高嗎？") : t("The same ten intents, spread wider", "同樣十個意圖，分散到更多領域")}
-        jumps={[{ id: "results", label: t("Full results", "完整結果") }, { id: "reading", label: t("How to read them", "如何解讀") }]}>
+        apparatus={t("Draw scored subsets", "抽取已計分的子集")} jumps={[{ id: "results", label: t("Full results", "完整結果") }, { id: "reading", label: t("How to read them", "如何解讀") }]}>
         <p>{isA
           ? t("Ten domains stay fixed while the number of intents grows from 10 to 150. Choose a level and draw the subsets the study scored.", "固定 10 個領域，意圖數由 10 增加到 150。選一個條件，抽出研究實際計分過的子集。")
           : t("Every subset has ten intents. Only the number of domains they come from changes, from 1 to 10. Watch the ten lit dots spread over more rows.", "每份子集都有 10 個意圖，只改變它們來自幾個領域，由 1 到 10。留意十個亮點如何分散到更多列。")}</p>

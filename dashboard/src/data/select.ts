@@ -1,8 +1,8 @@
 /** Pure selectors. Pages never compute statistics inline. */
 import {
   COURSE_METRICS, METRICS, PERCENTS, REPRESENTATIONS,
-  type Arrangement, type CourseMetric, type Direction, type Family, type Grid, type Metric,
-  type Percent, type Representation, type RepresentationOrAll, type Step1Scores, type Table,
+  type Arrangement, type CourseMetric, type Direction, type Exp2, type Family, type Grid, type Metric,
+  type Percent, type Representation, type RepresentationOrAll, type ScalePredictor, type Step1Scores, type Table,
 } from "./contracts";
 
 const decoded = new WeakMap<object, unknown[]>();
@@ -143,4 +143,41 @@ export function perBaseDifference(
 /** Turn simulation counts into a rate grid. */
 export function rateGrid(increased: Record<Representation, Grid>, draws: number): Record<Representation, Grid> {
   return Object.fromEntries(REPRESENTATIONS.map((name) => [name, increased[name].map((row) => row.map((k) => k / draws))])) as Record<Representation, Grid>;
+}
+
+export const averageGrid = (grid: Record<Representation, Grid>, name: RepresentationOrAll, percent: PercentFilter): number =>
+  mean(members(name).flatMap((rep) => grid[rep].flatMap((row) => (percent === "all" ? row : [row[percentIndex(percent)] as number])))) as number;
+
+/** Share of values at or below each value, for a cumulative curve. */
+export function cumulative(values: readonly number[]): { x: number; y: number }[] {
+  const sorted = [...values].sort((a, b) => a - b);
+  return [{ x: 0, y: 0 }, ...sorted.map((x, i) => ({ x, y: (i + 1) / sorted.length }))];
+}
+
+/* Experiment 2 */
+export interface ScaleFilter { representation: RepresentationOrAll; percent: PercentFilter; t: number | "all" }
+export interface ScalePoint { n: number; predicted: number; actual: number; errorPp: number }
+/** Mean prediction, observation and absolute error at every size for one predictor. */
+export function scalePoints(data: Exp2, predictor: ScalePredictor, { representation, percent, t }: ScaleFilter): ScalePoint[] {
+  const first = data.sizes[0];
+  if (!first) throw new Error("Experiment 2 has no sizes");
+  return data.sizes.map((size) => {
+    const guess = (rep: Representation, base: number, j: number): number => {
+      switch (predictor) {
+        case "fifty": return 0.5;
+        case "carry": return (first.increased[rep][base]?.[j] as number) / data.draws;
+        case "scaled_carry": return size.scaledCarry[rep][base]?.[j] as number;
+        default: return size[predictor].predicted[rep][base]?.[j] as number;
+      }
+    };
+    const cells = members(representation).flatMap((rep) =>
+      (t === "all" ? data.bases.map((base) => base.t) : [t]).flatMap((base) =>
+        (percent === "all" ? PERCENTS.map((_, j) => j) : [percentIndex(percent)]).map((j) => ({
+          predicted: guess(rep, base, j), actual: (size.increased[rep][base]?.[j] as number) / data.draws,
+        }))));
+    return {
+      n: size.n, predicted: mean(cells.map((c) => c.predicted)) as number, actual: mean(cells.map((c) => c.actual)) as number,
+      errorPp: mean(cells.map((c) => errorPp(c.predicted, c.actual))) as number,
+    };
+  });
 }

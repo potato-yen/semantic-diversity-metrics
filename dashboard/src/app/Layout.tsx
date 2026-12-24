@@ -14,7 +14,7 @@ export function Preferences({ github = true }: { github?: boolean }) {
       </button>
       <button type="button" onClick={() => setLocale(locale === "zh" ? "en" : "zh")}
         lang={locale === "zh" ? "en" : "zh-Hant"}
-        aria-label={locale === "zh" ? "Switch to English" : "切換為繁體中文"}>
+        aria-label={locale === "zh" ? "EN, switch to English" : "繁中，切換為繁體中文"}>
         {locale === "zh" ? "EN" : "繁中"}
       </button>
     </div>

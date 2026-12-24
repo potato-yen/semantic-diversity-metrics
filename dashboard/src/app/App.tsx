@@ -33,7 +33,8 @@ function NotFound() {
   const { t } = usePreferences();
   return <div className="page"><h1>{t("Page not found", "找不到頁面")}</h1><p><Link to="/overview">{t("Go to the overview", "前往總覽")}</Link></p></div>;
 }
-const page = (element: ReactNode) => <Boundary key={location.hash}><Suspense fallback={<div className="page loading" aria-busy="true" />}>{element}</Suspense></Boundary>;
+/** Keyed by path, so an error on one page is not carried to the next. */
+const page = (path: string, element: ReactNode) => <Boundary key={path}><Suspense fallback={<div className="page loading" aria-busy="true" />}>{element}</Suspense></Boundary>;
 
 export function App() {
   return (
@@ -43,14 +44,14 @@ export function App() {
           <Routes>
             <Route path="/" element={<Landing />} />
             <Route element={<Layout />}>
-              <Route path="/overview" element={page(<Overview />)} />
-              <Route path="/intent-richness" element={page(<LevelStudy key="A" experiment="A" />)} />
-              <Route path="/domain-breadth" element={page(<LevelStudy key="B" experiment="B" />)} />
-              <Route path="/duplication" element={page(<Duplication />)} />
-              <Route path="/robustness" element={page(<Robustness />)} />
-              <Route path="/prediction" element={page(<Prediction />)} />
-              <Route path="/formula" element={page(<Formula />)} />
-              <Route path="/methods" element={page(<Methods />)} />
+              <Route path="/overview" element={page("/overview", <Overview />)} />
+              <Route path="/intent-richness" element={page("/intent-richness", <LevelStudy key="A" experiment="A" />)} />
+              <Route path="/domain-breadth" element={page("/domain-breadth", <LevelStudy key="B" experiment="B" />)} />
+              <Route path="/duplication" element={page("/duplication", <Duplication />)} />
+              <Route path="/robustness" element={page("/robustness", <Robustness />)} />
+              <Route path="/prediction" element={page("/prediction", <Prediction />)} />
+              <Route path="/formula" element={page("/formula", <Formula />)} />
+              <Route path="/methods" element={page("/methods", <Methods />)} />
               <Route path="*" element={<NotFound />} />
             </Route>
           </Routes>
