@@ -62,7 +62,7 @@ svg text { fill: var(--ink); font-size: 13px; }
 .readout .big { font-size: 20px; font-weight: 500; }
 .readout .change { text-align: right; white-space: nowrap; }
 /* Overview: one canvas and three lenses */
-.bench, .lab { display: grid; grid-template-columns: minmax(0, 1fr) 288px; gap: 38px; align-items: start; }
+.bench, .lab { display: grid; grid-template-columns: minmax(0, 718fr) minmax(250px, 364fr); gap: 38px; align-items: start; }
 .canvas { display: block; width: 100%; height: auto; background: var(--soft); user-select: none; -webkit-user-select: none; }
 .canvas .grip { cursor: grab; touch-action: none; }
 .canvas .grip:active { cursor: grabbing; }
@@ -71,14 +71,14 @@ svg text { fill: var(--ink); font-size: 13px; }
 .canvas .grip:focus-visible .spot { fill: var(--bg); stroke: var(--ink); stroke-width: 4; }
 .canvas text { font-size: 20px; font-weight: 600; stroke: var(--soft); stroke-width: 6px; paint-order: stroke; }
 .question { margin: 14px 0 18px; font-size: 18px; }
-.lens { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 16px; align-items: center; width: 100%; padding: 14px 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; text-align: left; }
+.lens { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 20px; align-items: center; width: 100%; padding: 16px 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; text-align: left; }
 .lens:last-child { border-bottom: 1px solid var(--line); }
 .lens:hover:not(:disabled) { background: none; border-color: var(--line); }
 .lens:hover .name { color: var(--ink); }
 .lens svg { display: block; width: 100%; height: auto; }
 .lens .name { display: block; color: var(--ink-2); line-height: 1.5; }
 .lens[aria-pressed="true"] .name { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 5px; }
-.lens .value { font-size: 29px; font-weight: 600; line-height: 1.2; }
+.lens .value { font-size: 34px; font-weight: 600; line-height: 1.2; }
 .lens .accent, .lens .muted { font-size: 15px; white-space: nowrap; }
 .lenses + .note { margin-top: 16px; }
 .intent-card h3 { margin: 2px 0 12px; font-size: 26px; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
