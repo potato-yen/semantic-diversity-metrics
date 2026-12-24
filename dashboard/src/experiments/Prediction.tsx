@@ -55,7 +55,8 @@ function PredictionDesk({ bases, predictions }: { bases: Step2Bases; predictions
   const [progress, setProgress] = useState<{ key: string; stage: Stage }>({ key, stage: 0 });
   // Any other selection starts covered again, so an old answer can never sit under a new question.
   const stage: Stage = progress.key === key ? progress.stage : 0;
-  // The observed counts are fetched only after the prediction is on screen and the reader asks for them.
+  // The desk receives the observed counts only when the reader asks for them. The full results below read
+  // the same file on their own; nothing observed ever enters the prediction shown here.
   const results = useData(stage === 2 ? "step2/results.json" : null);
   const baseline = useData(stage === 2 ? "step2/baseline.json" : null);
   const manifest = useData("manifest.json");
@@ -82,7 +83,7 @@ function PredictionDesk({ bases, predictions }: { bases: Step2Bases; predictions
           <Note>{t("Ten from each of ten subdomains. Dots count abstracts; they are not coordinates.", "十個子領域各 10 篇。點只表示篇數，不是座標。")}</Note>
           <Details summary={t("Classes and IDs of this base", "這個基底的類別與 ID")}>
             <DataTable caption={t(`Base t = ${base}, seed ${info.seed}`, `基底 t = ${base}，種子 ${info.seed}`)} rows={info.classes.map((c, i) => ({ c, ids: info.calibrationIds.slice(i * 10, i * 10 + 10) }))} columns={[
-              { head: t("Domain", "領域"), cell: (r) => r.c[1], numeric: true }, { head: t("Subdomain", "子領域"), cell: (r) => r.c[0], numeric: true }, { head: t("Calibration IDs", "校準 ID"), cell: (r) => <code>{r.ids.map(wosId).join(" ")}</code> }]} />
+              { head: t("Domain", "領域"), cell: (r) => r.c[1], numeric: true }, { head: t("Subdomain", "子領域"), cell: (r) => r.c[0], numeric: true }, { head: t("Calibration IDs", "校準 ID"), cell: (r) => <code className="wrap">{r.ids.map(wosId).join(" ")}</code> }]} />
           </Details>
         </div>
         <div>

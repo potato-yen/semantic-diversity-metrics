@@ -31,7 +31,7 @@ function Methods({ exp1, predictions, results, baseline }: { exp1: Exp1; predict
   const seen: Record<Method | "fixed", string> = {
     formula: t("100 WOS texts of this base, no simulation", "本基底 100 篇 WOS，不需模擬"),
     A: t("the same 100 texts, simulated at N = 100", "相同 100 篇，在 N = 100 模擬"),
-    B: t("the same 100 texts, simulated, then moved to n = 600", "相同 100 篇，模擬後換算到 n = 600"),
+    B: t("same 100 texts, simulated, scaled to n = 600", "相同 100 篇，模擬後換算到 n = 600"),
     C: t("observed rates of 99 other WOS bases", "其他 99 個 WOS 基底的實測反轉率"),
     fixed: t("no WOS text, average rates from CLINC150", "未看過 WOS，取 CLINC150 平均反轉率"),
   };
@@ -62,8 +62,8 @@ function Methods({ exp1, predictions, results, baseline }: { exp1: Exp1; predict
       </Figure>
       <Note>{t("The shaded band is ±0.5 pp, chosen in advance as practically equal. A difference counts as equal only when its whole interval lies inside. One method's own error being small says nothing about that.", "灰底為 ±0.5 個百分點，是事前選定的實務相當範圍。要整段區間都落在其中才算相當，單一方法的誤差大小不能這樣判讀。")}</Note>
       <div className="claim">
-        <p>{t(`Against B the difference is ${signed(main.mean, 3)} ${interval(main.low, main.high, 3)}: practically equal, with a slight edge that comes mainly from TF-IDF. Without TF-IDF it is ${signed(withoutTfidf.mean, 3)} ${interval(withoutTfidf.low, withoutTfidf.high, 3)} and no difference is visible. C is closer than the formula by ${fixed(against.mean, 3)} ${interval(against.low, against.high, 3)}.`,
-          `對 B 的差值為 ${signed(main.mean, 3)} ${interval(main.low, main.high, 3)}：實務上相當，微小優勢主要來自 TF-IDF。排除 TF-IDF 後為 ${signed(withoutTfidf.mean, 3)} ${interval(withoutTfidf.low, withoutTfidf.high, 3)}，看不出差別。C 比公式準 ${fixed(against.mean, 3)} ${interval(against.low, against.high, 3)}。`)}</p>
+        <p>{t(`Against B the difference is ${signedPp(main.mean, 3)} ${interval(main.low, main.high, 3)}: practically equal, with a slight edge that comes mainly from TF-IDF. Without TF-IDF it is ${signedPp(withoutTfidf.mean, 3)} ${interval(withoutTfidf.low, withoutTfidf.high, 3)} and no difference is visible. C is closer than the formula by ${pp(against.mean, 3)} ${interval(against.low, against.high, 3)}.`,
+          `對 B 的差值為 ${signedPp(main.mean, 3)} ${interval(main.low, main.high, 3)}：實務上相當，微小優勢主要來自 TF-IDF。排除 TF-IDF 後為 ${signedPp(withoutTfidf.mean, 3)} ${interval(withoutTfidf.low, withoutTfidf.high, 3)}，看不出差別。C 比公式準 ${pp(against.mean, 3)} ${interval(against.low, against.high, 3)}。`)}</p>
         <p>{t("So accuracy is not the reason to use the formula. It needs no simulation and it explains why reversals happen. Where many observed rates from the same dataset exist, averaging them is closer.", "因此準確度不是採用公式的理由。它的價值在於不需模擬，並能解釋反轉為何發生。已有大量同資料集實測時，直接取平均更準。")}</p>
       </div>
       <Details summary={t("Per-base results", "逐基底結果")}>
@@ -182,7 +182,7 @@ function ScaleStudy({ stats, corpus }: { stats: Exp2Stats; corpus: Corpus }) {
         <RepresentationSelect value={representation} onChange={setRepresentation} />
         <Segmented label={t("Replaced", "替換比例")} value={percent} onChange={setPercent} options={[{ value: "all" as PercentFilter, label: t("All", "全部") }, ...PERCENTS.map((value) => ({ value: value as PercentFilter, label: `${value}%` }))]} />
         <Select label={t("Base", "基底")} value={base} onChange={setBase} options={Array.from({ length: 100 }, (_, value) => ({ value, label: `t = ${value}` }))} />
-        <Segmented label={t("Charts show", "圖表顯示")} value={scope} onChange={setScope} options={[{ value: "mean", label: t("Mean of 100 bases", "100 個基底平均") }, { value: "base", label: t("This base only", "僅此基底") }]} />
+        <Segmented label={t("Numbers and charts show", "數值與圖表顯示")} value={scope} onChange={setScope} options={[{ value: "mean", label: t("Mean of 100 bases", "100 個基底平均") }, { value: "base", label: t("This base only", "僅此基底") }]} />
       </div>
       <Load files={[file]} height={620}>{(data) => {
         const filter = { representation, percent, t: scope === "mean" ? "all" as const : base };
@@ -200,6 +200,7 @@ function ScaleStudy({ stats, corpus }: { stats: Exp2Stats; corpus: Corpus }) {
                 <Note>{t(`Base t = ${base}: 5 domains × ${size.classesPerDomain} classes × 60 texts = ${count(n)}. Every smaller size is contained in the larger one. Calibration always uses the first two classes per domain.`, `基底 t = ${base}：5 個領域 × ${size.classesPerDomain} 類 × 60 篇 = ${count(n)}。較小規模都包含在較大規模內，固定校準只用每個領域最先抽到的兩類。`)}</Note>
               </div>
               <div className="readout" data-testid="scale-readout">
+                <h3>{scope === "mean" ? t(`Mean of 100 bases, n = ${count(n)}`, `100 個基底平均，n = ${count(n)}`) : t(`Base t = ${base} only, n = ${count(n)}`, `僅基底 t = ${base}，n = ${count(n)}`)}</h3>
                 <div><span>{predictorName(t, "empirical")}</span><span className="big">{pct(now.actual, 2)}</span><span /></div>
                 <div><span>{predictorName(t, "fixed")}</span><span className="big">{pct(now.predicted, 2)}</span><span className="change muted">{t("error", "誤差")} {pp(now.errorPp)}</span></div>
                 <div><span>{t(`Growing, ${size.growing.texts} texts`, `隨類別增加，${size.growing.texts} 篇`)}</span><span className="big">{pct(growing.predicted, 2)}</span><span className="change muted">{t("error", "誤差")} {pp(growing.errorPp)}</span></div>

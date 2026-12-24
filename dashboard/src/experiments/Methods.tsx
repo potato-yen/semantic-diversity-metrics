@@ -1,7 +1,7 @@
 import { Load } from "../components/controls";
 import { count, fixed, percent as pct, pp } from "../components/format";
 import { ExpectedFormula, IdentityFormula, NearestFormula, ReversalFormula, VendiFormula } from "../components/Math";
-import { CheckStatus, Commit, DataTable, Details, Note, PageHead, Section, Source } from "../components/page";
+import { Commit, DataTable, Details, Note, PageHead, Section, Source } from "../components/page";
 import type { Explore, Manifest } from "../data/contracts";
 import { useData } from "../data/load";
 import { one, rows } from "../data/select";
@@ -46,6 +46,20 @@ function Explorations({ data }: { data: Explore }) {
         <DataTable caption={t("E9, pairs that rose out of 180", "E9，180 組中上升的組數")} rows={rows(data.e9)} columns={[{ head: t("Model", "模型"), cell: (r) => REPRESENTATION_NAMES[r.representation] }, { head: t("Dimensions", "維度"), cell: (r) => count(r.dimension), numeric: true }, { head: t("Old encoding", "舊編碼"), cell: (r) => r.increaseFrozen, numeric: true }, { head: "FP32", cell: (r) => r.increaseFp32, numeric: true }]} />
       </Details>
     </>
+  );
+}
+
+/** Names the parts on each side, so one unfinished check is not read as all of them. */
+function CheckSummary({ manifest }: { manifest: Manifest }) {
+  const t = useT();
+  const names: Record<string, string> = { course: t("the course study", "課程研究"), step1: "Step 1", step2: "Step 2", exp1: t("Step 3 Experiment 1", "Step 3 實驗 1"), exp2: t("Step 3 Experiment 2", "Step 3 實驗 2"), exp3a: t("Step 3 Experiment 3A", "Step 3 實驗 3A"), exp3b: t("Step 3 Experiment 3B", "Step 3 實驗 3B") };
+  const list = (state: "verified" | "pending") => Object.keys(manifest.status).filter((key) => manifest.status[key]?.independentCheck === state).map((key) => names[key] ?? key).join(t(", ", "、"));
+  const pending = list("pending");
+  return (
+    <p className="claim" data-testid="check-summary">
+      {t("Formal scoring is complete for every experiment. Independently checked: ", "所有實驗的正式計分都已完成。已獨立核對：")}{list("verified")}{t(".", "。")}
+      {pending && <>{" "}{t("Independent check in progress: ", "獨立核對進行中：")}<b>{pending}</b>{t(".", "。")}</>}
+    </p>
   );
 }
 
@@ -146,8 +160,7 @@ export default function Methods() {
       </Section>
       <Section id="explorations" title={t("Explorations E1–E9", "探索 E1–E9")}><Load files={[explore]}>{(data) => <Explorations data={data} />}</Load></Section>
       <Section id="sources" title={t("Sources and status", "來源與狀態")}>
-        <CheckStatus experiment="exp2" />
-        <Load files={[manifest]}>{(data) => <Provenance manifest={data} />}</Load>
+        <Load files={[manifest]}>{(data) => <><CheckSummary manifest={data} /><Provenance manifest={data} /></>}</Load>
         <ul className="points" style={{ marginTop: 24 }}>
           <li>{t("CLINC150 example sentences: ", "CLINC150 例句：")}Larson et al. (2019), <a href="https://www.aclweb.org/anthology/D19-1131" target="_blank" rel="noreferrer">An Evaluation Dataset for Intent Classification and Out-of-Scope Prediction</a>, CC BY 3.0{t(", unmodified.", "，未經修改。")}</li>
           <li>WOS-46985: Kowsari et al. (2017), <a href="https://doi.org/10.1109/ICMLA.2017.0-134" target="_blank" rel="noreferrer">HDLTex</a>, CC BY 4.0. {t("No abstract text is published here.", "本站不刊登摘要原文。")}</li>
