@@ -28,5 +28,15 @@ export async function open(page: Page, path: string, options: { locale?: string;
   if (path) await expect(page.locator("h1")).toBeVisible();
   await expect(page.locator(".loading")).toHaveCount(0);
 }
+/** Labels that leave their drawing or cover each other, for every figure inside a scope. */
+export const labelProblems = (page: Page, scope = "body") => page.locator(scope).locator(".plot svg, .field svg, .circle").evaluateAll((nodes) => nodes.flatMap((svg) => {
+  const frame = svg.getBoundingClientRect();
+  const boxes = [...svg.querySelectorAll("text")].map((text) => ({ text: text.textContent, box: text.getBoundingClientRect() })).filter((item) => item.box.width > 0);
+  const outside = svg.classList.contains("circle") ? [] : boxes.filter(({ box }) => box.left < frame.left - 1 || box.right > frame.right + 1).map(({ text }) => `outside: ${text}`);
+  const covered = boxes.flatMap((a, i) => boxes.slice(i + 1).filter((b) =>
+    Math.min(a.box.right, b.box.right) - Math.max(a.box.left, b.box.left) > 2 && Math.min(a.box.bottom, b.box.bottom) - Math.max(a.box.top, b.box.top) > 5).map((b) => `overlap: ${a.text} | ${b.text}`));
+  return [...outside, ...covered];
+}));
+
 export const choose = (page: Page, legend: string, option: string, scope = "body") =>
   page.locator(scope).locator("fieldset.segmented", { hasText: legend }).first().locator("label", { hasText: new RegExp(`^${option}$`) }).click();

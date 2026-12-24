@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, open, PAGES, test } from "./helpers";
+import { expect, labelProblems, open, PAGES, test } from "./helpers";
 
 test("reads from the landing page through every page", async ({ page }) => {
   await open(page, "");
@@ -33,18 +33,7 @@ for (const locale of ["en", "zh"]) for (const width of [320, 390, 768, 1360]) {
         hidden: [document.documentElement, document.body, document.querySelector("main")].some((node) => node && getComputedStyle(node).overflowX === "hidden"),
       }));
       expect(result, path).toEqual({ overflow: 0, hidden: false });
-      // Text of every figure must stay inside its own drawing.
-      const outside = await page.locator(".plot svg, .field svg").evaluateAll((nodes) => nodes.flatMap((svg) => {
-        const frame = svg.getBoundingClientRect();
-        return [...svg.querySelectorAll("text")].filter((text) => { const box = text.getBoundingClientRect(); return box.left < frame.left - 1 || box.right > frame.right + 1; }).map((text) => text.textContent);
-      }));
-      expect(outside, path).toEqual([]);
-      const overlapping = await page.locator(".plot svg, .field svg, .circle").evaluateAll((nodes) => nodes.flatMap((svg) => {
-        const boxes = [...svg.querySelectorAll("text")].map((text) => ({ text: text.textContent, box: text.getBoundingClientRect() })).filter((item) => item.box.width > 0);
-        return boxes.flatMap((a, i) => boxes.slice(i + 1).filter((b) =>
-          Math.min(a.box.right, b.box.right) - Math.max(a.box.left, b.box.left) > 2 && Math.min(a.box.bottom, b.box.bottom) - Math.max(a.box.top, b.box.top) > 5).map((b) => `${a.text} | ${b.text}`));
-      }));
-      expect(overlapping, path).toEqual([]);
+      expect(await labelProblems(page), path).toEqual([]);
     }
   });
 }
@@ -68,6 +57,23 @@ test("remembers language and theme and sets the document language", async ({ pag
   await expect(page.locator("html")).toHaveAttribute("lang", "zh-Hant");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.locator("h1")).toHaveText("三種計算多樣性的方式");
+});
+
+test("redraws the vector field in the new theme's color", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page, "", { theme: "dark" });
+  // Darkest drawn pixel, 0 to 255. Light arrows on a light page would be close to white.
+  const ink = () => page.locator("canvas").evaluate((node) => {
+    const canvas = node as HTMLCanvasElement;
+    const { data } = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height);
+    let red = 0, strongest = 0;
+    for (let i = 0; i < data.length; i += 4) if (data[i + 3]! > strongest) { strongest = data[i + 3]!; red = data[i]!; }
+    return red;
+  });
+  await expect.poll(ink).toBeGreaterThan(200);
+  await page.getByRole("button", { name: "Switch to light theme" }).click();
+  await expect.poll(ink).toBeLessThan(60);
+  await expect(page.getByRole("link", { name: "GitHub repository" })).toHaveAttribute("href", "https://github.com/potato-yen/semantic-diversity-metrics");
 });
 
 test("opens the same navigation in a drawer on phones", async ({ page }) => {

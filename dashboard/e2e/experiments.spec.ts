@@ -1,5 +1,5 @@
 import { tally } from "../src/data/select";
-import { choose, data, expect, open, test } from "./helpers";
+import { choose, data, expect, labelProblems, open, test } from "./helpers";
 
 test("the workbench reacts to dragging, keys, copies and reset", async ({ page }) => {
   await open(page, "overview");
@@ -125,6 +125,38 @@ test("identical lists are never compared as concentrated copies", async ({ page 
   await choose(page, "Replaced", "10%", section);
   await expect(runner.locator(".progress")).toHaveText("No comparison exists for this selection.");
   await expect(runner.getByRole("button", { name: "Draw one" })).toBeDisabled();
+});
+
+for (const width of [320, 390, 768, 1360]) {
+  test(`copy counts stay readable for every intent at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await open(page, "robustness");
+    const section = "#balance";
+    for (const [n, ratio] of [["300", "30%"], ["300", "50%"], ["600", "10%"], ["600", "50%"]] as const) {
+      await choose(page, "Sentences", n, section);
+      await choose(page, "Replaced", ratio, section);
+      const each = (Number(n) / 10) * (parseInt(ratio) / 100);
+      await expect(page.locator(section)).toContainText(`Three sources · ×${1 + each / 3} each`);
+      await expect(page.locator(section)).toContainText(`One source · ×${1 + each} each`);
+      const intent = page.locator(section).getByLabel("Intent");
+      for (let i = 0; i < 10; i += 1) {
+        await intent.selectOption(String(i));
+        expect(await labelProblems(page, section), `${n} ${ratio} intent ${i}`).toEqual([]);
+      }
+    }
+  });
+}
+
+test("figures stay readable after everything is revealed on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  for (const path of ["intent-richness", "duplication", "robustness", "prediction", "formula"]) {
+    await open(page, path);
+    for (const name of ["Reveal all", "Predict", "Reveal empirical"]) for (const button of await page.getByRole("button", { name, exact: true }).all()) if (await button.isEnabled()) await button.click();
+    for (const box of await page.locator(".checks input").all()) await box.check();
+    await page.locator("details").evaluateAll((nodes) => nodes.forEach((node) => { (node as HTMLDetailsElement).open = true; }));
+    await expect(page.locator(".loading")).toHaveCount(0);
+    expect(await labelProblems(page), path).toEqual([]);
+  }
 });
 
 test("predictions come first and never outlive their question", async ({ page }) => {
