@@ -35,13 +35,13 @@ npx playwright install chromium && npm run test:e2e
 | `source/clinc150-corpus.json` | 意圖、清洗後句數與每個意圖三句例句 |
 | `src/data/contracts.ts` | 每個 JSON 的型別與單位 |
 
-- 目前對應研究版本 `20f2b0c`。各來源的 SHA-256 列於 `public/data/manifest.json`。
+- 目前對應研究版本 `b2479dc`。各來源的 SHA-256 列於 `public/data/manifest.json`。
 - 機率一律為 0–1，名稱以 `Pp` 結尾者為百分點。`delta` 一律為污染減乾淨，或集中減均勻。
 - 缺列、重複、錯誤配對、單位或正負號不符時，生成器會停止，不會更動已有的 JSON。
 
 **更新研究資料。** 修改 `generate_data.py` 的 `REVISION`，執行 `npm run data:generate`，再提交 JSON。若 `docs/followup/verification/` 的核對紀錄有變，程式會停止。請先讀過新紀錄，再更新 `VERIFICATION` 與 `RECORD_HASHES`。
 
-**目前狀態。** 所有實驗都已完成正式計分。Step 3 實驗 2 與 3B 的分數仍在獨立核對，網站上標為進行中。
+**目前狀態。** 所有實驗都已完成正式計分與獨立核對。核對由另一個 AI Agent 在同一台機器完成，不等於外部複現。
 
 **例句。** 取自 [CLINC150](https://github.com/clinc/oos-eval)，授權為 CC BY 3.0，未經修改。只有重建例句檔時才需要原始資料：`python3 scripts/extract_corpus.py --raw <含 data_full.json 的資料夾>`。網站不含 WOS 摘要原文。
 

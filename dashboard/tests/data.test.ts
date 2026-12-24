@@ -20,10 +20,10 @@ describe("files", () => {
     }
   });
 
-  it("mark only the unfinished independent checks as pending", () => {
+  it("mark every experiment as scored and independently checked", () => {
     const { status } = file("manifest.json");
     expect(Object.values(status).every((entry) => entry.scored)).toBe(true);
-    expect(Object.keys(status).filter((key) => status[key]?.independentCheck === "pending")).toEqual(["exp2", "exp3b"]);
+    expect(Object.keys(status).filter((key) => status[key]?.independentCheck === "pending")).toEqual([]);
   });
 });
 

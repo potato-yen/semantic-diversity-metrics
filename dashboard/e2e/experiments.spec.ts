@@ -272,7 +272,7 @@ test("predictions come first and never outlive their question", async ({ page })
   await expect(page.getByTestId("actual")).toHaveText("–");
 });
 
-test("step 3 separates datasets, parts and unfinished checks", async ({ page }) => {
+test("step 3 separates datasets and parts", async ({ page }) => {
   await open(page, "formula");
   await expect(page.getByTestId("exp2-primary")).toContainText("−4.29 pp95% interval [−4.39, −4.20]");
   await choose(page, "Texts, n", "4,500", "#scale");
@@ -280,19 +280,20 @@ test("step 3 separates datasets, parts and unfinished checks", async ({ page }) 
   await choose(page, "Dataset", "WOS", "#scale");
   await expect(page.locator("#scale fieldset.segmented", { hasText: "Texts, n" }).locator("label")).toHaveText(["600", "1,200", "2,400"]);
   await expect(page.locator("#scale")).toContainText("WOS is descriptive");
-  await expect(page.locator("#scale .check").first()).toHaveAttribute("data-state", "pending");
+  await expect(page.locator("#scale .check").first()).toHaveAttribute("data-state", "verified");
   await expect(page.locator("#methods .check")).toHaveAttribute("data-state", "verified");
   await expect(page.locator("#cost .check").nth(0)).toHaveAttribute("data-state", "verified");
-  await expect(page.locator("#cost .check").nth(1)).toHaveAttribute("data-state", "pending");
+  await expect(page.locator("#cost .check").nth(1)).toHaveAttribute("data-state", "verified");
   await choose(page, "Calibration texts", "100", "[data-testid=exp3a]");
   await expect(page.getByTestId("exp3a")).toContainText("1.35 pp");
   await choose(page, "Calibration texts", "100", "[data-testid=exp3b]");
   await expect(page.getByTestId("exp3b")).toContainText("1.43 pp");
 });
 
-test("the methods page names which checks are unfinished", async ({ page }) => {
+test("the methods page names every checked experiment", async ({ page }) => {
   await open(page, "methods");
-  await expect(page.getByTestId("check-summary")).toContainText("Independent check in progress: Step 3 Experiment 2, Step 3 Experiment 3B.");
+  await expect(page.getByTestId("check-summary")).toContainText("Step 3 Experiment 2, Step 3 Experiment 3A, Step 3 Experiment 3B.");
+  await expect(page.getByTestId("check-summary")).not.toContainText("in progress");
 });
 
 test("the formula lab recomputes from its sliders", async ({ page }) => {
