@@ -5,7 +5,7 @@ export interface DropdownOption<V> { value: V; label: string }
 /**
  * Select-only combobox. A native select on macOS lays its list over the button so that the chosen
  * item stays in place; this one always opens downward from the button's lower edge.
- * Focus stays on the button, so the arrow keys, Home, End, typing, Enter, Tab and Escape all work.
+ * Focus stays on the button (set by hand, because Safari does not focus a clicked button), so the arrow keys, Home, End, typing, Enter, Tab and Escape all work.
  */
 export function Dropdown<V extends string | number>({ labelledBy, label, value, options, onChange, disabled = false, placeholder = "" }: {
   labelledBy?: string; label?: string; value: V | null; options: readonly DropdownOption<V>[];
@@ -77,7 +77,7 @@ export function Dropdown<V extends string | number>({ labelledBy, label, value, 
     <div className="dropdown" ref={box}>
       <button type="button" role="combobox" aria-haspopup="listbox" aria-expanded={open} aria-controls={`${id}-list`} disabled={disabled}
         aria-labelledby={labelledBy} aria-label={label} aria-activedescendant={open ? `${id}-${active}` : undefined} data-value={value ?? ""}
-        onClick={() => (open ? setOpen(false) : show())} onKeyDown={keys} onBlur={() => setOpen(false)}>
+        onClick={(event) => { event.currentTarget.focus(); if (open) setOpen(false); else show(); }} onKeyDown={keys} onBlur={() => setOpen(false)}>
         <span>{options[chosen]?.label ?? placeholder}</span>
         <svg width="10" height="6" aria-hidden="true"><path d="M0 0h10L5 6Z" fill="currentColor" /></svg>
       </button>

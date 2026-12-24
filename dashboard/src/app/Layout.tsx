@@ -52,15 +52,18 @@ function Navigation({ onNavigate }: { onNavigate?: () => void }) {
 /** The same navigation in a native modal dialog, which handles Escape, inertness and focus return. */
 function Drawer() {
   const { t } = usePreferences();
-  const dialog = useRef<HTMLDialogElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null), button = useRef<HTMLButtonElement>(null);
   const close = () => dialog.current?.close();
   return (
     <>
-      <button type="button" className="menu-button" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
+      <button ref={button} type="button" className="menu-button" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
         <svg width="18" height="12" aria-hidden="true"><path d="M0 1h18M0 6h18M0 11h18" stroke="currentColor" strokeWidth="1.5" /></svg>
         {t("Menu", "選單")}
       </button>
       <dialog ref={dialog} className="drawer" aria-label={t("Menu", "選單")}
+        // Browsers return focus to the opener only if it had focus, and Safari does not focus clicked buttons.
+        // After following a link the new page already holds focus and keeps it.
+        onClose={() => { if (document.activeElement === document.body) button.current?.focus({ preventScroll: true }); }}
         onClick={(event) => { if (event.target === event.currentTarget) close(); }}>
         <div className="drawer-body">
           <div className="drawer-head">
