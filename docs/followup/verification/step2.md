@@ -60,15 +60,37 @@ Sol 的測試初次執行有兩項失敗，都是實作不符規格。輸出未�
 | 權重、模組輸出與 pooling 型別 | 全為 FP32 |
 | 向量 | Float64、有限、單位長度，2,616 塊逐塊雜湊相符 |
 
-核對由統籌以編碼程式的 summary 執行，沒有由另一個 Agent 獨立重做，也沒有第二次編碼可比較是否逐位元重現。核對只涉及雜湊、型別與長度，沒有計算任何距離。本機的進度監看曾因一次連線呼叫沒有回應而中斷 42 分鐘，遠端編碼獨立執行，未受影響。
+核對先由統籌以編碼程式的 summary 執行，之後 Gemini 4 Neon 另寫程式重做，結果相同。Neon 並從官方壓縮檔重建語料與排序，文字和 ID 的雜湊都與編碼紀錄相符，確認每列向量對應到正確的摘要。沒有第二次編碼可比較是否逐位元重現。本機的進度監看曾因一次連線呼叫沒有回應而中斷 42 分鐘，遠端編碼獨立執行，未受影響。
 
 ## 預測
 
 2026-12-24 於 48285f6 執行 predict，於 07cf074 提交。5 種表示 × 100 個基底 × 3 個比例共 1,500 個預測，全部有限，沒有 s⁺ 為零的情況。verify 通過。
 
-統籌另寫算法，只用校準清單與向量，以類別向量和計算 d_w 與 s⁺，不經專案的距離與公式函式。1,500 格的 d_w、s⁺ 與機率最大絕對差為 6.4 × 10⁻¹⁶。執行期間沒有開啟驗證清單。這項核對由統籌完成，不算另一個 Agent 的獨立核對。TF-IDF 依規格在 20,917 篇上擬合一次，詞頻涵蓋驗證文字。
+統籌另寫算法，只用校準清單與向量，以類別向量和計算 d_w 與 s⁺，不經專案的距離與公式函式。1,500 格的 d_w、s⁺ 與機率最大絕對差為 6.4 × 10⁻¹⁶。執行期間沒有開啟驗證清單。TF-IDF 依規格在 20,917 篇上擬合一次，詞頻涵蓋驗證文字。
 
 計分程式與測試自 d71c9d7 起凍結，早於預測。
+
+### 獨立核對
+
+Gemini 4 Neon 只看規格另寫算法，重算結果存檔後才開啟已提交的預測。過程沒有匯入專案程式，也沒有開啟驗證清單。未發現不符。
+
+| 項目 | 結果 |
+|---|---|
+| 重算 1,500 個預測 | 鍵與順序相同，全部在容差內，機率最大絕對差 3.3 × 10⁻¹⁶ |
+| 隔離 | 四種神經表示 × 100 個基底，校準列以外改為 NaN，結果逐位元相同 |
+| 檢查的鑑別力 | s⁻ 代替 s⁺、599/600 換算、對調一對校準 ID，三種都被抓到 |
+| 乾淨副本重跑 | 在 48285f6 重跑 predict，predictions.csv 逐位元相同，run.json 只有時間、耗時、記憶體不同 |
+| 凍結與順序 | 計分、預測程式與測試自 d71c9d7 起未變，f37d647 → d71c9d7 → b81fdf2 → 07cf074 |
+| 計分閘門 | 沒有 --confirmed 時以 ValueError 停止 |
+
+12 個 WOS 快取檔執行前後雜湊未變。統籌重跑同一腳本，重算檔逐位元相同。提交紀錄前只遮蔽了 git 紀錄中的 email，原檔 SHA-256 為 `fa2ce263e8608ad807298191ac5f8ffc559178074fa11bb39bba36369bcbf0b0`。
+
+Neon 指出規格沒有列出 TF-IDF 的 scikit-learn 預設值（use_idf、smooth_idf 為真，sublinear_tf 為假，min_df 為 1），它採用預設值後結果相符。
+
+```bash
+python docs/followup/verification/step2_predictions_independent.py \
+  --worktree . --repo . --out-csv "$(mktemp -d)/predictions.csv"
+```
 
 ## 驗證計分程式
 
@@ -104,4 +126,6 @@ python docs/followup/verification/step2_independent.py \
 | [獨立核對腳本](step2_independent.py) | `6e74a86967f8f332ee666c193ee64e035e0dd9cfdba81b1ac34541e05d17630e` |
 | [獨立核對輸出](step2-independent-raw.txt) | `b7f8d64b93fc69fd2c123ba1a7f2a78f54f78cdb4cfd5c84149db07f3a016b38` |
 | [編碼遠端紀錄](step2-encode-raw.txt) | `6e54981a827137053359db11ea4f889f4224212e6532a395bb97a1528afe081a` |
+| [預測與編碼核對腳本](step2_predictions_independent.py) | `04251296e9713311785c8c2598d7de34e1974f3d1f3cac1bec48b8f26b66d333` |
+| [預測與編碼核對紀錄](step2-predictions-raw.txt) | `83212aba9c43db0533efbf3f2ecebeb41504d6bf479868a82b1ee96b74b53952` |
 | [重現原始紀錄](step2-raw.txt) | `b570ccc7cf31f42896af7c665585f6140f189b5cfe0cdeb3ce0ef64c9b578178` |
