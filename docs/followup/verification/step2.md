@@ -131,6 +131,27 @@ python -IB docs/followup/verification/step2_scoring_independent.py compare \
   --sha256 "$(shasum -a 256 "$AUDIT/snapshot.json" | cut -d' ' -f1)"
 ```
 
+## 證明、文件數字與圖
+
+GPT-6.2 Sol 於 94fae9f 核對最近鄰距離的證明，以及三份文件與兩張圖的數字和用詞。
+
+| 項目 | 結果 |
+|---|---|
+| 證明 | 等式、嚴格不等式的充要條件與相等情況都正確，不需要對稱、三角不等式或去均值 |
+| 反例搜尋 | 20,000 組合成集合，含重複向量，巢狀來源下沒有反例。拿掉 $S_c\subseteq S_u$ 後出現 5,797 次反向 |
+| 設計是否符合假設 | 兩份資料全部基底與比例的來源都嚴格巢狀，失去複本的來源依比例為三來源 30、150、270 篇，單一來源 50、170、290 篇 |
+| 向量驗證 | 6,000 格的等式最大差 5.0 × 10⁻¹⁶，每格至少 27 篇的 $\delta_i>10^{-12}$，最小差距 0.0032 |
+| 文件與圖的數字 | 逐項重算，全部相符，沒有四捨五入錯誤 |
+| 凍結 | 結果、預測、基準、清單、編碼紀錄與既有程式、測試自 5a8ec69 起未變 |
+
+Sol 要求三處用詞修正，都已採納。證明須寫明固定的距離表，以及來源集合就是份數大於 1 的文字。設計只保證差距不為負，嚴格較高另需向量條件，文件與圖原本混為一談。共同方向的「相符」須指比值與一致率的關係，q=∞ 的替代說法須限定在本步條件。另採納兩項建議，圖軸註明比較的是「上升或未上升」，浮點誤差改列實測值。修正後的用詞與重繪的圖由統籌檢查，沒有再送獨立核對。
+
+統籌重跑核對腳本，除記憶體外輸出相同。
+
+```bash
+python docs/followup/verification/step2_report_check.py --worktree . --repo .
+```
+
 ## 未涵蓋
 
 - 編碼沒有重複執行，無法確認 WOS 向量能否逐位元重現。
@@ -160,4 +181,6 @@ python docs/followup/verification/step2_independent.py \
 | [預測與編碼核對紀錄](step2-predictions-raw.txt) | `83212aba9c43db0533efbf3f2ecebeb41504d6bf479868a82b1ee96b74b53952` |
 | [計分核對腳本](step2_scoring_independent.py) | `1a7f179dc1795638f8da3bca19a0c867bd410e6f9cbe05000a8839186f645fe3` |
 | [計分核對紀錄](step2-scoring-raw.txt) | `0e3d8dcac8d4398a58ba5ad98c68e4b758f102bb8b28ed7933acb0e2ab346a8d` |
+| [證明與文件核對腳本](step2_report_check.py) | `ed4dafd94b20c24cc337f9e7a17ce8208ae25b31bc41c2b7f63a466b6de1350e` |
+| [證明與文件核對紀錄](step2-report-raw.txt) | `2642f9d35b39b6afc2dc41abe9d31c19e4042a850dee7cf9a2a1f0d1a4e3daf7` |
 | [重現原始紀錄](step2-raw.txt) | `b570ccc7cf31f42896af7c665585f6140f189b5cfe0cdeb3ce0ef64c9b578178` |
