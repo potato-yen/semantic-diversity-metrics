@@ -1,6 +1,6 @@
 # Step 2 核對紀錄
 
-涵蓋 CLINC150 固定基準、WOS 清單與校準／驗證切分、WOS 編碼，預測，以及預測與計分程式的測試。目前沒有任何 WOS 驗證距離或分數。前半為使用 GPU 之前的獨立核對，WOS 編碼與計分程式另列於後。
+涵蓋 CLINC150 固定基準、WOS 清單與校準／驗證切分、WOS 編碼，預測、驗證計分，以及預測與計分程式的測試。前半為使用 GPU 之前的獨立核對，WOS 編碼與計分程式另列於後。
 
 Claude Opus 5.6 統籌規格、審核、執行與提交，另一個 Claude Opus 5.6 工作階段實作。GPT-6.2 Sol 只看規格撰寫 12 項單元測試，之後另寫算法核對。Gemini 4 Neon 只看文件在乾淨副本重現。統籌與實作是同一型號，獨立性以 Sol 和 Gemini 的核對為準。
 
@@ -101,10 +101,40 @@ python docs/followup/verification/step2_predictions_independent.py \
 - 實作者在暫存副本用 4 個基底、假向量與保留範圍外的種子跑完整流程，九種缺少前置條件的情況都被拒絕。
 - 統籌在正式專案確認，缺少 --confirmed 與缺少已提交的編碼紀錄時都會停止。
 
+## 驗證計分
+
+研究者 push 並確認預測後授權執行。2026-12-24 於 685e5ef 執行 score --confirmed，**只跑一次**，沒有錯誤，耗時 24 分 25 秒。verify 通過，全部輸出於 5a8ec69 原樣提交。程式與測試自 d71c9d7 起沒有變更。
+
+GPT-6.2 Sol 只看規格另寫算法。結果存成快照並記下雜湊後，才開啟已提交的輸出。未發現超出容差的差異。
+
+| 項目 | 結果 |
+|---|---|
+| 反轉次數 | 以加權單位向量和的長度平方計分，1,500 格的上升、持平、下降全部相同，共 15,000,000 次。上升 4,380,479、持平 92、下降 10,619,429 |
+| 替換 | 300 個變化陣列的雜湊相同 |
+| 主要比較 | −7.843 個百分點，95% 區間 [−8.041, −7.643]，與發布值相同。四個逐一排除列也相同 |
+| 誤差與反轉率差 | errors.csv 與 error_summary.csv 全部相同，rate_difference.csv 有 17 個值差在 1.1 × 10⁻¹⁴ 內 |
+| 描述分數 | 抽查 10 個 WOS 基底、7,000 個值，全在容差內 |
+| P2、E4、共同方向 | 由已存分數重建 790 列，全部相同 |
+| 來源與順序 | 雜湊相符，預測早於計分，只有一個 commit 寫入結果 |
+| 檢查的鑑別力 | 改計數、正負號對調、逐格重抽、兩種錯種子，五種都被抓到 |
+
+另有不屬於規格的探索性檢查。100 個基底的差值全部為負，15 格的平均差也全部為負。公式減實測的平均依 TF-IDF、MiniLM、BGE、Qwen 0.6B、Qwen 4B 為 −0.55、−0.07、−0.26、−0.03、−0.16 個百分點，都略為低估。
+
+Sol 的腳本第一次執行時誤以為快取是 FP32 而中止，改正後重跑，兩次都在開啟結果之前，原始紀錄有保留。統籌重跑同一腳本，快照逐位元相同，比對沒有失敗。
+
+```bash
+AUDIT=$(mktemp -d)
+python -IB docs/followup/verification/step2_scoring_independent.py blind \
+  --repo "$PWD" --worktree "$PWD" --snapshot "$AUDIT/snapshot.json"
+python -IB docs/followup/verification/step2_scoring_independent.py compare \
+  --repo "$PWD" --worktree "$PWD" --snapshot "$AUDIT/snapshot.json" \
+  --sha256 "$(shasum -a 256 "$AUDIT/snapshot.json" | cut -d' ' -f1)"
+```
+
 ## 未涵蓋
 
 - 編碼沒有重複執行，無法確認 WOS 向量能否逐位元重現。
-- 計分指令沒有以真實 WOS 快取執行過，也沒有以 100 個基底跑完整流程，預估需要 25 至 35 分鐘。
+- 計分的獨立核對沿用已核對的 token 計數、預測與固定基準。CLINC150 的描述分數沒有另由向量重算，WOS 的描述分數由向量抽查 10 個基底。
 - 四份 CLINC150 向量沿用既有快取，沒有重新編碼。
 - 本機核對都在同一台機器、同一套件版本進行。NumPy、scikit-learn 與 tokenizers 本身的錯誤無法由此發現。
 
@@ -128,4 +158,6 @@ python docs/followup/verification/step2_independent.py \
 | [編碼遠端紀錄](step2-encode-raw.txt) | `6e54981a827137053359db11ea4f889f4224212e6532a395bb97a1528afe081a` |
 | [預測與編碼核對腳本](step2_predictions_independent.py) | `04251296e9713311785c8c2598d7de34e1974f3d1f3cac1bec48b8f26b66d333` |
 | [預測與編碼核對紀錄](step2-predictions-raw.txt) | `83212aba9c43db0533efbf3f2ecebeb41504d6bf479868a82b1ee96b74b53952` |
+| [計分核對腳本](step2_scoring_independent.py) | `1a7f179dc1795638f8da3bca19a0c867bd410e6f9cbe05000a8839186f645fe3` |
+| [計分核對紀錄](step2-scoring-raw.txt) | `0e3d8dcac8d4398a58ba5ad98c68e4b758f102bb8b28ed7933acb0e2ab346a8d` |
 | [重現原始紀錄](step2-raw.txt) | `b570ccc7cf31f42896af7c665585f6140f189b5cfe0cdeb3ce0ef64c9b578178` |
