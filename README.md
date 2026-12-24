@@ -45,3 +45,7 @@ python -m diversity.followup.course --tfidf-only
 ## 版本沿革
 
 [舊版 v1-fp16](https://github.com/potato-yen/semantic-diversity-metrics/tree/v1-fp16) 混用不同裝置與推論精度。為減少這些差異對模型比較的影響，新版統一四個神經模型的編碼環境，保留原樣本及替換位置。這次重算沒有增加獨立樣本。
+
+## 論文 Step 1
+
+[CLINC150 新基底實驗與重現方式](docs/followup/step1.md)使用獨立抽樣清單。備妥 CLINC150 原始檔後，執行 `python -m diversity.followup.step1 verify` 重播抽樣並從已發布分數重建統計表。
