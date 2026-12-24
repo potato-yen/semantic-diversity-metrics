@@ -1,5 +1,5 @@
 import { useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
-import { markPath, useWidth, type Shape } from "./chart";
+import { inside, markPath, useWidth, type Shape } from "./chart";
 import { useTooltip, type Tip } from "./Tooltip";
 
 export interface Dot {
@@ -91,7 +91,7 @@ export function DotField({ label, layout, selected, onSelect, reach = 16 }: {
               className={`dot tone-${dot.tone} ${["ring", "cross", "dash"].includes(dot.shape) ? "open" : "solid"} ${dot.delay === undefined ? "" : "appear"}`}
               style={dot.delay ? { animationDelay: `${dot.delay}ms` } : undefined} />
           ))}
-          {dots.filter((dot) => dot.badge).map((dot) => <text key={dot.key} className="badge" x={dot.x} y={dot.y - dot.r - 4} textAnchor="middle">{dot.badge}</text>)}
+          {dots.filter((dot) => dot.badge).map((dot) => <text key={dot.key} className="badge" x={inside(dot.x, width, dot.badge ?? "")} y={dot.y - dot.r - 4} textAnchor="middle">{dot.badge}</text>)}
           {dots.filter((dot) => dot.key === selected).map((dot) => <circle key="selected" className="selected" cx={dot.x} cy={dot.y} r={dot.r + 4} />)}
           {focused && active && <circle className="cursor" cx={active.x} cy={active.y} r={active.r + 5} />}
         </svg>

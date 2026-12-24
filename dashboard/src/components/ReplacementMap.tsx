@@ -37,7 +37,6 @@ export function ReplacementMap({ corpus, intents, perIntent, replacements, idAt,
           y: c * row + (side ? 8 : 26) + line * (Math.floor(i / columns) + 0.1),
           r: from !== undefined ? Math.min(3.4, cell * 0.3) : extra ? Math.min(5.5, cell * 0.44) : Math.min(3, cell * 0.28),
           shape: from !== undefined ? "cross" : "dot", tone: from !== undefined ? "gray" : extra ? "ink" : "pale",
-          ...(extra > 1 ? { badge: `×${extra + 1}` } : {}),
           tip: { title: from !== undefined ? t(`Position ${position}: removed, now a copy of ${from}`, `位置 ${position}：已移除，改為位置 ${from} 的複本`)
             : extra ? t(`Position ${position}: copied, now ×${extra + 1}`, `位置 ${position}：被複製，現在 ×${extra + 1}`) : t(`Position ${position}: unchanged`, `位置 ${position}：未變動`), rows },
         });
@@ -48,11 +47,15 @@ export function ReplacementMap({ corpus, intents, perIntent, replacements, idAt,
       decoration: intents.map((intent, c) => <text key={intent} className="row-label" x={0} y={c * row + (side ? 9 : 10)} dy="0.35em">{intentAt(corpus, intent).name.replaceAll("_", " ")}</text>),
     };
   }, [corpus, idAt, intents, perIntent, replacements, t]);
+  // Copies per source, stated once in the legend: labels on neighboring marks would collide.
+  const uses = new Map<number, number>();
+  for (const [, from] of replacements) uses.set(from, (uses.get(from) ?? 1) + 1);
+  const counts = [...new Set(uses.values())].sort((a, b) => a - b).map((value) => `×${value}`).join(", ");
   return (
     <div>
       <Legend items={[
         { label: t("unchanged", "未變動"), shape: "dot", tone: "pale" }, { label: t("removed", "已移除"), shape: "cross", tone: "gray" },
-        { label: t("source, now ×2 or more", "來源，現在 ×2 以上"), shape: "dot", tone: "ink" }]} />
+        { label: t(`source, now ${counts}`, `來源，現在 ${counts}`), shape: "dot", tone: "ink" }]} />
       <DotField label={title} layout={layout} selected={selected} onSelect={setSelected} />
       {idAt && replacements.length > 0 && (
         <Details summary={t(`All ${replacements.length} replacements`, `全部 ${replacements.length} 筆替換`)}>
