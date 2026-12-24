@@ -1,0 +1,172 @@
+Corpus SHA-256: 5e5ddc10a7c706256a257ba068f8cf62038f04e01b620f8a454f57fd405a0f37
+Manifests: 200 bases, 600 replacement groups, 270000 permutation positions and 810000 source positions exact; all invariants passed.
+Scored tfidf: 4,000 rows
+Scored minilm: 4,000 rows
+Scored bge: 4,000 rows
+Scored qwen: 4,000 rows
+Scored qwen4b: 4,000 rows
+Independent calculations checkpointed at 190.16 s.
+scores: keys compared=20000 missing=0 extra=0
+  pairwise: n=20000 finite=20000 outside=0 max_abs=5.5511151231257827e-16 max_rel=5.7321941690361078e-16
+  nearest_neighbor: n=20000 finite=20000 outside=0 max_abs=8.1712414612411525e-16 max_rel=1
+  vendi: n=20000 finite=20000 outside=0 max_abs=3.0127011996228248e-12 max_rel=3.423520667819383e-14
+  q2: n=20000 finite=20000 outside=0 max_abs=1.7053025658242404e-13 max_rel=3.3056799005952438e-15
+  qinf: n=20000 finite=20000 outside=0 max_abs=1.7408297026122455e-13 max_rel=5.6284978865084072e-15
+  lambda_max: n=20000 finite=20000 outside=0 max_abs=1.2212453270876722e-15 max_rel=5.5799123358282566e-15
+  mean_norm2: n=20000 finite=20000 outside=0 max_abs=2.7061686225238191e-16 max_rel=5.57257310792503e-15
+p1 directions: 90000 pairs, 0 different pairs in 0 groups
+  independent: exact_zero=0, nonzero_below_100x=10, 0.99x_to_1.01x=0, closest_nonzero_to_1x=8.7403421738290632
+  published scores: exact_zero=0, nonzero_below_100x=10, 0.99x_to_1.01x=0, closest_nonzero_to_1x=8.7403421624858133
+p2 directions: 60000 pairs, 0 different pairs in 0 groups
+  independent: exact_zero=5000, nonzero_below_100x=7, 0.99x_to_1.01x=0, closest_nonzero_to_1x=0.35060525214531835
+  published scores: exact_zero=5000, nonzero_below_100x=7, 0.99x_to_1.01x=0, closest_nonzero_to_1x=0.35060525214531835
+independent scores -> p1: keys compared=900 missing=0 extra=0
+  count: n=900 finite=900 outside=0 max_abs=0 max_rel=0
+  decreased: n=900 finite=900 outside=0 max_abs=0 max_rel=0
+  tied: n=900 finite=900 outside=0 max_abs=0 max_rel=0
+  increased: n=900 finite=900 outside=0 max_abs=0 max_rel=0
+  increased_rate: n=900 finite=900 outside=0 max_abs=0 max_rel=0
+  increased_rate_low: n=900 finite=900 outside=0 max_abs=0 max_rel=0
+  increased_rate_high: n=900 finite=900 outside=0 max_abs=0 max_rel=0
+  increased_rate_reason: n=900 exact_text_mismatches=0 wording_pairs={}
+  mean_drop: n=900 finite=900 outside=0 max_abs=1.1368683772161603e-12 max_rel=6.2330835269910071e-11
+  mean_drop_low: n=900 finite=900 outside=0 max_abs=1.1155520951433573e-12 max_rel=4.3088172515462809e-11
+  mean_drop_high: n=900 finite=900 outside=0 max_abs=1.1581846592889633e-12 max_rel=5.5603339077892289e-13
+  mean_drop_reason: n=900 exact_text_mismatches=0 wording_pairs={}
+  mean_relative_change: n=900 finite=900 outside=0 max_abs=2.3522850334245504e-14 max_rel=9.8810467168255636e-12
+  mean_relative_change_low: n=900 finite=900 outside=0 max_abs=2.3647750424515834e-14 max_rel=5.8014916833847647e-13
+  mean_relative_change_high: n=900 finite=900 outside=0 max_abs=2.3522850334245504e-14 max_rel=2.1514873197458016e-11
+  mean_relative_change_reason: n=900 exact_text_mismatches=0 wording_pairs={}
+  identical_to_uniform: n=900 finite=900 outside=50 max_abs=99 max_rel=99
+    First failing keys: [(300, 10, '3', 'bge', 'centered', 'nearest_neighbor'), (300, 10, '3', 'bge', 'centered', 'pairwise'), (300, 10, '3', 'bge', 'centered', 'q2'), (300, 10, '3', 'bge', 'centered', 'qinf'), (300, 10, '3', 'bge', 'centered', 'vendi')]
+published scores -> p1: keys compared=900 missing=0 extra=0
+  count: n=900 finite=900 outside=0 max_abs=0 max_rel=0
+  decreased: n=900 finite=900 outside=0 max_abs=0 max_rel=0
+  tied: n=900 finite=900 outside=0 max_abs=0 max_rel=0
+  increased: n=900 finite=900 outside=0 max_abs=0 max_rel=0
+  increased_rate: n=900 finite=900 outside=0 max_abs=0 max_rel=0
+  increased_rate_low: n=900 finite=900 outside=0 max_abs=0 max_rel=0
+  increased_rate_high: n=900 finite=900 outside=0 max_abs=0 max_rel=0
+  increased_rate_reason: n=900 exact_text_mismatches=0 wording_pairs={}
+  mean_drop: n=900 finite=900 outside=0 max_abs=0 max_rel=0
+  mean_drop_low: n=900 finite=900 outside=0 max_abs=0 max_rel=0
+  mean_drop_high: n=900 finite=900 outside=0 max_abs=0 max_rel=0
+  mean_drop_reason: n=900 exact_text_mismatches=0 wording_pairs={}
+  mean_relative_change: n=900 finite=900 outside=0 max_abs=0 max_rel=0
+  mean_relative_change_low: n=900 finite=900 outside=0 max_abs=0 max_rel=0
+  mean_relative_change_high: n=900 finite=900 outside=0 max_abs=0 max_rel=0
+  mean_relative_change_reason: n=900 exact_text_mismatches=0 wording_pairs={}
+  identical_to_uniform: n=900 finite=900 outside=50 max_abs=99 max_rel=99
+    First failing keys: [(300, 10, '3', 'bge', 'centered', 'nearest_neighbor'), (300, 10, '3', 'bge', 'centered', 'pairwise'), (300, 10, '3', 'bge', 'centered', 'q2'), (300, 10, '3', 'bge', 'centered', 'qinf'), (300, 10, '3', 'bge', 'centered', 'vendi')]
+independent scores -> p1_pooled: keys compared=50 missing=0 extra=0
+  count: n=50 finite=50 outside=0 max_abs=0 max_rel=0
+  decreased: n=50 finite=50 outside=0 max_abs=0 max_rel=0
+  tied: n=50 finite=50 outside=0 max_abs=0 max_rel=0
+  increased: n=50 finite=50 outside=0 max_abs=0 max_rel=0
+  increased_rate: n=50 finite=50 outside=0 max_abs=0 max_rel=0
+  increased_rate_low: n=50 finite=50 outside=0 max_abs=1.1102230246251565e-16 max_rel=2.7189135296942605e-16
+  increased_rate_high: n=50 finite=50 outside=0 max_abs=1.1102230246251565e-16 max_rel=3.3474061043974581e-16
+  increased_rate_reason: n=50 exact_text_mismatches=0 wording_pairs={}
+  mean_drop: n=50 finite=50 outside=0 max_abs=6.3948846218409017e-13 max_rel=9.7702988484403257e-13
+  mean_drop_low: n=50 finite=50 outside=0 max_abs=6.1817218011128716e-13 max_rel=5.6138281183150852e-12
+  mean_drop_high: n=50 finite=50 outside=0 max_abs=6.1106675275368616e-13 max_rel=3.8373115589225098e-13
+  mean_drop_reason: n=50 exact_text_mismatches=0 wording_pairs={}
+  mean_relative_change: n=50 finite=50 outside=0 max_abs=1.1005085731596864e-14 max_rel=9.2363346221700442e-13
+  mean_relative_change_low: n=50 finite=50 outside=0 max_abs=1.0894063429134349e-14 max_rel=3.9069397021872309e-13
+  mean_relative_change_high: n=50 finite=50 outside=0 max_abs=1.1227130336521896e-14 max_rel=5.9510332474580738e-12
+  mean_relative_change_reason: n=50 exact_text_mismatches=0 wording_pairs={}
+published scores -> p1_pooled: keys compared=50 missing=0 extra=0
+  count: n=50 finite=50 outside=0 max_abs=0 max_rel=0
+  decreased: n=50 finite=50 outside=0 max_abs=0 max_rel=0
+  tied: n=50 finite=50 outside=0 max_abs=0 max_rel=0
+  increased: n=50 finite=50 outside=0 max_abs=0 max_rel=0
+  increased_rate: n=50 finite=50 outside=0 max_abs=0 max_rel=0
+  increased_rate_low: n=50 finite=50 outside=0 max_abs=1.1102230246251565e-16 max_rel=2.7189135296942605e-16
+  increased_rate_high: n=50 finite=50 outside=0 max_abs=1.1102230246251565e-16 max_rel=3.3474061043974581e-16
+  increased_rate_reason: n=50 exact_text_mismatches=0 wording_pairs={}
+  mean_drop: n=50 finite=50 outside=0 max_abs=0 max_rel=0
+  mean_drop_low: n=50 finite=50 outside=0 max_abs=3.5527136788005009e-15 max_rel=3.3387820377751191e-16
+  mean_drop_high: n=50 finite=50 outside=0 max_abs=3.5527136788005009e-15 max_rel=3.6476119402012971e-16
+  mean_drop_reason: n=50 exact_text_mismatches=0 wording_pairs={}
+  mean_relative_change: n=50 finite=50 outside=0 max_abs=0 max_rel=0
+  mean_relative_change_low: n=50 finite=50 outside=0 max_abs=1.1102230246251565e-16 max_rel=2.9560615412618645e-16
+  mean_relative_change_high: n=50 finite=50 outside=0 max_abs=1.1102230246251565e-16 max_rel=5.2540022785091874e-16
+  mean_relative_change_reason: n=50 exact_text_mismatches=0 wording_pairs={}
+independent scores -> p2: keys compared=600 missing=0 extra=0
+  zero_difference_pairs: n=600 finite=600 outside=0 max_abs=0 max_rel=0
+  compared: n=600 finite=600 outside=0 max_abs=0 max_rel=0
+  reason: n=600 exact_text_mismatches=50 wording_pairs={('identical to uniform', 'identical_to_uniform'): 50}
+  count: n=600 finite=600 outside=0 max_abs=0 max_rel=0
+  higher: n=600 finite=600 outside=0 max_abs=0 max_rel=0
+  tied: n=600 finite=600 outside=0 max_abs=0 max_rel=0
+  lower: n=600 finite=600 outside=0 max_abs=0 max_rel=0
+  higher_rate: n=600 finite=550 outside=0 max_abs=0 max_rel=0
+  higher_rate_low: n=600 finite=550 outside=0 max_abs=0 max_rel=0
+  higher_rate_high: n=600 finite=550 outside=0 max_abs=0 max_rel=0
+  mean_difference: n=600 finite=550 outside=0 max_abs=1.2363443602225743e-12 max_rel=3.0423857832110345e-12
+  mean_difference_low: n=600 finite=550 outside=0 max_abs=1.2505552149377763e-12 max_rel=2.1335092627460687e-13
+  mean_difference_high: n=600 finite=550 outside=0 max_abs=1.2505552149377763e-12 max_rel=5.1457744391303459e-12
+published scores -> p2: keys compared=600 missing=0 extra=0
+  zero_difference_pairs: n=600 finite=600 outside=0 max_abs=0 max_rel=0
+  compared: n=600 finite=600 outside=0 max_abs=0 max_rel=0
+  reason: n=600 exact_text_mismatches=50 wording_pairs={('identical to uniform', 'identical_to_uniform'): 50}
+  count: n=600 finite=600 outside=0 max_abs=0 max_rel=0
+  higher: n=600 finite=600 outside=0 max_abs=0 max_rel=0
+  tied: n=600 finite=600 outside=0 max_abs=0 max_rel=0
+  lower: n=600 finite=600 outside=0 max_abs=0 max_rel=0
+  higher_rate: n=600 finite=550 outside=0 max_abs=0 max_rel=0
+  higher_rate_low: n=600 finite=550 outside=0 max_abs=0 max_rel=0
+  higher_rate_high: n=600 finite=550 outside=0 max_abs=0 max_rel=0
+  mean_difference: n=600 finite=550 outside=0 max_abs=0 max_rel=0
+  mean_difference_low: n=600 finite=550 outside=0 max_abs=0 max_rel=0
+  mean_difference_high: n=600 finite=550 outside=0 max_abs=0 max_rel=0
+independent scores -> e4: keys compared=180 missing=0 extra=0
+  count: n=180 finite=180 outside=0 max_abs=0 max_rel=0
+  increased_pairwise: n=180 finite=180 outside=0 max_abs=0 max_rel=0
+  increased_qinf: n=180 finite=180 outside=0 max_abs=0 max_rel=0
+  increased_both: n=180 finite=180 outside=0 max_abs=0 max_rel=0
+  agreement: n=180 finite=180 outside=0 max_abs=0 max_rel=0
+  agreement_low: n=180 finite=180 outside=0 max_abs=0 max_rel=0
+  agreement_high: n=180 finite=180 outside=0 max_abs=0 max_rel=0
+  chance: n=180 finite=180 outside=0 max_abs=0 max_rel=0
+  kappa: n=180 finite=166 outside=0 max_abs=0 max_rel=0
+  kappa_reason: n=180 exact_text_mismatches=14 wording_pairs={('chance agreement is one', 'chance_agreement_is_one'): 14}
+  spearman_rho: n=180 finite=180 outside=0 max_abs=0 max_rel=0
+  spearman_reason: n=180 exact_text_mismatches=0 wording_pairs={}
+  ratio_median_clean: n=180 finite=180 outside=0 max_abs=1.4432899320127035e-15 max_rel=3.5444798544554552e-15
+  ratio_median_dirty: n=180 finite=180 outside=0 max_abs=1.6653345369377348e-15 max_rel=3.9558070110463282e-15
+published scores -> e4: keys compared=180 missing=0 extra=0
+  count: n=180 finite=180 outside=0 max_abs=0 max_rel=0
+  increased_pairwise: n=180 finite=180 outside=0 max_abs=0 max_rel=0
+  increased_qinf: n=180 finite=180 outside=0 max_abs=0 max_rel=0
+  increased_both: n=180 finite=180 outside=0 max_abs=0 max_rel=0
+  agreement: n=180 finite=180 outside=0 max_abs=0 max_rel=0
+  agreement_low: n=180 finite=180 outside=0 max_abs=0 max_rel=0
+  agreement_high: n=180 finite=180 outside=0 max_abs=0 max_rel=0
+  chance: n=180 finite=180 outside=0 max_abs=0 max_rel=0
+  kappa: n=180 finite=166 outside=0 max_abs=0 max_rel=0
+  kappa_reason: n=180 exact_text_mismatches=14 wording_pairs={('chance agreement is one', 'chance_agreement_is_one'): 14}
+  spearman_rho: n=180 finite=180 outside=0 max_abs=0 max_rel=0
+  spearman_reason: n=180 exact_text_mismatches=0 wording_pairs={}
+  ratio_median_clean: n=180 finite=180 outside=0 max_abs=0 max_rel=0
+  ratio_median_dirty: n=180 finite=180 outside=0 max_abs=0 max_rel=0
+Wall time: 210.04 s.
+
+Interpretation
+- P1 identical_to_uniform is unspecified as a CSV type. The independent table stores
+  the number of identical pairs (100), and the published table stores a group
+  flag (true). All 50 flagged groups coincide under count > 0. This is a
+  serialization convention difference; P2 separately records the count as 100.
+- P2 reason and E4 kappa_reason differ only in spaces versus underscores.
+  The affected groups and missing numerical values coincide.
+- The nearest-neighbor maximum relative difference of 1 occurs at floating-point
+  residuals near zero. All absolute differences fit the prescribed combined bound.
+- The P2 direction audit includes all 5,000 exact-zero metric comparisons in
+  the excluded groups. Both sources yield 55,000 effective metric comparisons.
+- Near threshold means a nonzero absolute pair difference below 100 times the
+  pair tolerance; the tighter check is within 1% of that tolerance.
+- Step 1 grouping takes precedence over the historical 780-subset E4 paragraph.
+  The reported ratio is mean_norm2 / lambda_max. The ratio medians are by group
+  and are computed separately for clean and contaminated vectors.
+- The base audit uses the recorded draw order and checks eligibility and seed
+  metadata. It does not reconstruct the original sampling.draw algorithm.

@@ -1,0 +1,562 @@
+# Independent Reproduction Log: CLINC150 Step 1
+# Note: $ORIG = read-only source repository; $BASE = temporary root directory created with mktemp -d
+# Environment variables: CUDA_VISIBLE_DEVICES='', HF_HUB_OFFLINE=1
+
+=== Environment: OS and tooling versions ===
+$ uname -srm && sw_vers && sysctl -n hw.ncpu && git --version && uv --version && date -u +%Y-%m-%dT%H:%M:%SZ
+Darwin 27.3.0 arm64
+ProductName:		macOS
+ProductVersion:		27.3
+BuildVersion:		26C62
+8
+git version 2.98.0
+uv 0.14.0 (5fa93ac02 2026-12-17 aarch64-apple-darwin)
+2026-12-24T04:33:44Z
+[exit_code=0]
+
+=== Setup: clone A (verify) and detach at 5219e1c ===
+$ cd "$BASE" && git clone --no-local "$ORIG" A && cd A && git checkout --detach 5219e1c && git rev-parse HEAD
+正拓製到「A」...
+HEAD 目前位於 5219e1c docs: publish CLINC150 step 1 results generated from 33682e2
+5219e1c5ff933e7cd5833e18e8bc7899bfd7672c
+[exit_code=0]
+
+=== Setup: clone B (sample) and detach at 06a4c77 ===
+$ cd "$BASE" && git clone --no-local "$ORIG" B && cd B && git checkout --detach 06a4c77 && git rev-parse HEAD
+正拓製到「B」...
+HEAD 目前位於 06a4c77 feat: implement and test paired CLINC150 step 1 sampling and analysis
+06a4c773850e50a7b76fa55715d8165aeca862ef
+[exit_code=0]
+
+=== Setup: clone C (score) and detach at 33682e2 ===
+$ cd "$BASE" && git clone --no-local "$ORIG" C && cd C && git checkout --detach 33682e2 && git rev-parse HEAD
+正拓製到「C」...
+HEAD 目前位於 33682e2 data: freeze 200 CLINC150 bases and replacement maps from 06a4c77 before scoring
+33682e2acd47afdc3cca71f2ce5b06cee5ecdb29
+[exit_code=0]
+
+=== Part A (5219e1c): confirm no data/ directory before starting ===
+$ cd "$BASE/A" && test ! -e data && echo "data/ does not exist"
+data/ does not exist
+[exit_code=0]
+
+=== Part A.1: uv sync --locked ===
+$ cd "$BASE/A" && uv sync --locked
+Using CPython 3.12.13
+Creating virtual environment at: .venv
+Resolved 63 packages in 14ms
+Downloading hf-xet (3.5MiB)
+Downloading scipy (19.5MiB)
+Downloading numpy (5.3MiB)
+Downloading networkx (2.0MiB)
+Downloading sympy (6.0MiB)
+Downloading tokenizers (2.8MiB)
+Downloading torch (132.1MiB)
+Downloading pillow (4.6MiB)
+Downloading scikit-learn (8.5MiB)
+Downloading transformers (11.4MiB)
+Downloading matplotlib (8.9MiB)
+Downloading fonttools (3.6MiB)
+Downloading pandas (10.7MiB)
+ Downloaded networkx
+ Downloaded tokenizers
+ Downloaded hf-xet
+ Downloaded fonttools
+ Downloaded pillow
+ Downloaded numpy
+ Downloaded sympy
+ Downloaded scikit-learn
+ Downloaded matplotlib
+ Downloaded pandas
+ Downloaded transformers
+ Downloaded scipy
+ Downloaded torch
+Prepared 42 packages in 57.01s
+Installed 42 packages in 517ms
+ + certifi==2026.11.20
+ + charset-normalizer==3.5.3
+ + cloudpickle==3.1.3
+ + contourpy==1.4.0
+ + cycler==0.12.1
+ + filelock==4.5.0
+ + fonttools==4.69.1
+ + fsspec==2026.9.0
+ + hf-xet==1.8.2
+ + huggingface-hub==0.36.2
+ + idna==3.22
+ + jinja2==3.1.6
+ + joblib==1.6.0
+ + kiwisolver==1.5.1
+ + markupsafe==3.0.4
+ + matplotlib==3.11.2
+ + mpmath==1.3.0
+ + narwhals==2.31.0
+ + networkx==3.7
+ + numpy==2.5.5
+ + packaging==26.4
+ + pandas==3.1.2
+ + pillow==13.0.0
+ + pyparsing==3.3.3
+ + python-dateutil==4.0.0
+ + pyyaml==6.0.4
+ + regex==2026.12.10
+ + requests==2.34.2
+ + safetensors==0.8.0
+ + scikit-learn==1.10.0
+ + scipy==1.18.1
+ + sentence-transformers==5.7.0
+ + setuptools==84.2.1
+ + sympy==1.14.0
+ + threadpoolctl==3.8.0
+ + tokenizers==0.22.2
+ + torch==2.15.0
+ + tqdm==4.70.1
+ + transformers==4.57.6
+ + typing-extensions==4.16.0
+ + tzdata==2026.6
+ + urllib3==2.8.0
+[exit_code=0]
+
+=== Part A: Python and package versions in .venv ===
+$ cd "$BASE/A" && . .venv/bin/activate && python --version && python -c "import os, platform; from importlib.metadata import version; pkgs = [\"numpy\",\"pandas\",\"scipy\",\"scikit-learn\",\"sentence-transformers\",\"transformers\",\"torch\",\"matplotlib\"]; print(\"platform:\", platform.platform()); print(\"CUDA_VISIBLE_DEVICES:\", repr(os.environ.get(\"CUDA_VISIBLE_DEVICES\"))); print(\"HF_HUB_OFFLINE:\", repr(os.environ.get(\"HF_HUB_OFFLINE\"))); print({p: version(p) for p in pkgs})"
+Python 3.12.13
+platform: macOS-27.3-arm64-arm-64bit
+CUDA_VISIBLE_DEVICES: ''
+HF_HUB_OFFLINE: '1'
+{'numpy': '2.5.5', 'pandas': '3.1.2', 'scipy': '1.18.1', 'scikit-learn': '1.10.0', 'sentence-transformers': '5.7.0', 'transformers': '4.57.6', 'torch': '2.15.0', 'matplotlib': '3.11.2'}
+[exit_code=0]
+
+=== Part A.2a: shasum -a 256 -c SHA256SUMS in outputs/followup/step1/samples ===
+$ cd "$BASE/A/outputs/followup/step1/samples" && shasum -a 256 -c SHA256SUMS
+bases.jsonl: OK
+run.json: OK
+variants.jsonl: OK
+[exit_code=0]
+
+=== Part A.2b: shasum -a 256 -c SHA256SUMS in outputs/followup/step1/results ===
+$ cd "$BASE/A/outputs/followup/step1/results" && shasum -a 256 -c SHA256SUMS
+e4.csv: OK
+p1.csv: OK
+p1_pooled.csv: OK
+p2.csv: OK
+run.json: OK
+scores.csv: OK
+[exit_code=0]
+
+=== Part A.3: full unittest suite (python -m unittest discover -s tests) ===
+$ cd "$BASE/A" && . .venv/bin/activate && python -m unittest discover -s tests
+..............................................................
+----------------------------------------------------------------------
+Ran 62 tests in 2.233s
+
+OK
+[exit_code=0]
+
+=== Part A.4: python -m diversity.followup.step1 verify ===
+$ cd "$BASE/A" && . .venv/bin/activate && python -m diversity.followup.step1 verify
+Samples: 200 bases and 600 variant records match a fresh replay
+Uniform copies pooled over sizes and rates, share of pairs where the score rose
+  raw      tfidf   pairwise  100/600 [0.140, 0.195]
+  raw      tfidf   qinf      145/600 [0.212, 0.272]
+  centered tfidf   pairwise  39/600 [0.047, 0.083]
+  centered tfidf   qinf      175/600 [0.253, 0.332]
+  raw      minilm  pairwise  224/600 [0.333, 0.413]
+  raw      minilm  qinf      225/600 [0.337, 0.413]
+  centered minilm  pairwise  144/600 [0.207, 0.275]
+  centered minilm  qinf      183/600 [0.270, 0.342]
+  raw      bge     pairwise  270/600 [0.412, 0.488]
+  raw      bge     qinf      276/600 [0.422, 0.498]
+  centered bge     pairwise  144/600 [0.208, 0.273]
+  centered bge     qinf      167/600 [0.245, 0.312]
+  raw      qwen    pairwise  269/600 [0.408, 0.488]
+  raw      qwen    qinf      271/600 [0.412, 0.492]
+  centered qwen    pairwise  119/600 [0.167, 0.232]
+  centered qwen    qinf      169/600 [0.248, 0.315]
+  raw      qwen4b  pairwise  277/600 [0.425, 0.500]
+  raw      qwen4b  qinf      279/600 [0.428, 0.503]
+  centered qwen4b  pairwise  131/600 [0.188, 0.250]
+  centered qwen4b  qinf      187/600 [0.275, 0.348]
+Verified 20000 score rows and 4 tables in outputs/followup/step1/results
+real 12.28
+user 10.26
+sys 0.26
+[exit_code=0]
+
+=== Part B (06a4c77): uv sync --locked ===
+$ cd "$BASE/B" && uv sync --locked
+Using CPython 3.12.13
+Creating virtual environment at: .venv
+Resolved 63 packages in 12ms
+Installed 42 packages in 389ms
+ + certifi==2026.11.20
+ + charset-normalizer==3.5.3
+ + cloudpickle==3.1.3
+ + contourpy==1.4.0
+ + cycler==0.12.1
+ + filelock==4.5.0
+ + fonttools==4.69.1
+ + fsspec==2026.9.0
+ + hf-xet==1.8.2
+ + huggingface-hub==0.36.2
+ + idna==3.22
+ + jinja2==3.1.6
+ + joblib==1.6.0
+ + kiwisolver==1.5.1
+ + markupsafe==3.0.4
+ + matplotlib==3.11.2
+ + mpmath==1.3.0
+ + narwhals==2.31.0
+ + networkx==3.7
+ + numpy==2.5.5
+ + packaging==26.4
+ + pandas==3.1.2
+ + pillow==13.0.0
+ + pyparsing==3.3.3
+ + python-dateutil==4.0.0
+ + pyyaml==6.0.4
+ + regex==2026.12.10
+ + requests==2.34.2
+ + safetensors==0.8.0
+ + scikit-learn==1.10.0
+ + scipy==1.18.1
+ + sentence-transformers==5.7.0
+ + setuptools==84.2.1
+ + sympy==1.14.0
+ + threadpoolctl==3.8.0
+ + tokenizers==0.22.2
+ + torch==2.15.0
+ + tqdm==4.70.1
+ + transformers==4.57.6
+ + typing-extensions==4.16.0
+ + tzdata==2026.6
+ + urllib3==2.8.0
+[exit_code=0]
+
+=== Part B: python -m diversity.followup.step1 sample ===
+$ cd "$BASE/B" && . .venv/bin/activate && /usr/bin/time -p python -m diversity.followup.step1 sample
+Saved 200 bases and 600 variant records to outputs/followup/step1/samples. Commit them before scoring.
+real 12.70
+user 5.01
+sys 0.73
+[exit_code=0]
+
+=== Part B: shasum -a 256 -c SHA256SUMS in reproduced samples ===
+$ cd "$BASE/B/outputs/followup/step1/samples" && shasum -a 256 -c SHA256SUMS
+bases.jsonl: OK
+run.json: OK
+variants.jsonl: OK
+[exit_code=0]
+
+=== Part B: compare bases.jsonl and variants.jsonl (SHA-256 and cmp) against published 5219e1c (A) ===
+$ cd "$BASE" && shasum -a 256 A/outputs/followup/step1/samples/bases.jsonl B/outputs/followup/step1/samples/bases.jsonl A/outputs/followup/step1/samples/variants.jsonl B/outputs/followup/step1/samples/variants.jsonl && cmp A/outputs/followup/step1/samples/bases.jsonl B/outputs/followup/step1/samples/bases.jsonl && echo "bases.jsonl: byte-identical" && cmp A/outputs/followup/step1/samples/variants.jsonl B/outputs/followup/step1/samples/variants.jsonl && echo "variants.jsonl: byte-identical"
+cd73e91a5e200bddbafe74d03ab25977384b7ed0f02bc9886d9e672d295e6601  A/outputs/followup/step1/samples/bases.jsonl
+cd73e91a5e200bddbafe74d03ab25977384b7ed0f02bc9886d9e672d295e6601  B/outputs/followup/step1/samples/bases.jsonl
+b34ff7d8bea6ec0396ddf0cd50a7f958ff1f16a46997bf12f845b705c3fef648  A/outputs/followup/step1/samples/variants.jsonl
+b34ff7d8bea6ec0396ddf0cd50a7f958ff1f16a46997bf12f845b705c3fef648  B/outputs/followup/step1/samples/variants.jsonl
+bases.jsonl: byte-identical
+variants.jsonl: byte-identical
+[exit_code=0]
+
+=== Part B: field-by-field diff of samples/run.json (published A vs reproduced B) and SHA256SUMS ===
+$ cd "$BASE" && A/.venv/bin/python -c "<compare_samples_run_json>"
+Total differing fields in samples/run.json: 3
+  peak_rss_bytes:
+    published : 309428224
+    reproduced: 348700672
+  seconds:
+    published : 1.8423139579826966
+    reproduced: 3.357899750000797
+  started_utc:
+    published : '2026-12-24T04:19:44.554146+00:00'
+    reproduced: '2026-12-24T04:36:05.462176+00:00'
+
+samples/SHA256SUMS comparison:
+  [SAME] pub: cd73e91a5e200bddbafe74d03ab25977384b7ed0f02bc9886d9e672d295e6601  bases.jsonl
+  [DIFF] pub: c01dc919384a974945a60120d8baa5c4d963db763a9d0a9808c466d8dfb8d411  run.json
+         rep: 8229f26c8a3812136cef0fa1b3f76c281e157619fa79f7c9ed6a3a6c5021f8a0  run.json
+  [SAME] pub: b34ff7d8bea6ec0396ddf0cd50a7f958ff1f16a46997bf12f845b705c3fef648  variants.jsonl
+[exit_code=0]
+
+=== Part C (33682e2): uv sync --locked ===
+$ cd "$BASE/C" && uv sync --locked
+Using CPython 3.12.13
+Creating virtual environment at: .venv
+Resolved 63 packages in 15ms
+Installed 42 packages in 390ms
+ + certifi==2026.11.20
+ + charset-normalizer==3.5.3
+ + cloudpickle==3.1.3
+ + contourpy==1.4.0
+ + cycler==0.12.1
+ + filelock==4.5.0
+ + fonttools==4.69.1
+ + fsspec==2026.9.0
+ + hf-xet==1.8.2
+ + huggingface-hub==0.36.2
+ + idna==3.22
+ + jinja2==3.1.6
+ + joblib==1.6.0
+ + kiwisolver==1.5.1
+ + markupsafe==3.0.4
+ + matplotlib==3.11.2
+ + mpmath==1.3.0
+ + narwhals==2.31.0
+ + networkx==3.7
+ + numpy==2.5.5
+ + packaging==26.4
+ + pandas==3.1.2
+ + pillow==13.0.0
+ + pyparsing==3.3.3
+ + python-dateutil==4.0.0
+ + pyyaml==6.0.4
+ + regex==2026.12.10
+ + requests==2.34.2
+ + safetensors==0.8.0
+ + scikit-learn==1.10.0
+ + scipy==1.18.1
+ + sentence-transformers==5.7.0
+ + setuptools==84.2.1
+ + sympy==1.14.0
+ + threadpoolctl==3.8.0
+ + tokenizers==0.22.2
+ + torch==2.15.0
+ + tqdm==4.70.1
+ + transformers==4.57.6
+ + typing-extensions==4.16.0
+ + tzdata==2026.6
+ + urllib3==2.8.0
+[exit_code=0]
+
+=== Part C: setup data/followup/clinc150-fp32 symlink only (data/raw absent) ===
+$ cd "$BASE/C" && mkdir -p data/followup && ln -s "$ORIG/data/followup/clinc150-fp32" data/followup/clinc150-fp32 && test ! -e data/raw && echo "data/raw absent before score" && ls -1 data/followup
+data/raw absent before score
+clinc150-fp32
+[exit_code=0]
+
+=== Part C: SHA-256 of all files in the 4 FP32 caches BEFORE score ===
+$ cd "$BASE/C" && find -L data/followup/clinc150-fp32 -type f ! -name .DS_Store | LC_ALL=C sort | xargs shasum -a 256 | tee "$BASE/cache_sha256_before.txt"
+e98df3d93cc028a6101a6785d461bd89bbce6e71fedf50b15ab1e338e11f386d  data/followup/clinc150-fp32/bge/row_ids.json
+b724b8c6d9a7fc70bc119e5195b4187776992effee5aa0a6f52395cb2b3f2738  data/followup/clinc150-fp32/bge/run.json
+7a87857068309e55e60eacc5278fec80817d2c56e62fb10a44e1e9f0c971fcdd  data/followup/clinc150-fp32/bge/vectors.npy
+e98df3d93cc028a6101a6785d461bd89bbce6e71fedf50b15ab1e338e11f386d  data/followup/clinc150-fp32/minilm/row_ids.json
+7907578fae6fe1cd38ad87ecdf2bb94bbba2729459d04765851f8f4bdb8dabce  data/followup/clinc150-fp32/minilm/run.json
+fbb26b2107e82410c970b9f3d643e84ee744bf99cddc4ee7fad30a922391792e  data/followup/clinc150-fp32/minilm/vectors.npy
+e98df3d93cc028a6101a6785d461bd89bbce6e71fedf50b15ab1e338e11f386d  data/followup/clinc150-fp32/qwen06b/row_ids.json
+ffe2f77decfaedb2ef348c8e9886b2e178f558a0712e14c518bcf54f6a40fec8  data/followup/clinc150-fp32/qwen06b/run.json
+d5e249eb5c5117a9e884c9d9b279876b4ffc311d23a0fc7e882b5abf33574204  data/followup/clinc150-fp32/qwen06b/vectors.npy
+e98df3d93cc028a6101a6785d461bd89bbce6e71fedf50b15ab1e338e11f386d  data/followup/clinc150-fp32/qwen4b/row_ids.json
+be43d081a25ba158b74f60646517dd5e5c067dc5bca3759ca48c850cfe308dc6  data/followup/clinc150-fp32/qwen4b/run.json
+50de840ef69f19cad013659e2a277811ad87c612cd5ffb13d7bc75cb198e679d  data/followup/clinc150-fp32/qwen4b/vectors.npy
+[exit_code=0]
+
+=== Part C: python -m diversity.followup.step1 score ===
+$ cd "$BASE/C" && . .venv/bin/activate && /usr/bin/time -p python -m diversity.followup.step1 score
+tfidf: 200 bases, 155.1 s
+minilm: 200 bases, 96.8 s
+bge: 200 bases, 102.4 s
+qwen: 200 bases, 106.3 s
+qwen4b: 200 bases, 124.3 s
+Uniform copies pooled over sizes and rates, share of pairs where the score rose
+  raw      tfidf   pairwise  100/600 [0.140, 0.195]
+  raw      tfidf   qinf      145/600 [0.212, 0.272]
+  centered tfidf   pairwise  39/600 [0.047, 0.083]
+  centered tfidf   qinf      175/600 [0.253, 0.332]
+  raw      minilm  pairwise  224/600 [0.333, 0.413]
+  raw      minilm  qinf      225/600 [0.337, 0.413]
+  centered minilm  pairwise  144/600 [0.207, 0.275]
+  centered minilm  qinf      183/600 [0.270, 0.342]
+  raw      bge     pairwise  270/600 [0.412, 0.488]
+  raw      bge     qinf      276/600 [0.422, 0.498]
+  centered bge     pairwise  144/600 [0.208, 0.273]
+  centered bge     qinf      167/600 [0.245, 0.312]
+  raw      qwen    pairwise  269/600 [0.408, 0.488]
+  raw      qwen    qinf      271/600 [0.412, 0.492]
+  centered qwen    pairwise  119/600 [0.167, 0.232]
+  centered qwen    qinf      169/600 [0.248, 0.315]
+  raw      qwen4b  pairwise  277/600 [0.425, 0.500]
+  raw      qwen4b  qinf      279/600 [0.428, 0.503]
+  centered qwen4b  pairwise  131/600 [0.188, 0.250]
+  centered qwen4b  qinf      187/600 [0.275, 0.348]
+Saved 20000 score rows and 4 tables to outputs/followup/step1/results
+real 606.00
+user 594.12
+sys 2.30
+[exit_code=0]
+
+=== Part C: SHA-256 of all files in the 4 FP32 caches AFTER score ===
+$ cd "$BASE/C" && find -L data/followup/clinc150-fp32 -type f ! -name .DS_Store | LC_ALL=C sort | xargs shasum -a 256 | tee "$BASE/cache_sha256_after.txt"
+e98df3d93cc028a6101a6785d461bd89bbce6e71fedf50b15ab1e338e11f386d  data/followup/clinc150-fp32/bge/row_ids.json
+b724b8c6d9a7fc70bc119e5195b4187776992effee5aa0a6f52395cb2b3f2738  data/followup/clinc150-fp32/bge/run.json
+7a87857068309e55e60eacc5278fec80817d2c56e62fb10a44e1e9f0c971fcdd  data/followup/clinc150-fp32/bge/vectors.npy
+e98df3d93cc028a6101a6785d461bd89bbce6e71fedf50b15ab1e338e11f386d  data/followup/clinc150-fp32/minilm/row_ids.json
+7907578fae6fe1cd38ad87ecdf2bb94bbba2729459d04765851f8f4bdb8dabce  data/followup/clinc150-fp32/minilm/run.json
+fbb26b2107e82410c970b9f3d643e84ee744bf99cddc4ee7fad30a922391792e  data/followup/clinc150-fp32/minilm/vectors.npy
+e98df3d93cc028a6101a6785d461bd89bbce6e71fedf50b15ab1e338e11f386d  data/followup/clinc150-fp32/qwen06b/row_ids.json
+ffe2f77decfaedb2ef348c8e9886b2e178f558a0712e14c518bcf54f6a40fec8  data/followup/clinc150-fp32/qwen06b/run.json
+d5e249eb5c5117a9e884c9d9b279876b4ffc311d23a0fc7e882b5abf33574204  data/followup/clinc150-fp32/qwen06b/vectors.npy
+e98df3d93cc028a6101a6785d461bd89bbce6e71fedf50b15ab1e338e11f386d  data/followup/clinc150-fp32/qwen4b/row_ids.json
+be43d081a25ba158b74f60646517dd5e5c067dc5bca3759ca48c850cfe308dc6  data/followup/clinc150-fp32/qwen4b/run.json
+50de840ef69f19cad013659e2a277811ad87c612cd5ffb13d7bc75cb198e679d  data/followup/clinc150-fp32/qwen4b/vectors.npy
+[exit_code=0]
+
+=== Part C: confirm cache SHA-256 unchanged before vs after score ===
+$ cmp "$BASE/cache_sha256_before.txt" "$BASE/cache_sha256_after.txt" && echo "ALL FP32 CACHE FILES UNCHANGED"
+ALL FP32 CACHE FILES UNCHANGED
+[exit_code=0]
+
+=== Part C: shasum -a 256 -c SHA256SUMS in reproduced results ===
+$ cd "$BASE/C/outputs/followup/step1/results" && shasum -a 256 -c SHA256SUMS
+e4.csv: OK
+p1.csv: OK
+p1_pooled.csv: OK
+p2.csv: OK
+run.json: OK
+scores.csv: OK
+[exit_code=0]
+
+=== Part C: python -m diversity.followup.step1 verify ===
+$ cd "$BASE/C" && . .venv/bin/activate && /usr/bin/time -p python -m diversity.followup.step1 verify
+Samples: 200 bases and 600 variant records match a fresh replay
+Uniform copies pooled over sizes and rates, share of pairs where the score rose
+  raw      tfidf   pairwise  100/600 [0.140, 0.195]
+  raw      tfidf   qinf      145/600 [0.212, 0.272]
+  centered tfidf   pairwise  39/600 [0.047, 0.083]
+  centered tfidf   qinf      175/600 [0.253, 0.332]
+  raw      minilm  pairwise  224/600 [0.333, 0.413]
+  raw      minilm  qinf      225/600 [0.337, 0.413]
+  centered minilm  pairwise  144/600 [0.207, 0.275]
+  centered minilm  qinf      183/600 [0.270, 0.342]
+  raw      bge     pairwise  270/600 [0.412, 0.488]
+  raw      bge     qinf      276/600 [0.422, 0.498]
+  centered bge     pairwise  144/600 [0.208, 0.273]
+  centered bge     qinf      167/600 [0.245, 0.312]
+  raw      qwen    pairwise  269/600 [0.408, 0.488]
+  raw      qwen    qinf      271/600 [0.412, 0.492]
+  centered qwen    pairwise  119/600 [0.167, 0.232]
+  centered qwen    qinf      169/600 [0.248, 0.315]
+  raw      qwen4b  pairwise  277/600 [0.425, 0.500]
+  raw      qwen4b  qinf      279/600 [0.428, 0.503]
+  centered qwen4b  pairwise  131/600 [0.188, 0.250]
+  centered qwen4b  qinf      187/600 [0.275, 0.348]
+Verified 20000 score rows and 4 tables in outputs/followup/step1/results
+real 9.52
+user 9.05
+sys 0.19
+[exit_code=0]
+
+=== Part D.1: SHA-256 and cmp of scores.csv, p1.csv, p1_pooled.csv, p2.csv, e4.csv (published A vs reproduced C) ===
+$ cd "$BASE" && for f in scores.csv p1.csv p1_pooled.csv p2.csv e4.csv; do echo "--- $f ---"; shasum -a 256 "A/outputs/followup/step1/results/$f" "C/outputs/followup/step1/results/$f"; if cmp -s "A/outputs/followup/step1/results/$f" "C/outputs/followup/step1/results/$f"; then echo "cmp: BYTE-IDENTICAL"; else cmp "A/outputs/followup/step1/results/$f" "C/outputs/followup/step1/results/$f" || true; echo "cmp: DIFFERS"; fi; done
+--- scores.csv ---
+cd7e6b517bf1d771789f0d1ff024f01e05f4b95bc915c820d776ded7c46d487a  A/outputs/followup/step1/results/scores.csv
+cd7e6b517bf1d771789f0d1ff024f01e05f4b95bc915c820d776ded7c46d487a  C/outputs/followup/step1/results/scores.csv
+cmp: BYTE-IDENTICAL
+--- p1.csv ---
+fc392d0ac5c68d0d86fe8ed1e5e2e9c829f70f7bf9f5634341324e518adef20f  A/outputs/followup/step1/results/p1.csv
+fc392d0ac5c68d0d86fe8ed1e5e2e9c829f70f7bf9f5634341324e518adef20f  C/outputs/followup/step1/results/p1.csv
+cmp: BYTE-IDENTICAL
+--- p1_pooled.csv ---
+17389a7c89f0c29ba8c56171860b2e05509cdf7e534c31fe95e7c38e7585dd27  A/outputs/followup/step1/results/p1_pooled.csv
+17389a7c89f0c29ba8c56171860b2e05509cdf7e534c31fe95e7c38e7585dd27  C/outputs/followup/step1/results/p1_pooled.csv
+cmp: BYTE-IDENTICAL
+--- p2.csv ---
+57b039ef6e7c61d52d0258e3d944d8d56a79406773a8eba8de9924ec99cfa2db  A/outputs/followup/step1/results/p2.csv
+57b039ef6e7c61d52d0258e3d944d8d56a79406773a8eba8de9924ec99cfa2db  C/outputs/followup/step1/results/p2.csv
+cmp: BYTE-IDENTICAL
+--- e4.csv ---
+2ddbc3cb6a39aa7fbf4f2c39fdf346c0641a1eacf484944bec608e64b8da68c1  A/outputs/followup/step1/results/e4.csv
+2ddbc3cb6a39aa7fbf4f2c39fdf346c0641a1eacf484944bec608e64b8da68c1  C/outputs/followup/step1/results/e4.csv
+cmp: BYTE-IDENTICAL
+[exit_code=0]
+
+=== Part D.2: cell-level CSV comparison (tolerance: 1e-10 + 1e-8 * |published|), results/run.json field-by-field diff, and results/SHA256SUMS comparison ===
+$ cd "$BASE" && A/.venv/bin/python -c "<compare_results_and_run_json>"
+--- Detailed CSV Comparison ---
+
+File: scores.csv
+  rows: published=20000, reproduced=20000
+  columns match: True (14 columns)
+  differing rows: 0
+  differing columns: []
+  max_abs_diff: 0.0
+  max_rel_diff: 0.0
+  tolerance check (1e-10 + 1e-8 * |pub|): PASS (exact match)
+
+File: p1.csv
+  rows: published=900, reproduced=900
+  columns match: True (23 columns)
+  differing rows: 0
+  differing columns: []
+  max_abs_diff: 0.0
+  max_rel_diff: 0.0
+  tolerance check (1e-10 + 1e-8 * |pub|): PASS (exact match)
+
+File: p1_pooled.csv
+  rows: published=50, reproduced=50
+  columns match: True (20 columns)
+  differing rows: 0
+  differing columns: []
+  max_abs_diff: 0.0
+  max_rel_diff: 0.0
+  tolerance check (1e-10 + 1e-8 * |pub|): PASS (exact match)
+
+File: p2.csv
+  rows: published=600, reproduced=600
+  columns match: True (19 columns)
+  differing rows: 0
+  differing columns: []
+  max_abs_diff: 0.0
+  max_rel_diff: 0.0
+  tolerance check (1e-10 + 1e-8 * |pub|): PASS (exact match)
+
+File: e4.csv
+  rows: published=180, reproduced=180
+  columns match: True (19 columns)
+  differing rows: 0
+  differing columns: []
+  max_abs_diff: 0.0
+  max_rel_diff: 0.0
+  tolerance check (1e-10 + 1e-8 * |pub|): PASS (exact match)
+
+--- Field-by-Field Diff: results/run.json ---
+Total differing fields in results/run.json: 10
+  peak_rss_bytes:
+    published : 1284767744
+    reproduced: 1389035520
+  seconds.bge:
+    published : 102.6714336250443
+    reproduced: 102.35897754196776
+  seconds.check_and_summarize:
+    published : 8.250651500013191
+    reproduced: 8.172537125006784
+  seconds.load_and_validate:
+    published : 2.0460287909954786
+    reproduced: 3.2188714999938384
+  seconds.minilm:
+    published : 97.34546504204627
+    reproduced: 96.77301095798612
+  seconds.qwen:
+    published : 106.58112012501806
+    reproduced: 106.33173987502232
+  seconds.qwen4b:
+    published : 123.77399920899188
+    reproduced: 124.27634262503125
+  seconds.tfidf:
+    published : 146.18166587501764
+    reproduced: 155.13766154204495
+  seconds.total:
+    published : 586.8505136250169
+    reproduced: 596.2720452920184
+  started_utc:
+    published : '2026-12-24T04:19:56.183468+00:00'
+    reproduced: '2026-12-24T04:36:39.587211+00:00'
+
+--- Line-by-Line Comparison: results/SHA256SUMS ---
+  line 1 [SAME] pub: 2ddbc3cb6a39aa7fbf4f2c39fdf346c0641a1eacf484944bec608e64b8da68c1  e4.csv
+  line 2 [SAME] pub: fc392d0ac5c68d0d86fe8ed1e5e2e9c829f70f7bf9f5634341324e518adef20f  p1.csv
+  line 3 [SAME] pub: 17389a7c89f0c29ba8c56171860b2e05509cdf7e534c31fe95e7c38e7585dd27  p1_pooled.csv
+  line 4 [SAME] pub: 57b039ef6e7c61d52d0258e3d944d8d56a79406773a8eba8de9924ec99cfa2db  p2.csv
+  line 5 [DIFF] pub: b6cbda3a2cbead69d071bafb0896bf3f11ce5e29d413acef8908dc45f40f37b1  run.json
+               rep: 60d75e408d2e56fec1e1335f5cb362faab2b9ebb16b60d19bc25b4c545c46b91  run.json
+  line 6 [SAME] pub: cd7e6b517bf1d771789f0d1ff024f01e05f4b95bc915c820d776ded7c46d487a  scores.csv
+Differing SHA256SUMS entries: ['run.json']
+[exit_code=0]
