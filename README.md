@@ -49,3 +49,7 @@ python -m diversity.followup.course --tfidf-only
 ## 論文 Step 1
 
 [CLINC150 新基底實驗與重現方式](docs/followup/step1.md)使用獨立抽樣清單。備妥 CLINC150 原始檔後，執行 `python -m diversity.followup.step1 verify` 重播抽樣並從已發布分數重建統計表。
+
+## 論文 Step 2（進行中）
+
+[WOS 跨資料集預測](docs/followup/step2.md)已固定 CLINC150 基準與 WOS 抽樣清單，尚未編碼、預測或計分。執行 `python -m diversity.followup.step2 verify` 可重播兩份清單並重建基準。

@@ -2,7 +2,7 @@
 
 設計、種子與公式見[事前規格](protocol.md#step-2-執行定案2026-12-24)。本步只用每份基底的 100 篇校準摘要，預測另外 600 篇在完全重複後的反轉率，再與事先固定的 CLINC150 平均比較。
 
-> **目前只完成使用 GPU 之前的階段（第 1、2 階段）。** 沒有任何 WOS 向量、距離、預測或分數，也不能對公式的準確度下任何結論。
+> **目前只完成使用 GPU 之前的階段（第 1、2 階段）。** 沒有任何 WOS 向量、距離、預測或分數，也不能對公式的準確度下任何結論。[核對紀錄](verification/step2.md)
 
 ## 階段
 
@@ -34,11 +34,14 @@
 
 以下指令不需要 GPU、向量或 WOS 原文。缺少 CLINC150 原始檔時會自動下載。
 
-```sh
+```bash
 uv sync --locked
 source .venv/bin/activate
 python -m unittest discover -s tests -p 'test_step2*.py'
 python -m diversity.followup.step2 verify
+for stage in baseline wos-samples; do
+  (cd "outputs/followup/step2/$stage" && shasum -a 256 -c SHA256SUMS) || break
+done
 ```
 
 `verify` 重播兩份抽樣清單與 300 個替換陣列的雜湊，並由逐基底計數重建 15 個基準值。它不能檢查計數本身是否由向量正確算出，這需要備妥四份 [CLINC150 快取](full.md)後重跑 `baseline`。
@@ -47,7 +50,7 @@ python -m diversity.followup.step2 verify
 
 需要 macOS 或 Linux、Python 3.12、uv 與網路（下載套件與 CLINC150）。`CACHE` 指向備妥的四份 CLINC150 FP32 快取，產生方式見[全量編碼](full.md)。以下在全新副本重跑程式版本 1d935da，不更動原專案。
 
-```sh
+```bash
 set -e
 REPO=/path/to/semantic-diversity-metrics
 CACHE=$REPO/data/followup/clinc150-fp32
@@ -71,19 +74,27 @@ for file in baseline/bases.jsonl baseline/simulations.csv baseline/replay.csv ba
 done
 ```
 
-預期六個檔案都相同。`run.json` 的時間、記憶體、commit 與環境欄位會不同，連帶影響 `SHA256SUMS` 與清單所記的基準雜湊。其他平台的浮點捨入可能使 `clean_pairwise` 的末位不同，這時改以研究規格的容差比較，計數仍應相同。
+預期六個檔案都相同。`run.json` 的時間、記憶體、commit 與環境欄位會不同，連帶影響 `SHA256SUMS` 與清單所記的基準雜湊。其他平台的浮點捨入可能使 `clean_pairwise` 的末位不同，這時改以絕對 1e−10 加相對 1e−8 的容差比較，計數仍應相同。
 
 ## 編碼（尚未執行）
 
 須在與 [P2-L4 紀錄](p2.md)相同的環境執行，GPU 型號、驅動、CUDA 或套件不同就會停止。程式先核對所有摘要都不會被模型截斷，再以 FP32、batch 8、每塊 32 篇編碼，中斷後以相同指令接續。
 
-```sh
+```bash
 for model in minilm bge qwen06b qwen4b; do
   python -m diversity.followup.wos_encode run --model "$model" --output data/followup/wos-fp32 || break
 done
 ```
 
-把四個模型的 `run.json`、`row_ids.json`、`vectors.npy` 放回本機 `data/followup/wos-fp32/<模型>/`，執行並提交 `wos_encode summary`，再執行 `step2_predict predict`。`python -m diversity.followup.step2_predict verify` 可由已保存的 d_w 與 s⁺ 重算預測。提交預測後即停止。
+把四個模型的 `run.json`、`row_ids.json`、`vectors.npy` 放回本機 `data/followup/wos-fp32/<模型>/`，再依序執行。每個輸出目錄提交後才能執行下一行，兩個指令都沒有其他參數。
+
+```bash
+python -m diversity.followup.wos_encode summary      # then commit outputs/followup/step2/encoding
+python -m diversity.followup.step2_predict predict   # then commit outputs/followup/step2/predictions
+python -m diversity.followup.step2_predict verify    # recomputes predictions from d_w and s_plus
+```
+
+提交預測後即停止，等研究者 push 並確認。
 
 ## 檔案
 
