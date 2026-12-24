@@ -165,7 +165,7 @@ function Results({ data }: { data: CourseC }) {
   return (
     <>
       <div className="panels" data-testid="totals">
-        {totals.map((row) => <div key={row.name}><h3>{metricName(t, row.name)}</h3><DirectionBar {...row} note={t("of 900 reversed", "反轉，共 900 組")} /></div>)}
+        {totals.map((row) => <div key={row.name}><h3>{metricName(t, row.name)}</h3><DirectionBar {...row} note={t("of 900 reversed", "反轉（共 900 組）")} /></div>)}
       </div>
       <Note>{t("900 pairs per metric: 2 sizes × 30 bases × 3 ratios × 5 representations. Comparisons built on the same base are correlated, so 900 is not a count of independent trials.",
         "每個指標 900 組：2 種規模 × 30 個基底 × 3 個比例 × 5 種表示。同一基底衍生的比較彼此相關，900 不是獨立試驗的次數。")}</Note>

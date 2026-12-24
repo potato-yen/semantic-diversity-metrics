@@ -125,7 +125,7 @@ function MemoryWall({ stats, corpus }: { stats: Step1Stats; corpus: Corpus }) {
         return (
           <div className="device" data-testid="runner">
             <div>
-              <Legend items={[{ label: t("not revealed", "尚未揭曉"), shape: "dot", tone: "pale" }, { label: t("score fell", "分數下降"), shape: "dot", tone: "gray" }, { label: t("tied", "持平"), shape: "ring", tone: "gray" }, { label: t("reversed: score rose", "反轉：分數上升"), shape: "up", tone: "accent" }]} />
+              <Legend items={[{ label: t("not revealed", "尚未揭曉"), shape: "dot", tone: "pale", small: true }, { label: t("score fell", "分數下降"), shape: "dot", tone: "gray" }, { label: t("tied", "持平"), shape: "ring", tone: "gray" }, { label: t("reversed: score rose", "反轉：分數上升"), shape: "up", tone: "accent" }]} />
               <Wall pairs={pairs} records={records} selected={runner.state.selected} onSelect={runner.select} sorted={sorted} />
             </div>
             <div>

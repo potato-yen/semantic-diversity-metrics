@@ -34,7 +34,7 @@ function RateLine({ predicted, actual, baseline }: { predicted?: number | undefi
                 <g key={mark.name} className={`tone-${mark.tone}`}>
                   <line className="stroke thin" x1={at} x2={at} y1={mark.y} y2={box.bottom} />
                   <path className={mark.shape === "ring" ? "stroke open" : "fill"} d={markPath(mark.shape, at, mark.y, 5)} />
-                  <text x={at + (flip ? -11 : 11)} y={mark.y} dy="0.34em" textAnchor={flip ? "end" : "start"}>{mark.name} {pct(mark.value as number)}</text>
+                  <text className="over" x={at + (flip ? -11 : 11)} y={mark.y} dy="0.34em" textAnchor={flip ? "end" : "start"}>{mark.name} {pct(mark.value as number)}</text>
                 </g>
               );
             })}
@@ -104,7 +104,7 @@ function PredictionDesk({ bases, predictions }: { bases: Step2Bases; predictions
             <Load files={[results, baseline]} height={120}>{(data, fixedRates) => (
               <div aria-live="polite">
                 <p className="answer" data-testid="actual">{pct(actual as number, 2)}</p>
-                <DirectionBar increase={increased as number} tie={tied as number} decrease={data.draws - (increased as number) - (tied as number)} note={t(`of ${count(data.draws)} simulated replacements`, `，共 ${count(data.draws)} 次模擬替換`)} />
+                <DirectionBar increase={increased as number} tie={tied as number} decrease={data.draws - (increased as number) - (tied as number)} note={t(`of ${count(data.draws)} simulated replacements`, `（共 ${count(data.draws)} 次模擬替換）`)} />
                 <dl><dt>{t("Formula error", "公式誤差")}</dt><dd data-testid="formula-error">{pp(errorPp(predicted, actual as number))}</dd><dt>{t("Baseline error", "固定基準誤差")}</dt><dd data-testid="baseline-error">{pp(errorPp(fixedRates.rates[representation][j] as number, actual as number))}</dd></dl>
               </div>
             )}</Load>

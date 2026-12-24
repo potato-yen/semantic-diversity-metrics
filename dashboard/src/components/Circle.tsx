@@ -29,7 +29,7 @@ export function Circle({ angles, label, children, selected, onMove, onSelect }: 
       {stacks(angles).map(({ angle }) => { const p = place(angle); return <line key={angle} className="ray" x1={CENTER} y1={CENTER} x2={p.x} y2={p.y} />; })}
       {children}
       {stacks(angles).map(({ angle, members }) => {
-        const p = place(angle), text = place(angle, RADIUS + 19);
+        const p = place(angle), text = place(angle, RADIUS + (members.includes(selected ?? -1) ? 27 : 19));
         const top = members.includes(selected ?? -1) ? (selected as number) : (members.at(-1) as number);
         const name = members.map((i) => i + 1).join("+");
         const dot = (

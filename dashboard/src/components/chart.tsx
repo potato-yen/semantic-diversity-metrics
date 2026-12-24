@@ -117,7 +117,7 @@ export function markPath(shape: Shape, x: number, y: number, r: number): string 
   }
 }
 
-export interface LegendItem { label: string; shape?: Shape; line?: "solid" | "dashed" | "dotted"; tone?: "ink" | "gray" | "pale" | "accent" }
+export interface LegendItem { label: string; shape?: Shape; line?: "solid" | "dashed" | "dotted"; tone?: "ink" | "gray" | "pale" | "accent"; small?: boolean }
 export function Legend({ items }: { items: LegendItem[] }) {
   return (
     <ul className="legend">
@@ -125,7 +125,7 @@ export function Legend({ items }: { items: LegendItem[] }) {
         <li key={item.label}>
           <svg width="22" height="12" aria-hidden="true" className={`tone-${item.tone ?? "ink"}`}>
             {item.line && <line x1="1" x2="21" y1="6" y2="6" className={`stroke ${item.line}`} />}
-            {item.shape && <path d={markPath(item.shape, 11, 6, 4)} className={item.shape === "ring" || item.shape === "cross" || item.shape === "dash" ? "stroke open" : "fill"} />}
+            {item.shape && <path d={markPath(item.shape, 11, 6, item.small ? 2 : 4)} className={item.shape === "ring" || item.shape === "cross" || item.shape === "dash" ? "stroke open" : "fill"} />}
           </svg>
           {item.label}
         </li>

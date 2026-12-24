@@ -107,7 +107,7 @@ math { font-family: "STIX Two Math", "Cambria Math", math, serif; }
 .stages h3 { margin-bottom: 10px; }
 .stages dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin: 10px 0; }
 .stages dt { color: var(--ink-2); font-size: 14px; } .stages dd { margin: 0; text-align: right; }
-.answer { font-size: 34px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.2; }
+.answer { margin-top: 12px; font-size: 34px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.2; }
 .covered { position: relative; }
 .veil { transition: opacity 250ms; }
 
@@ -129,7 +129,8 @@ math { font-family: "STIX Two Math", "Cambria Math", math, serif; }
 }
 .sliders { display: grid; gap: 16px; margin-bottom: var(--s3); }
 .checks { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: var(--s3) 0 12px; border: 0; font-size: 14px; }
-.checks legend { float: left; margin-right: 20px; color: var(--ink-2); }
+.over { stroke: var(--bg); stroke-width: 4px; paint-order: stroke; }
+.checks legend { float: left; margin-right: 20px; line-height: 32px; color: var(--ink-2); }
 .checks label { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; }
 .checks input { width: 17px; height: 17px; accent-color: var(--ink); }
 h3.part { margin: var(--s4) 0 10px; font-size: 20px; }

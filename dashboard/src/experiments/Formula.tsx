@@ -150,7 +150,7 @@ function NestedClasses({ data, base, n, corpus }: { data: Exp2; base: number; n:
   }, [corpus, data.dataset, info, k, t]);
   return (
     <>
-      <Legend items={[{ label: t("class with calibration texts", "有校準篇目的類別"), shape: "square" }, { label: t("class added for validation only", "只加入驗證的類別"), shape: "dot", tone: "gray" }, { label: t("enters at a larger n", "較大規模才加入"), shape: "dot", tone: "pale" }]} />
+      <Legend items={[{ label: t("class with calibration texts", "有校準篇目的類別"), shape: "square" }, { label: t("class added for validation only", "只加入驗證的類別"), shape: "dot", tone: "gray" }, { label: t("enters at a larger n", "較大規模才加入"), shape: "dot", tone: "pale", small: true }]} />
       <DotField label={t(`Classes of base ${base} at n = ${n}`, `基底 ${base} 在 n = ${n} 的類別`)} layout={layout} />
     </>
   );
