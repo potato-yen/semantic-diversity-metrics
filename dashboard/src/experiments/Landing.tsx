@@ -28,7 +28,7 @@ function VectorField({ theme }: { theme: string }) {
         const goal = Math.atan2(dy, dx);
         arrow.angle += Math.atan2(Math.sin(goal - arrow.angle), Math.cos(goal - arrow.angle)) * ease;
         const near = Math.max(0, 1 - Math.hypot(dx, dy) / reach);
-        context.globalAlpha = (0.17 + 0.5 * near * near) * arrow.fade;
+        context.globalAlpha = (0.36 + 0.54 * near * near) * arrow.fade;
         const c = Math.cos(arrow.angle), s = Math.sin(arrow.angle), h = LENGTH / 2;
         const tipX = arrow.x + c * h, tipY = arrow.y + s * h;
         context.beginPath();
@@ -105,7 +105,7 @@ export function Landing() {
   return (
     <div className="landing">
       <VectorField theme={theme} />
-      <Preferences github={false} />
+      <header><Preferences /></header>
       <main>
         <h1>Semantic Diversity Metrics</h1>
         <p>{t("What do diversity scores really measure?", "多樣性分數，究竟衡量了什麼？")}</p>

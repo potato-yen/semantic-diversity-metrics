@@ -1,4 +1,4 @@
-import { createContext, use, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, use, useCallback, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 
 export type Locale = "en" | "zh";
 export type Theme = "light" | "dark";
@@ -26,7 +26,8 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   });
   useEffect(() => { document.documentElement.lang = locale === "zh" ? "zh-Hant" : "en"; }, [locale]);
-  useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
+  // A layout effect runs before any child effect, so drawings that read theme colors never see the old ones.
+  useLayoutEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
   const setLocale = useCallback((value: Locale) => { store("sdm-locale", value); setLocaleState(value); }, []);
   const setTheme = useCallback((value: Theme) => { store("sdm-theme", value); setThemeState(value); }, []);
   const t = useCallback<Translate>((en, zh) => (locale === "zh" ? zh : en), [locale]);

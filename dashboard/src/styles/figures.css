@@ -118,7 +118,7 @@ math { font-family: "STIX Two Math", "Cambria Math", math, serif; }
 .landing main { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; margin: 0; padding: 24px; text-align: center; pointer-events: none; }
 .landing h1 { font-size: clamp(34px, 6.2vw, 68px); font-weight: 600; letter-spacing: -0.035em; line-height: 1.05; }
 .landing p { margin-top: 18px; font-size: clamp(18px, 2.2vw, 24px); }
-.landing a.enter { margin-top: 34px; padding: 13px 24px; border-radius: var(--radius); background: var(--ink); color: var(--bg); text-decoration: none; font-weight: 500; pointer-events: auto; }
+.landing a.enter { margin-top: 34px; padding: 14px 28px; border-radius: 14px; background: var(--ink); color: var(--bg); text-decoration: none; font-weight: 500; pointer-events: auto; }
 .landing a.enter:hover { background: color-mix(in srgb, var(--ink) 82%, var(--bg)); }
 
 @media (max-width: 1100px) { .panels { gap: var(--s3) 22px; } .device { gap: var(--s3); } }
