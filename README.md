@@ -52,4 +52,4 @@ python -m diversity.followup.course --tfidf-only
 
 ## 論文 Step 2（進行中）
 
-[WOS 跨資料集預測](docs/followup/step2.md)已固定 CLINC150 基準與 WOS 抽樣清單，並完成 WOS 編碼，尚未預測或計分。執行 `python -m diversity.followup.step2 verify` 可重播兩份清單並重建基準。
+[WOS 跨資料集預測](docs/followup/step2.md)已固定 CLINC150 基準與 WOS 抽樣清單，完成 WOS 編碼並提交全部預測，尚未計算驗證分數。執行 `python -m diversity.followup.step2 verify` 可重播兩份清單並重建基準。

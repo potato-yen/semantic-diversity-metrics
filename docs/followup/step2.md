@@ -2,7 +2,7 @@
 
 設計、種子與公式見[事前規格](protocol.md#step-2-執行定案2026-12-24)。本步只用每份基底的 100 篇校準摘要，預測另外 600 篇在完全重複後的反轉率，再與事先固定的 CLINC150 平均比較。
 
-> **目前完成到編碼紀錄（第 1 至 4 階段）。** WOS 向量只存在本機，沒有計算任何 WOS 距離、預測或分數，也不能對公式的準確度下任何結論。[核對紀錄](verification/step2.md)
+> **目前完成到預測（第 1 至 5 階段）。** 預測只用校準摘要，於 07cf074 提交。沒有計算任何驗證距離或分數，還不能對公式的準確度下任何結論。計分程式自 d71c9d7 起凍結。[核對紀錄](verification/step2.md)
 
 ## 階段
 
@@ -18,7 +18,7 @@
 | 6 | 研究者 push 並確認預測 | | |
 | 7 | 驗證計分與主要比較 | `step2_score score --confirmed` | `results/` |
 
-指令都以 `python -m diversity.followup.` 開頭，輸出在 `outputs/followup/step2/`。第 5 階段起須另行授權。
+指令都以 `python -m diversity.followup.` 開頭，輸出在 `outputs/followup/step2/`。第 7 階段須在研究者 push 並確認預測後另行授權。
 
 ## 固定基準與清單
 
@@ -104,7 +104,7 @@ done
 
 ```bash
 python -m diversity.followup.wos_encode summary      # already published in outputs/followup/step2/encoding
-python -m diversity.followup.step2_predict predict   # then commit outputs/followup/step2/predictions
+python -m diversity.followup.step2_predict predict   # already published in outputs/followup/step2/predictions
 python -m diversity.followup.step2_predict verify    # recomputes predictions from d_w and s_plus
 ```
 
@@ -147,6 +147,7 @@ python -m diversity.followup.step2_score verify              # no vectors or tex
 | `wos-samples/validation.jsonl` | 每份基底 600 篇驗證摘要的 ID、`Y`、`YL1`、token 數 |
 | `wos-samples/calibration.jsonl` | 每份基底 100 篇校準摘要，欄位相同 |
 | `encoding/run.json` | 四個模型的設定、環境、輸入雜湊、實測型別與每塊雜湊 |
+| `predictions/predictions.csv` | 每份基底、表示、比例的 d_w、s⁺ 與預測機率，共 1,500 列 |
 | `encoding/summary.csv` | 列數、維度、最長 token 數、耗時、記憶體與向量雜湊 |
 
 各目錄另有 `run.json` 與 `SHA256SUMS`，記錄 commit、種子、環境與輸入雜湊。
