@@ -20,11 +20,7 @@ function stored(key: string): string | null {
 
 export function PreferencesProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>(() => (stored("sdm-locale") === "zh" ? "zh" : "en"));
-  const [theme, setThemeState] = useState<Theme>(() => {
-    const saved = stored("sdm-theme");
-    if (saved === "light" || saved === "dark") return saved;
-    return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  });
+  const [theme, setThemeState] = useState<Theme>(() => (stored("sdm-theme") === "dark" ? "dark" : "light"));
   useEffect(() => { document.documentElement.lang = locale === "zh" ? "zh-Hant" : "en"; }, [locale]);
   // A layout effect runs before any child effect, so drawings that read theme colors never see the old ones.
   useLayoutEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);

@@ -90,6 +90,15 @@ test("keeps a selected option readable while the pointer is on it", async ({ pag
   }
 });
 
+test("starts light on a dark system and keeps the reader's own choice", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await open(page, "");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.getByRole("button", { name: "Switch to dark theme" }).click();
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+});
+
 test("opens the same navigation in a drawer on phones", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await open(page, "overview");

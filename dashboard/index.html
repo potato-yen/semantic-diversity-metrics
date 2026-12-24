@@ -8,11 +8,9 @@
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M6 26 24 8M12 8h12v12' fill='none' stroke='%233155ff' stroke-width='4'/%3E%3C/svg%3E" />
     <title>Semantic Diversity Metrics</title>
     <script>
-      // Apply the stored or system theme before the first paint.
+      // Every first visit is light. A stored choice is applied before the first paint.
       try {
-        const saved = localStorage.getItem("sdm-theme");
-        const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        if (localStorage.getItem("sdm-theme") === "dark") document.documentElement.dataset.theme = "dark";
         if (localStorage.getItem("sdm-locale") === "zh") document.documentElement.lang = "zh-Hant";
       } catch { /* storage can be blocked; defaults stay */ }
     </script>
