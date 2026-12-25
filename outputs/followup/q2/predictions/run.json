@@ -1,0 +1,102 @@
+{
+  "stage": "WOS q=2 reversal rates predicted from 100 calibration texts per base",
+  "started_utc": "2026-12-25T07:23:48.014496+00:00",
+  "git_commit": "e6781d0f9bcfd8d283276949a2e5bcd912fcee67",
+  "command": "python -m diversity.followup.q2 predict",
+  "seed": {
+    "replacement": [
+      830000,
+      830299
+    ]
+  },
+  "seed_note": "The bases are those of Step 2. Base t and rate index j use default_rng(start + 3t + j) with start 810000 for CLINC150, 820000 for the WOS validation texts, and 830000 for the 1,000,000 draws on the 100 calibration texts. Intervals use default_rng(880000).integers(0, 100, (10000, 1, 100)).",
+  "environment": {
+    "python": "3.12.13",
+    "platform": "macOS-27.3-arm64-arm-64bit",
+    "packages": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.10.0",
+      "sentence-transformers": "5.7.0",
+      "transformers": "4.57.6",
+      "torch": "2.15.0",
+      "matplotlib": "3.11.2"
+    },
+    "logical_cpus": 8
+  },
+  "stage_commits": {
+    "outputs/followup/q2/baseline": "e6781d0f9bcfd8d283276949a2e5bcd912fcee67",
+    "outputs/followup/step2/encoding": "b81fdf272aa579dc021f2c19bf81f416c1bdf077",
+    "outputs/followup/step2/wos-samples": "0ddcacdeed51baa9e785f21b6800c98f40cb7649"
+  },
+  "input_sha256": {
+    "outputs/followup/q2/baseline/SHA256SUMS": "92582cbaa470cadbb3bdc16d92e66005c9368072b0cb35ee2f4f4d17ffac5b4d",
+    "outputs/followup/q2/baseline/baseline.csv": "55f5680f51edbf5b986a61c2e6732104125b24fdd4e8f44fef8a39a006d0374e",
+    "outputs/followup/q2/baseline/replay.csv": "6365c6728c0a9bd8496abbbcc31d9fbbff36938cb4a170bc3a222d6f9f2fb6ce",
+    "outputs/followup/q2/baseline/run.json": "7725c2a536b6639195f23596ba217343b73f539e354f19092f0429d0f0605e86",
+    "outputs/followup/q2/baseline/simulations.csv": "270e1f41b6f91e3037de5f7538a7f5531edf90f1e2e145fe6e2966e2323dce4b",
+    "outputs/followup/step2/wos-samples/SHA256SUMS": "934ea5f104bff29d76066c027f0fcfc65d072a3148ac3d2e61f36f78fca69c79",
+    "outputs/followup/step2/wos-samples/calibration.jsonl": "06d216bbcd4a5a221e2ab2db0b106d10c1e91f62aa7a8c16287a53447faee021",
+    "outputs/followup/step2/wos-samples/run.json": "0840dbfd2209a3f90cd82122a75dfa92392c79470a600e20127fb66b473a9c58",
+    "outputs/followup/step2/encoding/SHA256SUMS": "87fcaf6642cd42a088509108a8bfa9be075d97bc8a3ccd4ddcc83b75fa28e398",
+    "outputs/followup/step2/encoding/run.json": "633cb1eb07724c38725b71533f0473be206a85bdd6f9a7de36412b0d6b2d651c",
+    "outputs/followup/step2/encoding/summary.csv": "d2febfbdcc9d0f08c8aae888fcc2d0a9e731cf7dcbe1eeea18b6f663c1b7059b",
+    "uv.lock": "eb5983f3167bfecc7fe9eb749f4a5c77eba2f7b368830418793da0fd11133383"
+  },
+  "settings": {
+    "representations": [
+      "tfidf",
+      "minilm",
+      "bge",
+      "qwen",
+      "qwen4b"
+    ],
+    "percents": [
+      10,
+      30,
+      50
+    ],
+    "bases": 100,
+    "sample_size": 600,
+    "metric": "Vendi q=2 = n^2 / sum(K^2)",
+    "distance": "1 - cosine^2",
+    "reversal": "clean - polluted < -(atol + rtol * clean), on the q=2 score",
+    "pair_atol": 1e-10,
+    "pair_rtol": 1e-08,
+    "gram_atol": 1e-10,
+    "eigenvalue_atol": 1e-10,
+    "tfidf": {
+      "analyzer": "word",
+      "ngram_range": [
+        1,
+        1
+      ],
+      "lowercase": true,
+      "stop_words": null,
+      "norm": "l2",
+      "token_pattern": "(?u)\\b\\w\\w+\\b"
+    },
+    "cache_keys": {
+      "minilm": "minilm",
+      "bge": "bge",
+      "qwen": "qwen06b",
+      "qwen4b": "qwen4b"
+    },
+    "calibration_texts": 100,
+    "simulation_draws": 1000000,
+    "batch": 10000,
+    "formula": "Phi(-d_w * sqrt(r / (2 * 600)) / s_plus), s_plus = 99/100 * s_minus, from D2",
+    "scaling": "Phi(Phi^-1((k + 0.5) / (draws + 1)) * sqrt(100 / 600))",
+    "few_rises": 10
+  },
+  "cells_with_few_rises": {
+    "tfidf": 300,
+    "minilm": 284,
+    "bge": 0,
+    "qwen": 111,
+    "qwen4b": 21
+  },
+  "seconds": 986.1678376659984,
+  "peak_rss_bytes": 2061975552
+}

@@ -115,6 +115,7 @@ Step 2 只比較了沿用另一份資料的數字。Step 3 在看過 Step 2 結�
 | Step 0 各項探索 | [新舊對照](reproduction.md) · [分數與集中度](explore.md) · [公式與模擬](simulation.md) · [WOS 名額](wos.md) |
 | 原始分數與統計表 | [outputs/followup/](../../outputs/followup/) |
 | 獨立核對紀錄 | [verification/](verification/) |
+| Vendi q=2 的公式檢驗（Step 3 之後的延伸） | [q2.md](q2.md) · [規格](protocol-q2.md) · [核對紀錄](verification/q2.md) · [資料](../../outputs/followup/q2/) |
 | Step 3 結果與重現 | [step3.md](step3.md) · [規格](protocol-step3.md) · [核對紀錄](verification/step3.md) · [資料](../../outputs/followup/step3/) |
 | Step 2 結果與重現 | [step2.md](step2.md) · [核對紀錄](verification/step2.md) · [資料](../../outputs/followup/step2/) |
 | Step 1 結果與重現 | [step1.md](step1.md) · [核對紀錄](verification/step1.md) · [資料](../../outputs/followup/step1/) |

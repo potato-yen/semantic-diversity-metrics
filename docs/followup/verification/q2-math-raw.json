@@ -1,0 +1,163 @@
+{
+  "math_identities": {
+    "max_spectral_gap": 1.1368683772161603e-13,
+    "max_drop_gap": 2.842170943040401e-14,
+    "b_k0_lower_bound": 0.0229124217268217,
+    "b_k0_lower_bound_pct": 2.29124217268217
+  },
+  "api_edge_cases": {
+    "d2_negative_entries_accepted_by_score": 0.8,
+    "d2_gt1_entries_accepted_by_score": 1.2307692307692308,
+    "bogus_d2_negative_polluted_denom_accepted": [
+      6.666666666666667
+    ],
+    "sparse_to_squared_distances": "ValueError: Expected at least two vectors in a two-dimensional array",
+    "empty_percents_calibrate": {
+      "returned": [
+        0.9356593709012697,
+        0.007674078691998319,
+        []
+      ]
+    },
+    "bool_changes": "ValueError: Changes must be integers of at least -1 that sum to zero in every draw"
+  },
+  "published_csv_sanity": {
+    "baseline_sim_rows": 1500,
+    "pred_csv_rows": 1500,
+    "pred_sim_rows": 1500,
+    "all_finite_pred": true,
+    "all_finite_b": true,
+    "wos_calibration_summary_by_rep": {
+      "tfidf": {
+        "formula_pred_min_max": [
+          3.314852730987415e-78,
+          5.396902150203443e-05
+        ],
+        "formula_pred_mean_pct": 4.862974208259128e-05,
+        "b_pred_min_max": [
+          0.0229124217268217,
+          0.0229124217268217
+        ],
+        "b_pred_mean_pct": 2.2912421726821695,
+        "b_k_min_max": [
+          0,
+          0
+        ],
+        "b_k_eq_0_cells": 300,
+        "b_k_lt_10_cells": 300,
+        "dw_min_max": [
+          0.9819762214167198,
+          0.9932362109510745
+        ],
+        "s_plus_min_max": [
+          0.001084535336290918,
+          0.0023262381515980987
+        ]
+      },
+      "minilm": {
+        "formula_pred_min_max": [
+          2.0935504187413858e-10,
+          0.12111627338655206
+        ],
+        "formula_pred_mean_pct": 1.3161936907967569,
+        "b_pred_min_max": [
+          0.0229124217268217,
+          0.105275487280038
+        ],
+        "b_pred_mean_pct": 2.534201635866833,
+        "b_k_min_max": [
+          0,
+          1081
+        ],
+        "b_k_eq_0_cells": 263,
+        "b_k_lt_10_cells": 284,
+        "dw_min_max": [
+          0.8733308526984421,
+          0.9465326327394938
+        ],
+        "s_plus_min_max": [
+          0.003038570448056533,
+          0.0068340531873268455
+        ]
+      },
+      "bge": {
+        "formula_pred_min_max": [
+          0.23817758657689536,
+          0.4224920005681464
+        ],
+        "formula_pred_mean_pct": 33.64992337258549,
+        "b_pred_min_max": [
+          0.2381890459770234,
+          0.42064423551982844
+        ],
+        "b_pred_mean_pct": 33.74211023920677,
+        "b_k_min_max": [
+          40546,
+          311890
+        ],
+        "b_k_eq_0_cells": 0,
+        "b_k_lt_10_cells": 0,
+        "dw_min_max": [
+          0.5482674343210785,
+          0.6475577977061129
+        ],
+        "s_plus_min_max": [
+          0.01677522915000292,
+          0.028072744502158187
+        ]
+      },
+      "qwen": {
+        "formula_pred_min_max": [
+          0.008889535666540112,
+          0.24630361904872977
+        ],
+        "formula_pred_mean_pct": 10.001037387383064,
+        "b_pred_min_max": [
+          0.0229124217268217,
+          0.24494344124062423
+        ],
+        "b_pred_mean_pct": 9.327625884893763,
+        "b_k_min_max": [
+          0,
+          45385
+        ],
+        "b_k_eq_0_cells": 80,
+        "b_k_lt_10_cells": 111,
+        "dw_min_max": [
+          0.8228920732757758,
+          0.8926079617983025
+        ],
+        "s_plus_min_max": [
+          0.007506702644376531,
+          0.011430052407820773
+        ]
+      },
+      "qwen4b": {
+        "formula_pred_min_max": [
+          0.022292215539973455,
+          0.294808234272641
+        ],
+        "formula_pred_mean_pct": 14.71597522936937,
+        "b_pred_min_max": [
+          0.0229124217268217,
+          0.2951186882315273
+        ],
+        "b_pred_mean_pct": 13.995734290200392,
+        "b_k_min_max": [
+          0,
+          93579
+        ],
+        "b_k_eq_0_cells": 3,
+        "b_k_lt_10_cells": 21,
+        "dw_min_max": [
+          0.8039093608238586,
+          0.8655571913397034
+        ],
+        "s_plus_min_max": [
+          0.008478723743947321,
+          0.014130615152745789
+        ]
+      }
+    }
+  }
+}
