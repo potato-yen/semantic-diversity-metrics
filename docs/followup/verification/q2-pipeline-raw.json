@@ -1,0 +1,30 @@
+{
+  "isolation": {
+    "passed": true,
+    "validation_absent_and_rows_nan_succeeded": true,
+    "opened_paths_count": 14,
+    "validation_paths_opened": [],
+    "step2_results_paths_opened": []
+  },
+  "gates": {
+    "no_confirmed_raises": "Scoring needs --confirmed after the researcher has confirmed the predictions",
+    "unpushed_commit_raises": "Push the predictions commit deadbeef before scoring",
+    "existing_results_raises": "<TMP>/results already exists and will not be overwritten",
+    "missing_caches_raises": "Missing cache files: <TMP>/cache/minilm/run.json, <TMP>/cache/minilm/row_ids.json, <TMP>/cache/minilm/vectors.npy, <TMP>/cache/bge/run.json, <TMP>/cache/bge/row_ids.json, <TMP>/cache/bge/vectors.npy, <TMP>/cache/qwen06b/run.json, <TMP>/cache/qwen06b/row_ids.json, <TMP>/cache/qwen06b/vectors.npy, <TMP>/cache/qwen4b/run.json, <TMP>/cache/qwen4b/row_ids.json, <TMP>/cache/qwen4b/vectors.npy",
+    "tampered_inputs_raises": "outputs/followup/q2/predictions was built from different inputs: ['a']",
+    "dirty_checkout_raises": "Working tree is not clean",
+    "current_predictions_commit": "47c7e9f39b45fa082258fb3566c82fb6759f5a8d",
+    "current_predictions_remotes": []
+  },
+  "synthetic_scoring_and_verify": {
+    "passed": true,
+    "synthetic_bases": 10,
+    "synthetic_draws": 100,
+    "max_par_dw_diff": 0.0,
+    "max_par_s_plus_diff": 6.938893903907228e-18,
+    "max_primary_diff": 0.0,
+    "max_by_representation_diff": 1.0658141036401503e-14,
+    "max_errors_csv_diff": 1.687538997430238e-14,
+    "verify_results_passed": true
+  }
+}

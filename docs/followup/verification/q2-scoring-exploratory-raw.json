@@ -1,0 +1,74 @@
+{
+  "note": "Exploratory analysis outside protocol-q2.md specification",
+  "subset_representations": [
+    "bge",
+    "qwen",
+    "qwen4b"
+  ],
+  "cells_per_base": 9,
+  "bases": 100,
+  "total_subset_cells": 900,
+  "unit": "percentage_points",
+  "interval_seed": 880000,
+  "formula_minus_b_mae": {
+    "mean": -0.09716489835502673,
+    "low_95": -0.15878132243535775,
+    "high_95": -0.035271491790870066
+  },
+  "formula_mae_9cells": {
+    "mean": 1.390041575192093,
+    "low_95": 1.2880986127036333,
+    "high_95": 1.494901297089556
+  },
+  "b_mae_9cells": {
+    "mean": 1.4872064735471198,
+    "low_95": 1.3794696305316658,
+    "high_95": 1.598917047169173
+  },
+  "b_simulation_k_counts": {
+    "tfidf": {
+      "total_cells": 300,
+      "k_lt_10": 300,
+      "k_eq_0": 300
+    },
+    "minilm": {
+      "total_cells": 300,
+      "k_lt_10": 284,
+      "k_eq_0": 263
+    },
+    "bge": {
+      "total_cells": 300,
+      "k_lt_10": 0,
+      "k_eq_0": 0
+    },
+    "qwen": {
+      "total_cells": 300,
+      "k_lt_10": 111,
+      "k_eq_0": 80
+    },
+    "qwen4b": {
+      "total_cells": 300,
+      "k_lt_10": 21,
+      "k_eq_0": 3
+    },
+    "all_5_reps": {
+      "total_cells": 1500,
+      "k_lt_10": 716,
+      "k_eq_0": 646
+    },
+    "bge_qwen_qwen4b": {
+      "total_cells": 900,
+      "k_lt_10": 132,
+      "k_eq_0": 83
+    }
+  },
+  "diagnostics": {
+    "max_sym_err": 0.0,
+    "max_diag_err": 1.9984014443252818e-15,
+    "max_raw_vs_clip_clean_gap": 5.684341886080802e-14,
+    "max_raw_vs_clip_dirty_gap": 1.7053025658242404e-13,
+    "direct_eig_cells_checked": 150,
+    "direct_eig_max_gap": 2.5579538487363607e-13,
+    "elapsed_seconds": 111.36493262497243
+  }
+}

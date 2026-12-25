@@ -1,0 +1,183 @@
+{
+  "blind_sha256_integrity": {
+    "checked": 7,
+    "mismatches": []
+  },
+  "simulations": {
+    "rows_blind": 1500,
+    "rows_official": 1500,
+    "keys_exact_match": true,
+    "row_order_exact_match": true,
+    "count_mismatch_count": 0,
+    "count_mismatches_sample": [],
+    "max_clean_q2_abs_diff": 6.59383658785373e-12,
+    "max_clean_q2_rel_diff": 3.423474977678568e-14,
+    "clean_q2_exceeding_spec_tol": 0,
+    "passed": true
+  },
+  "clean_q2_vs_step2_descriptive": {
+    "pairs_checked": 500,
+    "max_abs_diff": 2.5579538487363607e-13,
+    "max_rel_diff": 2.1986060371586322e-15,
+    "passed": true
+  },
+  "replay": {
+    "rows_blind": 300,
+    "rows_official": 300,
+    "keys_exact_match": true,
+    "mismatch_count": 0,
+    "mismatches_sample": [],
+    "passed": true
+  },
+  "parameters": {
+    "rows_blind": 500,
+    "rows_official": 500,
+    "keys_exact_match": true,
+    "max_abs_diff": {
+      "d_w": 0.0,
+      "s_plus": 6.938893903907228e-18
+    },
+    "max_rel_diff": {
+      "d_w": 0.0,
+      "s_plus": 3.230015515079542e-15
+    },
+    "passed": true
+  },
+  "errors": {
+    "rows_blind": 1500,
+    "rows_official": 1500,
+    "keys_exact_match": true,
+    "max_abs_diff": {
+      "actual": 0.0,
+      "formula": 0.0,
+      "formula_error": 0.0,
+      "fixed": 0.0,
+      "fixed_error": 0.0,
+      "scaled_simulation": 0.0,
+      "scaled_simulation_error": 0.0,
+      "fifty": 0.0,
+      "fifty_error": 0.0,
+      "known": 2.7755575615628914e-16,
+      "known_error": 2.7755575615628914e-14
+    },
+    "overall_max_abs_diff": 2.7755575615628914e-14,
+    "passed": true
+  },
+  "primary": {
+    "rows_blind": 5,
+    "rows_official": 5,
+    "keys_exact_match": true,
+    "discrete_mismatches": [],
+    "max_abs_diff": {
+      "mean": 0.0,
+      "low": 0.0,
+      "high": 0.0
+    },
+    "overall_max_abs_diff": 0.0,
+    "passed": true
+  },
+  "by_representation": {
+    "rows_blind": 30,
+    "rows_official": 30,
+    "keys_exact_match": true,
+    "max_abs_diff": {
+      "mean_error": 3.552713678800501e-15,
+      "median_error": 1.457167719820518e-14,
+      "mean_signed": 7.105427357601002e-15,
+      "formula_minus_mean": 8.881784197001252e-16,
+      "formula_minus_low": 7.105427357601002e-15,
+      "formula_minus_high": 1.4432899320127035e-15,
+      "mean_predicted": 1.4210854715202004e-14,
+      "mean_actual": 3.552713678800501e-15
+    },
+    "overall_max_abs_diff": 1.457167719820518e-14,
+    "passed": true
+  },
+  "checksums_and_run_json": {
+    "sha256sums_dirs": {
+      "outputs/followup/q2/results": {
+        "files_checked": 7,
+        "exact_file_set_match": true,
+        "mismatches": [],
+        "passed": true
+      },
+      "outputs/followup/q2/predictions": {
+        "files_checked": 3,
+        "exact_file_set_match": true,
+        "mismatches": [],
+        "passed": true
+      },
+      "outputs/followup/q2/baseline": {
+        "files_checked": 4,
+        "exact_file_set_match": true,
+        "mismatches": [],
+        "passed": true
+      }
+    },
+    "run_json_input_sha256_checked": 18,
+    "run_json_input_sha256_mismatches": [],
+    "run_json_input_sha256_passed": true
+  },
+  "mutations": {
+    "all_mutations_detected": true,
+    "cases": {
+      "mutation_1_count_edit": {
+        "description": "Increment increased by 1 (and decrement decreased by 1) in cell (t=0, minilm, 10%)",
+        "detected": true,
+        "mismatch_count": 2,
+        "sample": [
+          {
+            "key": [
+              0,
+              "minilm",
+              10
+            ],
+            "col": "increased",
+            "blind": 484,
+            "official": 485
+          },
+          {
+            "key": [
+              0,
+              "minilm",
+              10
+            ],
+            "col": "decreased",
+            "blind": 9516,
+            "official": 9515
+          }
+        ]
+      },
+      "mutation_2a_primary_sign_flip": {
+        "description": "Negate primary.csv differences (fixed - formula instead of formula - fixed)",
+        "detected": true,
+        "discrete_mismatch_count": 5,
+        "max_abs_diff": {
+          "mean": 36.03680117242731,
+          "low": 36.02293222600781,
+          "high": 36.02293222600781
+        }
+      },
+      "mutation_2b_drop_sign_flip": {
+        "description": "Swap increased and decreased counts (equivalent to dirty - clean drop sign flip)",
+        "detected": true,
+        "mismatch_count": 3000
+      },
+      "mutation_3a_wrong_replacement_seed": {
+        "description": "Replace draw hash of (t=0, 10%) using seed 820001 instead of 820000",
+        "detected": true,
+        "mismatch_count": 1,
+        "wrong_hash": "f3c1dceb1bbdf6e1220d43600b33f06ff87142e6d0860887b627d02eb6eea7e5"
+      },
+      "mutation_3b_wrong_interval_seed": {
+        "description": "Recompute primary.csv bootstrap intervals using seed 880001 instead of 880000",
+        "detected": true,
+        "max_abs_diff": {
+          "mean": 0.0,
+          "low": 0.007682184191892816,
+          "high": 0.0038799066852952535
+        }
+      }
+    }
+  }
+}
