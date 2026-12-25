@@ -88,6 +88,7 @@ $n$ 是總句數， $r$ 是換成複本的比例， $d$ 是同一意圖的句子
 | [Step 1](docs/followup/step1.md) | 換一批新抽的句子，現象還在嗎？ |
 | [Step 2](docs/followup/step2.md) | 換一個資料集，公式能預測嗎？ |
 | [Step 3](docs/followup/step3.md) | 公式在什麼條件下還能用？ |
+| [Vendi q=2](docs/followup/q2.md) | 同一個公式能用在另一個指標嗎？ |
 
 ## 自己重現
 
@@ -136,3 +137,36 @@ python -m diversity.followup.course --tfidf-only
 - Friedman & Dieng (2023). [The Vendi Score: A Diversity Evaluation Metric for Machine Learning](https://arxiv.org/abs/2210.02410).
 - Mironov & Prokhorenkova (2025). [Measuring Diversity: Axioms and Challenges](https://proceedings.mlr.press/v267/mironov25a.html).
 - Su et al. (2026). [Measuring Data Diversity with Embeddings: A Taxonomy and Benchmark for Diversity Measures](https://aclanthology.org/2026.emnlp-main.489/).
+- Ban et al. (2026). [Geometric Kernel Diversity: An Axiomatic Diversity Measure in Euclidean Space](https://arxiv.org/abs/2610.19570).
+
+## 生成式 AI 使用聲明
+
+本研究採用人類主導、生成式 AI 深度協作的研究方式。
+
+### 研究者貢獻
+
+- 提出初始研究構想與實驗方向。
+- 從實驗結果中辨識異常現象及其規律，確立後續研究主軸。
+- 主導研究方向、實驗方案取捨及關鍵研究決策。
+- 主導 Dashboard 的資訊架構、視覺化表現形式與互動設計。
+
+### 生成式 AI 貢獻
+
+- **研究設計**：協助完善初始實驗構想、控制變因及後續驗證方法。
+- **文獻探索**：大範圍搜尋、整理與分析相關研究。
+- **評估方法**：協助選用 Spearman 等級相關係數、Cliff’s delta 等統計方法，定義反轉率，並擴充 Vendi Score 的 q=2 與 q=∞ 評估。
+- **理論探索**：針對研究者發現的現象，探索數學機制、推導公式及建立解釋。
+- **實驗實作**：程式撰寫、測試、資料處理、實驗執行及統計計算。
+- **成果呈現**：數據報告、研究文件、README 撰寫及 Dashboard 技術實作。
+
+### 交叉驗證與研究責任
+
+本研究使用不同生成式 AI 進行交叉審查與獨立程式實作，以核對指定實驗結果及數學推導。相關[驗證紀錄](docs/followup/verification/)公開於研究儲存庫。此流程不等同於外部同儕審查。
+
+使用工具：GPT（OpenAI）、Claude（Anthropic）、Gemini（Google）。
+
+研究者保有最終研究決策權，並對研究方法、證據的採納、研究結論及最終公開內容承擔責任。
+
+---
+
+> **I’m not ashamed of using generative AI. I can defend my research on my own.**

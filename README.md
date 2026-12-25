@@ -88,6 +88,7 @@ The formula is useful because it needs no simulation and explains where the rise
 | [Step 1](docs/followup/step1.md) | Does it still happen with newly drawn sentences? |
 | [Step 2](docs/followup/step2.md) | Can the formula predict it on another dataset? |
 | [Step 3](docs/followup/step3.md) | Under what conditions does the formula still hold? |
+| [Vendi q=2](docs/followup/q2.md) | Does the same formula work for another metric? |
 
 ## Reproduce it
 
@@ -138,3 +139,36 @@ The detailed documents are written in Traditional Chinese.
 - Friedman & Dieng (2023). [The Vendi Score: A Diversity Evaluation Metric for Machine Learning](https://arxiv.org/abs/2210.02410).
 - Mironov & Prokhorenkova (2025). [Measuring Diversity: Axioms and Challenges](https://proceedings.mlr.press/v267/mironov25a.html).
 - Su et al. (2026). [Measuring Data Diversity with Embeddings: A Taxonomy and Benchmark for Diversity Measures](https://aclanthology.org/2026.emnlp-main.489/).
+- Ban et al. (2026). [Geometric Kernel Diversity: An Axiomatic Diversity Measure in Euclidean Space](https://arxiv.org/abs/2610.19570).
+
+## Generative AI Disclosure
+
+This research was led by a human researcher in deep collaboration with generative AI.
+
+### Researcher contributions
+
+- Proposed the initial research idea and experimental direction.
+- Identified the anomaly and its patterns in the experimental results, which set the focus of the follow-up research.
+- Led the research direction, the choice among experimental designs, and key research decisions.
+- Led the dashboard's information architecture, forms of visualization, and interaction design.
+
+### Generative AI contributions
+
+- **Research design**: helped refine the initial experimental ideas, the controlled variables, and the subsequent validation methods.
+- **Literature exploration**: searched, organized, and analyzed related work at scale.
+- **Evaluation methods**: helped select statistical methods such as Spearman's rank correlation coefficient and Cliff's delta, defined the reversal rate, and extended the Vendi Score evaluation to q=2 and q=∞.
+- **Theoretical exploration**: explored the mathematical mechanisms behind the phenomena identified by the researcher, derived the formulas, and developed explanations.
+- **Experimental implementation**: programming, testing, data processing, experiment execution, and statistical computation.
+- **Presentation of results**: data reports, research documentation, README writing, and technical implementation of the dashboard.
+
+### Cross-verification and research responsibility
+
+Different generative AI systems were used for cross-review and independent code implementation, in order to check specified experimental results and mathematical derivations. The [verification records](docs/followup/verification/) are publicly available in the research repository. This process is not equivalent to external peer review.
+
+Tools used: GPT (OpenAI), Claude (Anthropic), and Gemini (Google).
+
+The researcher retained final authority over research decisions and takes responsibility for the research methods, the evidence accepted, the conclusions, and the final public content.
+
+---
+
+> **I’m not ashamed of using generative AI. I can defend my research on my own.**
