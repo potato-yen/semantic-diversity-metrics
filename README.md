@@ -58,30 +58,34 @@ I replace 10%, 30%, or 50% of the sentences with copies of other sentences from 
 |---|---|---|---|
 | Expected response | Rise | Rise | Fall |
 | Mean pairwise distance | Rises | Rises | **Often rises instead** |
-| Mean nearest-neighbor distance | Rises | No consistent direction | Always falls |
-| Vendi Score (q=1) | Rises | Rises | Almost always falls |
+| Mean nearest-neighbor distance | Rises | No consistent direction | Fell in all 900 uniform-replacement pairs |
+| Vendi Score (q=1) | Rises | Rises | Fell in 896 of 900 pairs |
+
+<sub>Column C reports what was observed in experiment C, where each source sentence is copied at most once within its intent. It is not a guarantee for other data or other ways of adding duplicates.</sub>
 
 No single metric can tell you how diverse a dataset is. Decide which kind of diversity you care about before choosing one. [Full results](docs/followup/course.md)
 
 ## Follow-up: why does the score go the wrong way?
 
-The surprise in experiment C made me keep digging. If the sentence that gets replaced was similar to everything else, and the one that gets copied is an outlier, the average distance between sentences can grow even though the data has become more repetitive.
+The surprise in experiment C made me keep digging. Such rises are not new. [Mironov & Prokhorenkova (2025)](https://proceedings.mlr.press/v267/mironov25a.html) gave counterexamples for pairwise distance and Vendi Score, and [Ban et al. (2026)](https://arxiv.org/abs/2610.19570) measured how often single duplications raise several such scores on image embeddings. The follow-up looks at how often it happens under the replacement design of experiment C, and whether that rate can be predicted.
 
-Under random replacement the score falls on average, but the drop is tiny and often drowned out by the randomness of the replacement itself. One formula estimates the chance of a rise:
+If the sentence that gets replaced was similar to everything else, and the one that gets copied is an outlier, the average distance between sentences can grow even though the data has become more repetitive.
+
+Under random replacement the expected change can be derived exactly, and the score falls on average. But the drop is tiny and often drowned out by the randomness of the replacement itself. A normal approximation estimates the chance of a rise:
 
 ```math
 P(\Delta>0)\approx\Phi\!\left(-\frac{d}{s}\sqrt{\frac{r}{2n}}\right)
 ```
 
-Here $n$ is the number of sentences and $r$ is the share replaced with copies. $d$ is the average distance between sentences of the same intent, and $s$ is how much each sentence's average distance to the whole set varies within an intent. **The more sentences there are, the closer this chance gets to 50%.** [Derivation and exact definitions](docs/followup/README.md#為什麼平均成對距離會上升)
+Here $n$ is the number of sentences and $r$ is the share replaced with copies. $d$ is the average distance between sentences of the same intent, and $s$ is how much each sentence's average distance to the whole set varies within an intent. With $d$, $s$ and $r$ held fixed, the approximation approaches 50% as $n$ grows. In the data, representations and sizes tested here, the measured rates also rose with $n$. The true rate does not have to follow: there are constructed counterexamples where it stays at $r$ for every $n$. [Derivation, exact definitions and limits](docs/followup/README.md#為什麼平均成對距離會上升)
 
-I then tested it on [WOS](https://doi.org/10.17632/9rw3vkcfy4.6) academic abstracts. Each time, the formula sees only 100 abstracts and predicts how often the score will rise for 600 others. The predictions were made public before the answers were computed.
+I then tested it on [WOS](https://doi.org/10.17632/9rw3vkcfy4.6) academic abstracts. Each time, the formula's parameters are estimated from 100 abstracts whose subdomain labels are known, and it predicts how often the score will rise for 600 others. The predictions were made public before the answers were computed. The four neural models are fixed pretrained encoders. The TF-IDF vocabulary and IDF weights were fitted once on all eligible WOS abstracts, without labels and including the 600, so the 100 abstracts are what the parameters are estimated from, not everything TF-IDF has seen.
 
 <img src="docs/images/prediction.png" alt="Predicted and measured share of rises on WOS" width="520">
 
 Each point averages 100 draws. The filled points are the formula, and they fall almost on the diagonal. The hollow points simply reuse the CLINC150 rates, and all of them are too high.
 
-The formula is useful because it needs no simulation and explains where the rises come from, not because it is more accurate. Simulating directly on the same 100 abstracts is about as accurate in practice.
+The formula is useful because it needs no simulation and explains where the rises come from, not because it is more accurate. Simulating on the same 100 abstracts and then rescaling to 600 is about as accurate in practice: mean errors of 1.41 and 1.35 percentage points. Without the rescaling, simulation is far off (16.06). The rescaling borrows the formula's square-root relation, so this comparison does not confirm that relation independently. Averaging the measured rates of the other 99 WOS bases, which needs many measurements on the same corpus, was slightly closer (1.16). [Step 3](docs/followup/step3.md)
 
 | Follow-up step | Question |
 |---|---|
@@ -123,6 +127,8 @@ The detailed documents are written in Traditional Chinese.
 - Only exact copies were tested, not paraphrases or near-duplicates.
 - The formula applies only to uniform random replacement in which each sentence is copied at most once.
 - Intent and domain counts are only proxies for semantic diversity, and effects on downstream models were not tested.
+- Confidence intervals resample bases drawn from these corpora under a fixed design. They do not cover other corpora, domains or models. The main Step 2 comparison treats the CLINC150 baseline rates as fixed.
+- Bases share texts, replacements and models, so counts of pairs or simulated draws are not independent observations. Spearman correlations in A and B use 4 or 5 condition means and describe order only. Cliff's delta compares all 30 × 30 pairs of two conditions.
 
 ## Further reading
 
