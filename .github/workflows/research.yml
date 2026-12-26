@@ -47,5 +47,10 @@ jobs:
           uv sync --frozen
           source .venv/bin/activate
           # Downloads the public CLINC150 files and checks their hashes; step3_scale needs them.
-          python -c "from diversity.data import fetch; fetch()"
+          # The parallel jobs download at the same time, so retry with backoff on refusals.
+          for attempt in 1 2 3 4 5; do
+            python -c "from diversity.data import fetch; fetch()" && break
+            if [ "$attempt" = 5 ]; then exit 1; fi
+            sleep $((attempt * 20))
+          done
           python -m diversity.followup.${{ matrix.module }} verify
