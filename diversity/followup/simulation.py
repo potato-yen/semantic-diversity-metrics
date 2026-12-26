@@ -85,9 +85,31 @@ def check_distances(D):
     return D
 
 
+def check_distance_matrix(D):
+    """Check the contract of a general distance matrix: finite, square, symmetric up to
+    GRAM_ATOL, zero diagonal, and no entry below -GRAM_ATOL. No upper bound or positive
+    semidefiniteness is required, because params and drop hold for any such matrix."""
+    D = check_distances(D)
+    if np.diag(D).any() or not np.allclose(D, D.T, rtol=0, atol=GRAM_ATOL):
+        raise ValueError("Expected a symmetric distance matrix with a zero diagonal")
+    if (D < -GRAM_ATOL).any():
+        raise ValueError("Distances must not be negative")
+    return D
+
+
+def check_change(e, n):
+    """One copy-count change per text: whole numbers of at least -1 that sum to zero."""
+    e = np.asarray(e, dtype=np.float64)
+    if e.shape != (n,) or not np.isfinite(e).all():
+        raise ValueError(f"Expected {n} finite copy-count changes, got shape {e.shape}")
+    if not np.array_equal(e, np.round(e)) or (e < -1).any() or e.sum() != 0:
+        raise ValueError("Copy-count changes must be whole numbers of at least -1 that sum to zero")
+    return e
+
+
 def params(D, b):
     """Return (d_w, s_w), with s_w from mean distances that exclude the text itself."""
-    D = check_distances(D)
+    D = check_distance_matrix(D)
     n = len(D)
     if b < 2 or n % b:
         raise ValueError(f"Cannot split {n} texts into groups of {b}")
@@ -97,7 +119,10 @@ def params(D, b):
 
 
 def drops(D, changes):
-    """Clean minus polluted mean pairwise distance, one value per row of copy-count changes."""
+    """Clean minus polluted mean pairwise distance, one value per row of copy-count changes.
+
+    No input check: this is the inner loop of every simulation. Callers validate D and the
+    changes once, as drop, step2.reversals and step3_scale.count_reversals do."""
     n = len(D)
     changes = changes.astype(np.float64, copy=False)
     linear = changes @ D.sum(axis=1)
@@ -106,10 +131,8 @@ def drops(D, changes):
 
 
 def drop(D, e):
-    D, e = check_distances(D), np.asarray(e, dtype=np.float64)
-    if e.shape != (len(D),) or not np.isfinite(e).all() or abs(e.sum()) > GRAM_ATOL:
-        raise ValueError("Expected one finite change per text, summing to zero")
-    return float(drops(D, e[None])[0])
+    D = check_distance_matrix(D)
+    return float(drops(D, check_change(e, len(D))[None])[0])
 
 
 def predict(dw, sw, n, r):

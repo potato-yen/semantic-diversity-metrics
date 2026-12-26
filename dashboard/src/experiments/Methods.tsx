@@ -7,6 +7,7 @@ import { useData } from "../data/load";
 import { one, rows } from "../data/select";
 import { kindName, metricShort, REPRESENTATION_NAMES, representationName } from "../i18n/labels";
 import { useT } from "../i18n/locale";
+import { REPOSITORY } from "../app/nav";
 
 const MODELS: { name: string; model: string; dimension: string; pooling: [string, string] }[] = [
   { name: "TF-IDF", model: "word unigrams", dimension: "–", pooling: ["fitted once per corpus", "每份語料擬合一次"] },
@@ -100,9 +101,10 @@ export default function Methods() {
             <li>{t("In CLINC150, 100 texts from ten classes still beat always guessing 50% at n = 4,500, mostly thanks to TF-IDF.", "在 CLINC150，10 類的 100 篇用到 n = 4,500 時，仍優於一律猜 50%，優勢多半來自 TF-IDF。")}</li>
           </ul></div>
           <div><h3>{t("Not supported", "不支持的說法")}</h3><ul className="points">
-            <li>{t("That these are the first counterexamples. Mironov and Prokhorenkova (2025) already gave some for pairwise distance and Vendi Score.", "首次提出反例。Mironov 與 Prokhorenkova（2025）已對平均成對距離與 Vendi Score 舉例。")}</li>
+            <li>{t("That these rises were first found or first measured here. Mironov and Prokhorenkova (2025) gave counterexamples for pairwise distance and Vendi Score, and Ban et al. (2026, GKD) measured reversal rates under single duplications on image embeddings.", "首次發現或首次量測這種上升。Mironov 與 Prokhorenkova（2025）已對平均成對距離與 Vendi Score 舉出反例，Ban 等人（2026，GKD）也已在影像向量上量過單筆複製的反轉率。")}</li>
+            <li>{t("That the true reversal rate must approach 50% as n grows. Only the approximation does, with its parameters held fixed.", "n 變大時實際反轉率必然接近 50%。只有參數固定時的近似式如此。")}</li>
             <li>{t("That pairwise distance is systematically inverted, or that larger models are worse.", "平均成對距離系統性反向，或模型越大越糟。")}</li>
-            <li>{t("That nearest neighbor distance reliably detects any redundancy, or that Vendi q = ∞ equals pairwise distance.", "平均最近鄰距離能可靠偵測任何冗餘，或 Vendi q = ∞ 等同平均成對距離。")}</li>
+            <li>{t("That nearest neighbor distance reliably detects any redundancy, or that Vendi q = ∞ equals pairwise distance. Its fall in all 900 uniform pairs of experiment C is an observation, not a property of every dataset or replacement design.", "平均最近鄰距離能可靠偵測任何冗餘，或 Vendi q = ∞ 等同平均成對距離。它在實驗 C 的 900 組均勻配對中都下降，這是觀察結果，不是任何資料或替換方式下的性質。")}</li>
             <li>{t("That mean-centering repairs a metric.", "去均值能修正指標。")}</li>
             <li>{t("That the formula beats direct simulation, has no error of its own, or works with only 50 texts.", "公式比直接模擬準、公式本身沒有誤差，或校準可以減到 50 篇。")}</li>
             <li>{t("Anything about paraphrases, near duplicates, other languages, or training language models.", "任何關於改寫、近重複、其他語言或語言模型訓練成效的結論。")}</li>
@@ -155,7 +157,8 @@ export default function Methods() {
             { head: t("Part", "部分"), cell: (r) => r[0] }, { head: t("Kind", "類型"), cell: (r) => r[1] }, { head: t("Note", "說明"), cell: (r) => r[2] }]} />
         <ul className="points" style={{ marginTop: 24 }}>
           <li>{t("Several comparisons come from one base, and bases share texts. Counts of pairs are not counts of independent trials.", "同一基底衍生多個比較，基底之間也共用文字，配對數不等於獨立試驗次數。")}</li>
-          <li>{t("Bootstrap intervals resample bases (10,000 draws, 2.5 and 97.5 percentiles). They describe resampling within these data, not new corpora.", "區間以基底為單位重抽 10,000 次，取 2.5 與 97.5 百分位，只描述這些資料內的重抽，不涵蓋新語料。")}</li>
+          <li>{t("Bootstrap intervals resample bases (10,000 draws, 2.5 and 97.5 percentiles). They describe resampling within these data and this sampling design, not new corpora, domains or models. The main Step 2 comparison treats the CLINC150 baseline rates as fixed.", "區間以基底為單位重抽 10,000 次，取 2.5 與 97.5 百分位，只描述這些資料與這個抽樣設計內的重抽，不涵蓋新語料、領域或模型。Step 2 的主要比較把 CLINC150 基準的反轉率當成固定值。")}</li>
+          <li>{t("Spearman correlations in the course study use 4 or 5 condition means and describe order only. Cliff's delta averages the signs of all 30 × 30 pairs of two conditions; those pairs are not independent observations.", "課程研究的 Spearman 相關只用 4 或 5 個條件平均，只描述排序。Cliff's delta 是兩個條件全部 30 × 30 對的符號平均，這些配對不是獨立觀測。")}</li>
           <li>{t("Intent and domain labels are proxies for diversity.", "意圖與領域標籤是多樣性的代理。")}</li>
           <li>{t("Independent checks were done by a different AI agent with its own code on the same machine. That is not external replication.", "獨立核對由另一個 AI Agent 在同一台機器上另寫程式完成，不等於外部複現。")}</li>
         </ul>
@@ -166,7 +169,9 @@ export default function Methods() {
         <ul className="points" style={{ marginTop: 24 }}>
           <li>{t("CLINC150 example sentences: ", "CLINC150 例句：")}Larson et al. (2019), <a href="https://www.aclweb.org/anthology/D19-1131" target="_blank" rel="noreferrer">An Evaluation Dataset for Intent Classification and Out-of-Scope Prediction</a>, CC BY 3.0{t(", unmodified.", "，未經修改。")}</li>
           <li>WOS-46985: Kowsari et al. (2017), <a href="https://doi.org/10.1109/ICMLA.2017.0-134" target="_blank" rel="noreferrer">HDLTex</a>, CC BY 4.0. {t("No abstract text is published here.", "本站不刊登摘要原文。")}</li>
-          <li>{t("Uniqueness and balance axioms: ", "唯一性與均衡度公理：")}<a href="https://proceedings.mlr.press/v267/mironov25a.html" target="_blank" rel="noreferrer">Mironov &amp; Prokhorenkova (2025)</a></li>
+          <li>{t("Uniqueness axiom: ", "唯一性公理：")}<a href="https://proceedings.mlr.press/v267/mironov25a.html" target="_blank" rel="noreferrer">Mironov &amp; Prokhorenkova (2025)</a>{t(". Balance comes from the variety, balance and disparity framework, as used by ", "。均衡度取自 variety、balance、disparity 的分類，參考 ")}<a href="https://aclanthology.org/2026.emnlp-main.489/" target="_blank" rel="noreferrer">Su et al. (2026)</a>{t("; treating every distinct text as its own class is this study's choice.", "；把每筆相異文字視為一類是本研究的選擇。")}</li>
+          <li>{t("Measured reversal rates under single duplications: ", "單筆複製的反轉率量測：")}<a href="https://arxiv.org/abs/2610.19570" target="_blank" rel="noreferrer">Ban et al. (2026), Geometric Kernel Diversity</a></li>
+          <li>{t("Coverage: this site shows the course study and follow-up Steps 0 to 3. The Vendi q = 2 test of the formula, run after Step 3, is complete but not shown here: ", "涵蓋範圍：本站呈現課程研究與後續研究 Step 0 至 Step 3。Step 3 之後的 Vendi q = 2 公式檢驗已完成，但不在本站呈現：")}<a href={`${REPOSITORY}/blob/main/docs/followup/q2.md`} target="_blank" rel="noreferrer">{t("q = 2 report", "q = 2 報告")}</a>, <a href={`${REPOSITORY}/blob/main/docs/followup/protocol-q2.md`} target="_blank" rel="noreferrer">{t("protocol", "規格")}</a>, <a href={`${REPOSITORY}/blob/main/docs/followup/verification/q2.md`} target="_blank" rel="noreferrer">{t("checks", "核對")}</a></li>
           <li>{t("Study documents: ", "研究文件：")}<Source path="docs/followup/README.md">{t("overview", "總覽")}</Source>, <Source path="docs/followup/protocol.md">{t("protocol", "規格")}</Source>, <Source path="docs/followup/step3.md">{t("Step 3 report", "Step 3 報告")}</Source>, <Source path="docs/followup/protocol-step3.md">{t("Step 3 protocol", "Step 3 規格")}</Source>, <Source path="docs/followup/verification/step3.md">{t("Step 3 checks", "Step 3 核對")}</Source></li>
           <li>{t("Interface type: IBM Plex, SIL Open Font License 1.1.", "介面字體：IBM Plex，SIL Open Font License 1.1。")}</li>
         </ul>

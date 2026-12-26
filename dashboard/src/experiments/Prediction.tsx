@@ -273,6 +273,7 @@ export default function Prediction() {
           </>
         )}>
           <Note>{t("A normal approximation that ignores fluctuation in the second-order term. It covers uniform replacement within equal classes only.", "這是忽略二次項波動的常態近似，只適用於等大類別內的均勻替換。")}</Note>
+          <Note>{t("The 100 abstracts are what d_w and s⁺ are estimated from, with their subdomain labels, because the formula needs the class grouping. The four neural models are fixed pretrained encoders. TF-IDF is not: its vocabulary and IDF weights were fitted once on all eligible WOS abstracts, without labels but including the 600 validation abstracts.", "100 篇是估計 d_w 與 s⁺ 的篇數，並使用它們的子領域標籤，因為公式需要類別分組。四個神經模型是固定的預訓練表示。TF-IDF 不同：它的詞彙與 IDF 權重在全部合格的 WOS 摘要上擬合一次，沒有用標籤，但包含 600 篇驗證摘要。")}</Note>
           <p><Link to="/formula">{t("Try the formula and its limits", "操作公式並查看邊界")} →</Link></p>
         </Block>
       </Section>

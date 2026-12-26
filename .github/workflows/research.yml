@@ -28,3 +28,29 @@ jobs:
             python -m diversity.followup.explore "$e" --verify
           done
           python -m diversity.followup.simulation --verify
+  followup:
+    # Table rebuilds of the follow-up packages: they rebuild the published tables from stored
+    # counts, predictions and lists, and replay the sampling and replacement hashes. None reads
+    # a vector cache or reruns a Monte Carlo simulation. Run in parallel, about 6 minutes in all.
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        module: [p2, step1, step2, step2_predict, step2_score, step3, step3_scale, q2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.14.0"
+      - name: Verify ${{ matrix.module }}
+        run: |
+          uv sync --frozen
+          source .venv/bin/activate
+          # Downloads the public CLINC150 files and checks their hashes; step3_scale needs them.
+          # The parallel jobs download at the same time, so retry with backoff on refusals.
+          for attempt in 1 2 3 4 5; do
+            python -c "from diversity.data import fetch; fetch()" && break
+            if [ "$attempt" = 5 ]; then exit 1; fi
+            sleep $((attempt * 20))
+          done
+          python -m diversity.followup.${{ matrix.module }} verify
