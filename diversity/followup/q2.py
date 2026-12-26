@@ -76,12 +76,34 @@ def squared_distances(X):
 
 
 def squares(D2):
-    """Return the sum of the squared cosines, n^2 - sum(D2)."""
+    """Return the sum of the squared cosines, n^2 - sum(D2).
+
+    D2 must be 1 - cosine^2: finite, symmetric, zero diagonal, every entry in [0, 1]. These
+    checks are cheap and run on every call. Positive semidefiniteness of 1 - D2 is not
+    checked here, because drops and reversals call this in the simulation loop; see
+    check_squared_kernel."""
     D2 = check_distances(D2)
     total = len(D2) ** 2 - D2.sum()
     if np.diag(D2).any() or not np.allclose(D2, D2.T, rtol=0, atol=GRAM_ATOL) or total <= 0:
         raise ValueError("Expected a symmetric matrix of 1 - cosine^2 with a zero diagonal")
+    if (D2 < 0).any() or (D2 > 1).any():
+        raise ValueError("Every entry of 1 - cosine^2 must lie in [0, 1]")
     return total
+
+
+def check_squared_kernel(D2):
+    """Full check of a D2 given directly: squares, plus K^2 = 1 - D2 positive semidefinite.
+
+    One eigendecomposition, so call it once at an input boundary, not per draw. The study
+    never needs it: D2 comes from unit vectors through squared_distances, which makes K^2
+    positive semidefinite (Schur product theorem), and simulate compares each base with the
+    eigenvalue score in check_direct. The tolerance follows metrics.vendi_from_spectrum."""
+    squares(D2)
+    D2 = np.asarray(D2, dtype=np.float64)
+    smallest = np.linalg.eigvalsh((1 - D2) / len(D2))[0]
+    if smallest < -EIGENVALUE_ATOL:
+        raise ValueError(f"1 - D2 is not positive semidefinite: minimum eigenvalue of K^2/n {smallest}")
+    return D2
 
 
 def score(D2):
