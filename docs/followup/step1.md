@@ -142,3 +142,16 @@ python -m diversity.followup.step1 verify
 [基底清單](../../outputs/followup/step1/samples/bases.jsonl)依 t 排列。[替換清單](../../outputs/followup/step1/samples/variants.jsonl)每行記一個基底與比例，sources 的第 i 項指向乾淨基底的來源位置，從 0 起算。與 i 不同即為替換。[分數表](../../outputs/followup/step1/results/scores.csv)以表示、處理方式、t、比例與版本定位，乾淨版比例為 0。
 
 統計表為 [P1 各格](../../outputs/followup/step1/results/p1.csv)、[P1 均勻版合併](../../outputs/followup/step1/results/p1_pooled.csv)、[P2 集中比較](../../outputs/followup/step1/results/p2.csv)、[E4 方向一致率](../../outputs/followup/step1/results/e4.csv)。輸入雜湊、種子、環境與耗時見 [run.json](../../outputs/followup/step1/results/run.json)。獨立核對見[核對紀錄](verification/step1.md)。
+
+### 2026-12-26 補充：執行當時的 commit 如何取得
+
+已發布的兩份 `run.json` 記錄的是重定基底前的 commit：清單為 `06a4c773850e50a7b76fa55715d8165aeca862ef`，結果為 `33682e2acd47afdc3cca71f2ce5b06cee5ecdb29`。重定基底後，這兩個 commit 不在 `main` 的歷史中，也不在任何已推送的分支上，全新 clone 無法用 `git merge-base --is-ancestor` 找到。
+
+研究者本機的 tag `step1-pre-rebase`（f1e7848）保留了重定基底前的整條歷史，上述兩個 commit 都是它的祖先。這個 tag 目前沒有推送到 GitHub，外部讀者暫時只能依[核對紀錄](verification/step1.md#commit-對照)的新舊對照追溯。
+
+在本機核對過五組新舊 commit：規格、程式與測試、清單、結果，以及文件實測所用版本。每組只有 `README.md` 與 `docs/followup/README.md` 不同，`diversity/`、`tests/`、`outputs/` 與 `docs/followup/protocol.md` 完全相同。`run.json` 的 commit 欄位不改寫。取得 tag 後可用以下指令核對：
+
+```bash
+git merge-base --is-ancestor 06a4c773850e50a7b76fa55715d8165aeca862ef step1-pre-rebase && echo reachable
+git diff --stat 33682e2 cc8226a -- diversity tests outputs docs/followup/protocol.md   # 應無輸出
+```
