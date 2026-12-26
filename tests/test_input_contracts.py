@@ -73,6 +73,22 @@ class DistanceMatrixTests(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         simulation.params(D, 3)
 
+    def test_range_tolerance_boundary(self):
+        for gap, accepted in ((0.5e-10, True), (2e-10, False)):
+            D = self.D.copy()
+            D[0, 1] = D[1, 0] = -gap
+            D2 = q2.squared_distances(unit_vectors())
+            D2[0, 1] = D2[1, 0] = 1 + gap
+            with self.subTest(gap=gap):
+                if accepted:
+                    simulation.params(D, 3)
+                    q2.score(D2)
+                else:
+                    with self.assertRaises(ValueError):
+                        simulation.params(D, 3)
+                    with self.assertRaises(ValueError):
+                        q2.score(D2)
+
     def test_impossible_changes_are_rejected(self):
         for name, e in (("fractional", [-3.5, 3.5, 0, 0, 0, 0]), ("below -1", [-2, 1, 1, 0, 0, 0]),
                         ("nonzero sum", [-1, 1, 1, 0, 0, 0]), ("too short", [-1, 1, 0, 0, 0]),

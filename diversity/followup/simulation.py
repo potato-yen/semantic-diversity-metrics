@@ -87,12 +87,12 @@ def check_distances(D):
 
 def check_distance_matrix(D):
     """Check the contract of a general distance matrix: finite, square, symmetric up to
-    GRAM_ATOL, zero diagonal, and no negative entry. No upper bound or positive
+    GRAM_ATOL, zero diagonal, and no entry below -GRAM_ATOL. No upper bound or positive
     semidefiniteness is required, because params and drop hold for any such matrix."""
     D = check_distances(D)
     if np.diag(D).any() or not np.allclose(D, D.T, rtol=0, atol=GRAM_ATOL):
         raise ValueError("Expected a symmetric distance matrix with a zero diagonal")
-    if (D < 0).any():
+    if (D < -GRAM_ATOL).any():
         raise ValueError("Distances must not be negative")
     return D
 
