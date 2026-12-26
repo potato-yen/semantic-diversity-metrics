@@ -147,7 +147,7 @@ python -m diversity.followup.step1 verify
 
 已發布的兩份 `run.json` 記錄的是重定基底前的 commit：清單為 `06a4c773850e50a7b76fa55715d8165aeca862ef`，結果為 `33682e2acd47afdc3cca71f2ce5b06cee5ecdb29`。重定基底後，這兩個 commit 不在 `main` 的歷史中，也不在任何已推送的分支上，全新 clone 無法用 `git merge-base --is-ancestor` 找到。
 
-研究者本機的 tag `step1-pre-rebase`（f1e7848）保留了重定基底前的整條歷史，上述兩個 commit 都是它的祖先。這個 tag 目前沒有推送到 GitHub，外部讀者暫時只能依[核對紀錄](verification/step1.md#commit-對照)的新舊對照追溯。
+tag `step1-pre-rebase`（f1e7848）保留了重定基底前的整條歷史，上述兩個 commit 都是它的祖先。這個 tag 已於 2026-12-26 推送到 GitHub，可用 `git fetch origin tag step1-pre-rebase` 取得。新舊對照見[核對紀錄](verification/step1.md#commit-對照)。
 
 在本機核對過五組新舊 commit：規格、程式與測試、清單、結果，以及文件實測所用版本。每組只有 `README.md` 與 `docs/followup/README.md` 不同，`diversity/`、`tests/`、`outputs/` 與 `docs/followup/protocol.md` 完全相同。`run.json` 的 commit 欄位不改寫。取得 tag 後可用以下指令核對：
 
