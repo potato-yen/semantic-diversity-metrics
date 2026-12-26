@@ -109,7 +109,7 @@ function FormulaLab({ stats }: { stats: Exp2Stats }) {
           {(x, y) => <g className="tone-ink"><line className="stroke thin" x1={x(n)} x2={x(n)} y1={y(0)} y2={y(rate(n, r))} /><circle className="fill ringed" cx={x(n)} cy={y(rate(n, r))} r={7} /></g>}
         </LineChart>
       </>
-    )} below={<Note>{t("Parameters held fixed, every curve climbs toward 50% as n grows: the drop shrinks like 1/n while the random swing shrinks like 1/√n. Real parameters may change with n, so this is not a claim about any dataset.", "參數固定時，n 越大，曲線越接近 50%：期望降幅約隨 1/n 縮小，隨機波動約隨 1/√n 縮小。真實資料的參數可能隨 n 改變，因此這不是對任何資料集的主張。")}</Note>}>
+    )} below={<Note>{t("Parameters held fixed, every curve of the approximation climbs toward 50% as n grows: the drop shrinks like 1/n while the random swing shrinks like 1/√n. This is a limit of the approximation, not of the true rate, which can stay far below 50% in constructed examples. Real parameters may also change with n, so this is not a claim about any dataset.", "參數固定時，n 越大，近似式的曲線越接近 50%：期望降幅約隨 1/n 縮小，隨機波動約隨 1/√n 縮小。這是近似式的極限，不是實際反轉率的性質；可以構造出實際反轉率一直遠低於 50% 的例子。真實資料的參數也可能隨 n 改變，因此這不是對任何資料集的主張。")}</Note>}>
         <div className="sliders">
           <Select label={t("Start from a representation (mean over CLINC150 bases)", "以某種表示的數值起始（CLINC150 基底平均）")} value={preset} onChange={(value) => { const p = presets.find((item) => item.representation === value); if (p) { setDw(p.dW); setSplus(p.sPlus); } }}
             options={[...presets.map((p) => ({ value: p.representation as string, label: REPRESENTATION_NAMES[p.representation] })), ...(preset === "custom" ? [{ value: "custom", label: t("Your own values", "自訂數值") }] : [])]} />
@@ -270,8 +270,8 @@ function ScaleResults({ stats, dataset, representation }: { stats: Exp2Stats; da
           { label: t("Mean formula error", "公式平均誤差"), value: pp(at("fixed").meanErrorPp) }, { label: t("Error of always 50%", "一律 50% 的誤差"), value: pp(at("fifty").meanErrorPp) }]} />
       </div>
       <Note>{t(`About ${pct(tfidfShare, 0)} of the average advantage comes from TF-IDF. Without it the difference is smaller and still below zero.`, `平均優勢約 ${pct(tfidfShare, 0)} 來自 TF-IDF。排除後差距縮小，但仍低於零。`)}</Note>
-      <Note>{t(`Leaving out all bases that contain any one domain gives ${fixed(Math.min(...means), 2)} to ${fixed(Math.max(...means), 2)} pp. The conclusion covers this design and these data. As n grows every method approaches 50%, so the advantage must shrink; sizes above 4,500 were not measured.`,
-        `逐一排除含有某領域的基底，結果為 ${fixed(Math.min(...means), 2)} 至 ${fixed(Math.max(...means), 2)} pp。結論限於這個設計與資料。n 再增加時所有方法都會接近 50%，優勢終會縮小；大於 4,500 的規模沒有實測。`)}</Note>
+      <Note>{t(`Leaving out all bases that contain any one domain gives ${fixed(Math.min(...means), 2)} to ${fixed(Math.max(...means), 2)} pp. The conclusion covers this design and these data. The measured rates rose with n at the sizes tested, but sizes above 4,500 were not measured, and the true rate need not approach 50%.`,
+        `逐一排除含有某領域的基底，結果為 ${fixed(Math.min(...means), 2)} 至 ${fixed(Math.max(...means), 2)} pp。結論限於這個設計與資料。測過的規模中，實測反轉率隨 n 上升；大於 4,500 的規模沒有實測，實際反轉率也不一定會接近 50%。`)}</Note>
     </Block>
   );
 }
