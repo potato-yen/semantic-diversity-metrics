@@ -1,0 +1,8 @@
+{
+  "tfidf_shape": [
+    22491,
+    3411
+  ],
+  "zero_tfidf_rows": 28,
+  "svd_explained_variance": 0.39092186360226716
+}

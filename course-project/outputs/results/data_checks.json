@@ -1,0 +1,42 @@
+{
+  "data": {
+    "rows": 22491,
+    "domains": 10,
+    "intents": 150,
+    "intents_per_domain": [
+      15
+    ],
+    "reference_mapping_checked": true,
+    "checks": [
+      "no blank or missing id/text/intent/domain",
+      "unique IDs",
+      "unique texts",
+      "one domain per intent",
+      "counts match the specification"
+    ]
+  },
+  "minilm": {
+    "vectors": "data/followup/clinc150-fp32/minilm/vectors.npy",
+    "row_ids": "data/followup/clinc150-fp32/minilm/row_ids.json",
+    "available": true,
+    "dtype": "float64",
+    "shape": [
+      22491,
+      384
+    ],
+    "sha256": "fbb26b2107e82410c970b9f3d643e84ee744bf99cddc4ee7fad30a922391792e",
+    "norm_min": 0.9999999999999998,
+    "norm_max": 1.0000000000000002,
+    "l2_normalized": true,
+    "used_as": "cached values, no further transformation"
+  },
+  "intent_domain_reference": {
+    "pair": "true intent labels as clusters vs. domain labels",
+    "ari": 0.11325498818942785,
+    "nmi": 0.6297048974998948
+  },
+  "sentences_per_intent": {
+    "min": 149,
+    "max": 150
+  }
+}

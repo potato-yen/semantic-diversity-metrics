@@ -1,0 +1,328 @@
+{
+  "passed": true,
+  "total": 64,
+  "failed": 0,
+  "score_atol": 1e-12,
+  "checks": [
+    {
+      "check": "1 data integrity",
+      "passed": true,
+      "detail": "22491 rows"
+    },
+    {
+      "check": "2-4 split rules A seed 101",
+      "passed": true,
+      "detail": "{'train_rows': 14991, 'test_rows': 7500, 'train_intents': 150, 'test_intents': 150, 'shared_intents': 150}"
+    },
+    {
+      "check": "8 split regenerates A seed 101",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "7 one shared split for every model A seed 101",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "6 TF-IDF/SVD fit on train only A seed 101",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "9 scores match saved predictions A seed 101",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "2-4 split rules A seed 102",
+      "passed": true,
+      "detail": "{'train_rows': 14991, 'test_rows': 7500, 'train_intents': 150, 'test_intents': 150, 'shared_intents': 150}"
+    },
+    {
+      "check": "8 split regenerates A seed 102",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "7 one shared split for every model A seed 102",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "6 TF-IDF/SVD fit on train only A seed 102",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "9 scores match saved predictions A seed 102",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "2-4 split rules A seed 103",
+      "passed": true,
+      "detail": "{'train_rows': 14991, 'test_rows': 7500, 'train_intents': 150, 'test_intents': 150, 'shared_intents': 150}"
+    },
+    {
+      "check": "8 split regenerates A seed 103",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "7 one shared split for every model A seed 103",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "6 TF-IDF/SVD fit on train only A seed 103",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "9 scores match saved predictions A seed 103",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "2-4 split rules A seed 104",
+      "passed": true,
+      "detail": "{'train_rows': 14991, 'test_rows': 7500, 'train_intents': 150, 'test_intents': 150, 'shared_intents': 150}"
+    },
+    {
+      "check": "8 split regenerates A seed 104",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "7 one shared split for every model A seed 104",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "6 TF-IDF/SVD fit on train only A seed 104",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "9 scores match saved predictions A seed 104",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "2-4 split rules A seed 105",
+      "passed": true,
+      "detail": "{'train_rows': 14991, 'test_rows': 7500, 'train_intents': 150, 'test_intents': 150, 'shared_intents': 150}"
+    },
+    {
+      "check": "8 split regenerates A seed 105",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "7 one shared split for every model A seed 105",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "6 TF-IDF/SVD fit on train only A seed 105",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "9 scores match saved predictions A seed 105",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "2-4 split rules B seed 101",
+      "passed": true,
+      "detail": "{'train_rows': 14994, 'test_rows': 7497, 'train_intents': 100, 'test_intents': 50, 'shared_intents': 0}"
+    },
+    {
+      "check": "8 split regenerates B seed 101",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "7 one shared split for every model B seed 101",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "6 TF-IDF/SVD fit on train only B seed 101",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "9 scores match saved predictions B seed 101",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "2-4 split rules B seed 102",
+      "passed": true,
+      "detail": "{'train_rows': 14993, 'test_rows': 7498, 'train_intents': 100, 'test_intents': 50, 'shared_intents': 0}"
+    },
+    {
+      "check": "8 split regenerates B seed 102",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "7 one shared split for every model B seed 102",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "6 TF-IDF/SVD fit on train only B seed 102",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "9 scores match saved predictions B seed 102",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "2-4 split rules B seed 103",
+      "passed": true,
+      "detail": "{'train_rows': 14995, 'test_rows': 7496, 'train_intents': 100, 'test_intents': 50, 'shared_intents': 0}"
+    },
+    {
+      "check": "8 split regenerates B seed 103",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "7 one shared split for every model B seed 103",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "6 TF-IDF/SVD fit on train only B seed 103",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "9 scores match saved predictions B seed 103",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "2-4 split rules B seed 104",
+      "passed": true,
+      "detail": "{'train_rows': 14995, 'test_rows': 7496, 'train_intents': 100, 'test_intents': 50, 'shared_intents': 0}"
+    },
+    {
+      "check": "8 split regenerates B seed 104",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "7 one shared split for every model B seed 104",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "6 TF-IDF/SVD fit on train only B seed 104",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "9 scores match saved predictions B seed 104",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "2-4 split rules B seed 105",
+      "passed": true,
+      "detail": "{'train_rows': 14995, 'test_rows': 7496, 'train_intents': 100, 'test_intents': 50, 'shared_intents': 0}"
+    },
+    {
+      "check": "8 split regenerates B seed 105",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "7 one shared split for every model B seed 105",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "6 TF-IDF/SVD fit on train only B seed 105",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "9 scores match saved predictions B seed 105",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "5 MiniLM alignment",
+      "passed": true,
+      "detail": "500 random rows; norms 1.000000000000-1.000000000000"
+    },
+    {
+      "check": "8 K-means rerun tfidf k=10 seed=101",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "8 K-means rerun tfidf_svd k=150 seed=103",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "8 K-means rerun minilm k=10 seed=105",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "8 classification rerun split A seed 101",
+      "passed": true,
+      "detail": "knn vote mismatches {'tfidf': 0, 'tfidf_svd': 0, 'minilm': 0}"
+    },
+    {
+      "check": "8 classification rerun split B seed 101",
+      "passed": true,
+      "detail": "knn vote mismatches {'tfidf': 0, 'tfidf_svd': 0, 'minilm': 0}"
+    },
+    {
+      "check": "9 clustering summary",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "9 classification summary",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "9 Macro-F1 figure data",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "9 confusion figure A",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "9 confusion figure B",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "9 contingency heatmap table",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "9 kNN case neighbors vote for the recorded prediction",
+      "passed": true,
+      "detail": "10 cases"
+    }
+  ]
+}

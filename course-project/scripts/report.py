@@ -118,7 +118,7 @@ def plot_macro_f1(data, path, runs=len(SEEDS)):
             ax.text(bar.get_x() + bar.get_width() / 2, value + std + 0.012, f"{value:.3f}",
                     ha="center", va="bottom", fontsize=7.5, color="#191919")
     ax.set_xticks(x, conditions, fontsize=8.5)
-    ax.set_ylim(0, 1.08)
+    ax.set_ylim(0, 1.18)
     ax.set_ylabel(f"Macro-F1 (mean ± SD over {runs} seeds)")
     ax.set_xlabel("Feature representation and classifier")
     ax.set_title("Domain classification: Macro-F1 by condition")
@@ -126,7 +126,7 @@ def plot_macro_f1(data, path, runs=len(SEEDS)):
     ax.set_axisbelow(True)
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
-    ax.legend(frameon=False, loc="upper left")
+    ax.legend(frameon=False, loc="upper center", ncol=2)
     fig.tight_layout()
     fig.savefig(path, dpi=200)
     plt.close(fig)

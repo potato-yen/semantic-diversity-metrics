@@ -1,0 +1,4 @@
+{
+  "rule": "top 5 off-diagonal pairs by summed errors, ties by (true, predicted) name; first two distinct texts by (seed, test id)",
+  "shortfalls": []
+}

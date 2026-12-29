@@ -1,0 +1,51 @@
+case,pair_rank,seed,test_id,test_text,true_intent,true_domain,predicted_domain,vote_matches_prediction,neighbor_rank,neighbor_id,neighbor_text,neighbor_intent,neighbor_domain,cosine_distance
+1,1,101,test:01290,may you say that again,repeat,meta,small_talk,True,1,val:02400,what may i call you,what_is_your_name,small_talk,0.5641731535072104
+1,1,101,test:01290,may you say that again,repeat,meta,small_talk,True,2,train:06587,thanks again,thank_you,small_talk,0.5682867452444242
+1,1,101,test:01290,may you say that again,repeat,meta,small_talk,True,3,train:06545,thanks again!,thank_you,small_talk,0.5682867452444242
+1,1,101,test:01290,may you say that again,repeat,meta,small_talk,True,4,train:09672,see you again soon,goodbye,small_talk,0.5992357884910253
+1,1,101,test:01290,may you say that again,repeat,meta,small_talk,True,5,val:00167,can i put in a pto request for may 1 to may 5,pto_request,work,0.6003426221780988
+2,1,101,test:01293,may you please say that again,repeat,meta,small_talk,True,1,train:06930,remind me again please,reminder_update,home,0.5271844156492981
+2,1,101,test:01293,may you please say that again,repeat,meta,small_talk,True,2,val:02400,what may i call you,what_is_your_name,small_talk,0.5826451131416208
+2,1,101,test:01293,may you please say that again,repeat,meta,small_talk,True,3,train:06545,thanks again!,thank_you,small_talk,0.5865843555905021
+2,1,101,test:01293,may you please say that again,repeat,meta,small_talk,True,4,train:06587,thanks again,thank_you,small_talk,0.5865843555905021
+2,1,101,test:01293,may you please say that again,repeat,meta,small_talk,True,5,train:09672,see you again soon,goodbye,small_talk,0.6162216634950163
+3,2,101,test:00070,could you set a timer,timer,utility,meta,True,1,test:00674,could be,maybe,meta,0.47943085776392314
+3,2,101,test:00070,could you set a timer,timer,utility,meta,True,2,test:00952,could you tell me my name,user_name,meta,0.5137547477502727
+3,2,101,test:00070,could you set a timer,timer,utility,meta,True,3,train:06914,can you set me a reminder,reminder_update,home,0.5146464117937046
+3,2,101,test:00070,could you set a timer,timer,utility,meta,True,4,train:11290,could you stop please,cancel,meta,0.5253453453602024
+3,2,101,test:00070,could you set a timer,timer,utility,meta,True,5,test:04006,could you be a person,are_you_a_bot,small_talk,0.5321599305161677
+4,2,101,test:00076,please begin a timer,timer,utility,meta,True,1,train:01704,begin the coin flip now,flip_coin,utility,0.40569669940337116
+4,2,101,test:00076,please begin a timer,timer,utility,meta,True,2,train:11168,please begin using the whisper voice setting,whisper_mode,meta,0.42533004687763465
+4,2,101,test:00076,please begin a timer,timer,utility,meta,True,3,train:01634,when does boarding for my flight begin,flight_status,travel,0.46317349791931484
+4,2,101,test:00076,please begin a timer,timer,utility,meta,True,4,train:01629,at what time will my flight begin boarding,flight_status,travel,0.489806350486066
+4,2,101,test:00076,please begin a timer,timer,utility,meta,True,5,train:11176,immediately begin using whisper mode,whisper_mode,meta,0.5258102170828833
+5,3,101,test:01893,please inform my bank i'll be vacationing in the bahamas in a couple of days,travel_notification,travel,utility,True,1,train:05997,what will the date be in 64 days,date,utility,0.5794363692702709
+5,3,101,test:01893,please inform my bank i'll be vacationing in the bahamas in a couple of days,travel_notification,travel,utility,True,2,train:11047,please inform me of the minimum payment of the bill,min_payment,banking,0.5854453876170702
+5,3,101,test:01893,please inform my bank i'll be vacationing in the bahamas in a couple of days,travel_notification,travel,utility,True,3,test:01784,tell me what the date will be in 5 days,date,utility,0.6133745110936799
+5,3,101,test:01893,please inform my bank i'll be vacationing in the bahamas in a couple of days,travel_notification,travel,utility,True,4,train:12961,inform eric of my current location,share_location,utility,0.616118843097236
+5,3,101,test:01893,please inform my bank i'll be vacationing in the bahamas in a couple of days,travel_notification,travel,utility,True,5,train:08164,inform me of the routing number for my amerifirst account,routing,banking,0.6213674538220446
+6,3,101,test:01897,alert my bank i'm checking out seattle for the next month,travel_notification,travel,utility,True,1,train:10857,what is the weather outlook for seattle,weather,utility,0.636016012077433
+6,3,101,test:01897,alert my bank i'm checking out seattle for the next month,travel_notification,travel,utility,True,2,test:00255,can i take pto from the end of the month to the 5th of the next month,pto_request,work,0.6589717400350174
+6,3,101,test:01897,alert my bank i'm checking out seattle for the next month,travel_notification,travel,utility,True,3,train:10860,what is the weather report for seattle,weather,utility,0.6726921018545897
+6,3,101,test:01897,alert my bank i'm checking out seattle for the next month,travel_notification,travel,utility,True,4,test:03248,how's the weather in seattle,weather,utility,0.676268217945371
+6,3,101,test:01897,alert my bank i'm checking out seattle for the next month,travel_notification,travel,utility,True,5,train:13238,add my birthday to my calendar for next month on the 5th,calendar_update,home,0.6867185443918199
+7,4,101,test:00630,can you tell me what you can help with,what_can_i_ask_you,small_talk,meta,True,1,val:00063,can you tell me what a septuagenarian is,definition,utility,0.2886590707897213
+7,4,101,test:00630,can you tell me what you can help with,what_can_i_ask_you,small_talk,meta,True,2,train:14184,can you help me with a rental car,car_rental,travel,0.34735425896437544
+7,4,101,test:00630,can you tell me what you can help with,what_can_i_ask_you,small_talk,meta,True,3,train:03162,can you tell me what you call me,user_name,meta,0.3514462566552562
+7,4,101,test:00630,can you tell me what you can help with,what_can_i_ask_you,small_talk,meta,True,4,train:09587,can you help me with my pin number,pin_change,banking,0.35856005032036975
+7,4,101,test:00630,can you tell me what you can help with,what_can_i_ask_you,small_talk,meta,True,5,test:00948,can you tell me what name you have for me,user_name,meta,0.39321914446717265
+8,4,101,test:00632,i would like to know what you can help with,what_can_i_ask_you,small_talk,meta,True,1,test:03628,what would you like me to call you,what_is_your_name,small_talk,0.469678595562912
+8,4,101,test:00632,i would like to know what you can help with,what_can_i_ask_you,small_talk,meta,True,2,val:02914,i would like to know what my income is,income,work,0.47730774794274944
+8,4,101,test:00632,i would like to know what you can help with,what_can_i_ask_you,small_talk,meta,True,3,train:03120,what would you like to call me,user_name,meta,0.4774812385210655
+8,4,101,test:00632,i would like to know what you can help with,what_can_i_ask_you,small_talk,meta,True,4,train:12006,i'd like to know what to call you,what_is_your_name,small_talk,0.48194282039074776
+8,4,101,test:00632,i would like to know what you can help with,what_can_i_ask_you,small_talk,meta,True,5,test:00950,i would like to know the name you have for me,user_name,meta,0.4828585259729318
+9,5,101,test:00841,"i need some help with transferring my 401k, can you help",rollover_401k,work,banking,True,1,train:05845,i need you to help me with some math if you can,calculator,utility,0.4553576406666765
+9,5,101,test:00841,"i need some help with transferring my 401k, can you help",rollover_401k,work,banking,True,2,train:09587,can you help me with my pin number,pin_change,banking,0.512229080359847
+9,5,101,test:00841,"i need some help with transferring my 401k, can you help",rollover_401k,work,banking,True,3,train:14184,can you help me with a rental car,car_rental,travel,0.5273801494651681
+9,5,101,test:00841,"i need some help with transferring my 401k, can you help",rollover_401k,work,banking,True,4,train:10311,can you help me with some fraudulent charges on my card,report_fraud,banking,0.5308247711543246
+9,5,101,test:00841,"i need some help with transferring my 401k, can you help",rollover_401k,work,banking,True,5,test:01955,i apprecaite the help from you,thank_you,small_talk,0.5358742446201195
+10,5,101,test:00843,i want to transfer my 401k,rollover_401k,work,banking,True,1,train:09772,how come a hold was placed on my 401k account,account_blocked,banking,0.5775715124443626
+10,5,101,test:00843,i want to transfer my 401k,rollover_401k,work,banking,True,2,train:09516,i'm afraid i've forgotten the pin for my 401k account,pin_change,banking,0.6050199986799393
+10,5,101,test:00843,i want to transfer my 401k,rollover_401k,work,banking,True,3,train:00145,i want to transfer funds between accounts,transfer,banking,0.6542071649168755
+10,5,101,test:00843,i want to transfer my 401k,rollover_401k,work,banking,True,4,train:00144,i would like to make a transfer,transfer,banking,0.6561701625470726
+10,5,101,test:00843,i want to transfer my 401k,rollover_401k,work,banking,True,5,test:00037,i need to make a transfer of my money,transfer,banking,0.6589676212717783

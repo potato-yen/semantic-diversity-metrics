@@ -1,0 +1,113 @@
+{
+  "started_utc": "2026-12-29T07:09:03.045088+00:00",
+  "smoke": false,
+  "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105
+  ],
+  "data": {
+    "path": "data/processed/clean.jsonl",
+    "sha256": "5e5ddc10a7c706256a257ba068f8cf62038f04e01b620f8a454f57fd405a0f37",
+    "rows_used": 22491
+  },
+  "minilm": {
+    "vectors": "data/followup/clinc150-fp32/minilm/vectors.npy",
+    "row_ids": "data/followup/clinc150-fp32/minilm/row_ids.json",
+    "available": true,
+    "dtype": "float64",
+    "shape": [
+      22491,
+      384
+    ],
+    "sha256": "fbb26b2107e82410c970b9f3d643e84ee744bf99cddc4ee7fad30a922391792e",
+    "norm_min": 0.9999999999999998,
+    "norm_max": 1.0000000000000002,
+    "l2_normalized": true,
+    "used_as": "cached values, no further transformation"
+  },
+  "domains": [
+    "auto_and_commute",
+    "banking",
+    "credit_cards",
+    "home",
+    "kitchen_and_dining",
+    "meta",
+    "small_talk",
+    "travel",
+    "utility",
+    "work"
+  ],
+  "settings": {
+    "tfidf": {
+      "analyzer": "word",
+      "ngram_range": [
+        1,
+        1
+      ],
+      "lowercase": true,
+      "stop_words": null,
+      "norm": "l2",
+      "token_pattern": "(?u)\\b\\w\\w+\\b",
+      "min_df": 2,
+      "dtype": "float64"
+    },
+    "svd": {
+      "n_components": 100,
+      "algorithm": "randomized",
+      "n_iter": 5,
+      "random_state": 101
+    },
+    "kmeans": {
+      "init": "k-means++",
+      "n_init": 10,
+      "max_iter": 300,
+      "tol": 0.0001,
+      "algorithm": "lloyd"
+    },
+    "k_values": [
+      10,
+      150
+    ],
+    "knn": {
+      "n_neighbors": 5,
+      "metric": "cosine",
+      "weights": "uniform",
+      "algorithm": "brute"
+    },
+    "tree": {
+      "criterion": "gini",
+      "min_samples_leaf": 5,
+      "max_depth": null
+    },
+    "dummy": {
+      "strategy": "uniform"
+    },
+    "split_a_train": "floor(2n/3) per intent",
+    "split_b_train": "10 of 15 intents per domain",
+    "std": "sample standard deviation, ddof=1",
+    "gzip": {
+      "method": "gzip",
+      "mtime": 0
+    }
+  },
+  "software": {
+    "python": "3.12.13",
+    "platform": "macOS-27.3-arm64-arm-64bit",
+    "packages": {
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.10.0",
+      "pandas": "3.1.2",
+      "matplotlib": "3.11.2"
+    }
+  },
+  "seconds": {
+    "prepare": 0.21578366693574935,
+    "clustering": 157.20021712500602,
+    "classification": 140.85690300003625,
+    "reports": 1.047024792060256
+  }
+}

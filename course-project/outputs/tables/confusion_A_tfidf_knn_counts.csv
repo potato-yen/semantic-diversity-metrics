@@ -1,0 +1,11 @@
+true,auto_and_commute,banking,credit_cards,home,kitchen_and_dining,meta,small_talk,travel,utility,work
+auto_and_commute,3660,4,16,5,11,11,3,8,19,13
+banking,33,3539,55,14,7,36,15,0,14,37
+credit_cards,19,16,3679,5,6,4,4,1,9,7
+home,39,19,21,3543,14,20,37,7,33,17
+kitchen_and_dining,59,4,34,30,3506,19,22,33,31,12
+meta,18,21,14,44,16,3410,132,4,88,3
+small_talk,13,10,8,45,13,110,3481,4,53,13
+travel,34,11,23,23,29,36,50,3468,62,14
+utility,81,20,10,24,14,48,33,28,3473,19
+work,41,40,14,12,14,9,14,8,32,3566

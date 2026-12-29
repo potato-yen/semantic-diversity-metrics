@@ -1,0 +1,11 @@
+domain,intents,sentences
+auto_and_commute,15,2250
+banking,15,2250
+credit_cards,15,2250
+home,15,2248
+kitchen_and_dining,15,2250
+meta,15,2247
+small_talk,15,2246
+travel,15,2250
+utility,15,2250
+work,15,2250

@@ -1,0 +1,7 @@
+node,depth,feature,threshold,samples,node_top_domains,left_child,left_rule,left_samples,left_top_domains,right_child,right_rule,right_samples,right_top_domains
+0,0,card,0.13682598620653152,14991,auto_and_commute=1500; banking=1500; credit_cards=1500,1,weight <= threshold,13844,auto_and_commute=1500; kitchen_and_dining=1500; travel=1500,2286,weight > threshold,1147,credit_cards=1057; banking=88; home=2
+1,1,account,0.0881025493144989,13844,auto_and_commute=1500; kitchen_and_dining=1500; travel=1500,2,weight <= threshold,13268,auto_and_commute=1500; kitchen_and_dining=1500; travel=1500,2277,weight > threshold,576,banking=535; work=35; credit_cards=5
+2,2,list,0.09792760759592056,13268,auto_and_commute=1500; kitchen_and_dining=1500; travel=1500,3,weight <= threshold,12761,utility=1500; auto_and_commute=1499; meta=1496,2238,weight > threshold,507,home=468; kitchen_and_dining=12; travel=9
+2277,2,direct,0.13587328791618347,576,banking=535; work=35; credit_cards=5,2278,weight <= threshold,548,banking=535; work=7; credit_cards=5,2285,weight > threshold,28,work=28
+2286,1,activity,0.1842181235551834,1147,credit_cards=1057; banking=88; home=2,2287,weight <= threshold,1124,credit_cards=1057; banking=65; home=2,2334,weight > threshold,23,banking=23
+2287,2,fraud,0.20296375453472137,1124,credit_cards=1057; banking=65; home=2,2288,weight <= threshold,1113,credit_cards=1057; banking=54; home=2,2333,weight > threshold,11,banking=11
