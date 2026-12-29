@@ -21,12 +21,12 @@ CLINC150 是語音助理指令資料集：每句話標有一個 intent（例如 
 
 | 名稱 | 做法 | 維度 |
 |---|---|---|
-| TF-IDF | 每個單字一欄，權重為「詞頻 × 逆文件頻率」，每句向量長度正規化為 1；只保留至少出現在 2 句的單字（min_df=2），不刪停用詞 | 全資料 3,411 欄（`results/clustering_features.json`）；分類時依訓練集為 2,694–2,849 欄（`tables/split_summary.csv`） |
-| TF-IDF + SVD | 對 TF-IDF 做 TruncatedSVD 降到 100 維，再把每句向量長度正規化為 1 | 100 |
+| TF-IDF | 每個單字一欄，權重為「詞頻 × 逆文件頻率」，每句向量長度正規化為 1；只保留至少出現在 2 句的單字（min_df=2），不刪停用詞（the、you、can 這類到處出現、本身不帶主題的功能字） | 全資料 3,411 欄（`results/clustering_features.json`）；分類時依訓練集為 2,694–2,849 欄（`tables/split_summary.csv`） |
+| TF-IDF + SVD | 對 TF-IDF 做 TruncatedSVD 降到 100 維（概念類似 PCA：找出 100 個「單字的線性組合」方向，但不先把資料置中，適合稀疏矩陣），再把每句向量長度正規化為 1 | 100 |
 | MiniLM | 現成的預訓練文字轉數值工具，把一句話轉成 384 個數字；本研究直接讀取既有快取，不重新計算 | 384 |
 
 - SVD 保留的累積解釋變異量：全資料 0.391（`results/clustering_features.json`）；分類各切分 0.399–0.424（`tables/split_summary.csv`）。
-- 全資料 TF-IDF 中有 28 句成為零向量（所有單字都太罕見或只有一個字母），未刪除。
+- 全資料 TF-IDF 中有 28 句成為零向量（所有單字都太罕見或只有一個字母），未刪除。分類時以訓練集詞彙轉換，每次測試集有 11–38 句零向量（`tables/split_summary.csv` 的 `zero_tfidf_test`），影響見第 8 節。
 - MiniLM 快取依資料 ID 重新對齊。程式檢查 ID 唯一且與資料完全一致、無 NaN/Inf，任一失敗即略過 MiniLM 並記錄原因；本次 `results/data_checks.json` 記錄為可用，每句向量長度在 1 ± 3×10⁻¹⁶ 以內。
 
 ### 2.3 資料洩漏控制
@@ -64,6 +64,7 @@ CLINC150 是語音助理指令資料集：每句話標有一個 intent（例如 
 
 - 分群：ARI（調整後蘭德指數，隨機分群期望值約 0，完全一致為 1）與 NMI（標準化互資訊，0–1）。分別以 domain 與 intent 標籤計算。
 - 參考值：把真實 intent 標籤當成「完美的 150 群分群」，與 domain 標籤的 ARI 為 0.113、NMI 為 0.630（`results/clustering_reference.csv`）。也就是說，即使分群與 intent 完全一致，與 domain 的 ARI 也只有約 0.11。
+- NMI 會隨群集數與標籤粒度改變，因此不以 k=10 與 k=150 的 NMI 高低判斷哪個分群設定較好。例如 TF-IDF 對 domain 的 NMI 從 k=10 的 0.159 升到 k=150 的 0.431，但 ARI 幾乎不變（0.067 → 0.072）。
 - 分類：Accuracy、Macro-F1（10 個 domain 的 F1 等權平均）、各 domain 的 Recall。
 - 混淆矩陣為五次實驗計數加總後，每列除以該真實 domain 的總筆數。同一句子可能在不同種子的測試集中重複出現，因此加總的是五次實驗的分類紀錄，並非互不重複的樣本。
 
@@ -155,7 +156,7 @@ Macro-F1，平均 ± SD（各條件 Accuracy 與 Macro-F1 的五次平均相差�
 
 | 深度 | 單字 | 門檻 | 節點樣本 | 右側（含此字）主要 domain | 左側（不含此字）主要 domain |
 |---|---|---|---|---|---|
-| 0 | card | 0.137 | 14,991 | 1,147 句：credit_cards 1,057、banking 88 | 13,844 句：其餘 domain 各約 1,500 |
+| 0 | card | 0.137 | 14,991 | 1,147 句：credit_cards 1,057、banking 88 | 13,844 句：前三名 auto_and_commute、kitchen_and_dining、travel 各 1,500；credit_cards 剩 443 句（1,500 − 1,057） |
 | 1 | account | 0.088 | 13,844 | 576 句：banking 535、work 35 | 13,268 句 |
 | 1 | activity | 0.184 | 1,147 | 23 句：全為 banking | 1,124 句：credit_cards 1,057 |
 | 2 | list | 0.098 | 13,268 | 507 句：home 468 | 12,761 句 |
@@ -176,14 +177,14 @@ Macro-F1，平均 ± SD（各條件 Accuracy 與 Macro-F1 的五次平均相差�
 | 4 | small_talk → meta | 597 |
 | 5 | work → banking | 585 |
 
-每組依（種子、測試 ID）取前兩個不同句子，共 10 個案例，全部來自種子 101（`cases/knn_B_cases.csv`，含五個近鄰的原文、intent、domain 與 cosine 距離）。在種子 101 中，這 10 句的真實 intent（`repeat`、`timer`、`travel_notification`、`what_can_i_ask_you`、`rollover_401k`）都屬於切法 B 的測試 intent，訓練集中沒有這些 intent（`tables/split_b_intents.csv`）。每個案例的五個近鄰多數決都與模型預測一致；程式也檢查了全部 30 次 kNN 執行（共 224,949 筆預測），`kneighbors` 多數決與 `predict` 的不一致數為 0（`tables/split_summary.csv`）。
+每組依（種子、測試 ID）取前兩個不同句子，共 10 個案例，全部來自種子 101。下表為摘要，部分近鄰原文有縮寫，完整原文與 cosine 距離見 `cases/knn_B_cases.csv`。在種子 101 中，這 10 句的真實 intent（`repeat`、`timer`、`travel_notification`、`what_can_i_ask_you`、`rollover_401k`）都屬於切法 B 的測試 intent，訓練集中沒有這些 intent（`tables/split_b_intents.csv`）。每個案例的五個近鄰多數決都與模型預測一致；程式也檢查了全部 30 次 kNN 執行（共 224,949 筆預測），`kneighbors` 多數決與 `predict` 的不一致數為 0（`tables/split_summary.csv`）。
 
 | # | 測試句（真實 intent / domain → 預測） | 五個近鄰（intent / domain） |
 |---|---|---|
 | 1 | "may you say that again"（repeat / meta → small_talk） | what may i call you（what_is_your_name / small_talk）；thanks again ×2（thank_you / small_talk）；see you again soon（goodbye / small_talk）；…pto request for may 1 to may 5（pto_request / work） |
 | 2 | "may you please say that again"（repeat / meta → small_talk） | remind me again please（reminder_update / home）；what may i call you；thanks again ×2；see you again soon（後四句皆 small_talk） |
 | 3 | "could you set a timer"（timer / utility → meta） | could be（maybe / meta）；could you tell me my name（user_name / meta）；can you set me a reminder（reminder_update / home）；could you stop please（cancel / meta）；could you be a person（are_you_a_bot / small_talk） |
-| 4 | "please begin a timer"（timer / utility → meta） | begin the coin flip now（flip_coin / utility）；please begin using the whisper voice setting（whisper_mode / meta）；兩句 flight … begin boarding（flight_status / travel）；immediately begin using whisper mode（whisper_mode / meta） |
+| 4 | "please begin a timer"（timer / utility → meta） | begin the coin flip now（flip_coin / utility）；please begin using the whisper voice setting（whisper_mode / meta）；兩句含 flight、boarding、begin 的航班查詢（flight_status / travel）；immediately begin using whisper mode（whisper_mode / meta） |
 | 5 | "please inform my bank i'll be vacationing in the bahamas in a couple of days"（travel_notification / travel → utility） | what will the date be in 64 days（date / utility）；please inform me of the minimum payment…（min_payment / banking）；tell me what the date will be in 5 days（date / utility）；inform eric of my current location（share_location / utility）；inform me of the routing number…（routing / banking） |
 | 6 | "alert my bank i'm checking out seattle for the next month"（travel_notification / travel → utility） | 三句 weather … seattle（weather / utility）；pto … next month（pto_request / work）；add my birthday to my calendar for next month…（calendar_update / home） |
 | 7 | "can you tell me what you can help with"（what_can_i_ask_you / small_talk → meta） | can you tell me what a septuagenarian is（definition / utility）；can you help me with a rental car（car_rental / travel）；can you tell me what you call me（user_name / meta）；can you help me with my pin number（pin_change / banking）；can you tell me what name you have for me（user_name / meta） |
@@ -210,8 +211,8 @@ Macro-F1，平均 ± SD（各條件 Accuracy 與 Macro-F1 的五次平均相差�
 - **單字重疊可能是 TF-IDF kNN 錯誤的重要來源**：10 個案例（全部來自種子 101，樣本很小）中，多數近鄰與測試句共用的是常見字或句型而非主題，例如 "again"、"may"（案例 1、2）、"could you"（案例 3）、"begin"（案例 4）、"inform"、"days"（案例 5）、"can you tell me what"、"would like to know"（案例 7、8）。TF-IDF 不刪停用詞，而切法 B 的測試 intent 在訓練集中沒有同主題的句子，最相似的訓練句往往只是句型相近。不過案例 6（seattle、month）與案例 10（401k、transfer）的近鄰共用的是內容字，這 10 個案例不足以推論全部錯誤的成因。
 - **具體單字能分出部分 domain**：決策樹的上層用 `card`、`account`、`list` 等字就分出 `credit_cards`、`banking`、`home`，K-means 的純群集也正好是這三個 domain。這三個 domain 的用字可能較集中，因此在分群與分類中較容易辨識；這與切法 B 中 `credit_cards` 在 TF-IDF + Tree 的 Recall 0.890 一致（`card` 在未見的 credit_cards intent 中可能仍常出現）。
 - **domain 邊界本身模糊**：`meta`（操作助理本身，如 repeat、cancel）與 `small_talk`（閒聊）的句子都以「對助理說話」的形式出現，兩者在切法 A 也是最大的混淆來源（3.5%），在切法 B 互相誤判達 16–18%。`work` → `banking` 的案例（401k、transfer）顯示「薪資/退休金」與「銀行」本來就共用金融詞彙。
-- **`utility` 是由彼此不相關的工具型 intent 組成**（如 timer、weather、calculator、flip_coin），切法 B 中未見的 utility intent 不容易與已見的 utility intent 共用字詞，這可能是 `utility` 在切法 B 所有條件中 Recall 最低的原因（本研究未量化 intent 間的用字相似度，見 7.3）。
-- **切法 B 的大變異**來自「哪些 intent 被留作測試」：不同種子留下的 intent 與訓練 intent 的相似程度不同。
+- **`utility` 涵蓋多種不同功能的工具型 intent**（如 timer、weather、calculator、flip_coin），切法 B 中未見的 utility intent 不容易與已見的 utility intent 共用字詞，這可能是 `utility` 在切法 B 所有條件中 Recall 最低的原因（本研究未量化 intent 間的用字相似度，見 7.3）。
+- **切法 B 的大變異可能主要來自**「哪些 intent 被留作測試」：不同種子留下的測試 intent 與訓練 intent 的相似程度可能不同（本研究未量化，見 7.3）。Decision Tree 的 random_state 也隨種子改變，但切法 A 的 Tree SD 只有 0.004–0.006，kNN 則只受切分影響。
 - **SVD 降分**：100 維 SVD 只保留約 40% 的變異量，且解釋變異量不等於分類資訊；決策樹在 SVD 後必須以多個單字的線性組合切分，可能失去 `card`、`account` 這種單一關鍵字的明確門檻。
 - **MiniLM**：MiniLM + kNN 兩種切法都最高，MiniLM 的 K-means 也最接近 intent 與 domain 結構，可能表示其向量中的「距離」較能反映句子的意思相近；但 MiniLM + Tree 低於 TF-IDF + Tree，可能是因為 MiniLM 的單一維度不像單字那樣有明確意義，軸平行的門檻切分不易利用。
 
@@ -230,6 +231,6 @@ Macro-F1，平均 ± SD（各條件 Accuracy 與 Macro-F1 的五次平均相差�
 - 切法 B 評估的是「未見意圖下的領域分類能力」，並非完全獨立於 intent 的領域語意辨識能力；測試 intent 與訓練 intent 的相似程度也隨種子而異。
 - 分類器參數固定、未調參，比較結果不代表各分類器最佳化後的效能上限。
 - 每個條件只有五個種子；本研究報告平均與 SD，未做統計檢定。
-- kNN 中有部分測試句的第 5 與第 6 近鄰距離完全相同（例如 thanks again 與 thanks again! 的 TF-IDF 向量相同），此時取哪一個近鄰取決於訓練資料順序與 sklearn 實作。本研究在同一環境下重跑結果完全一致，但改變資料順序或套件版本可能改變少數預測（`verification/independent_knn_results.json` 的 `boundary_distance_ties`）。
+- kNN 中有部分測試句的第 5 與第 6 近鄰距離完全相同（例如 thanks again 與 thanks again! 的 TF-IDF 向量相同），此時取哪一個近鄰取決於訓練資料順序與 sklearn 實作。本研究在同一環境下重跑結果完全一致，但改變資料順序或套件版本可能改變少數預測（`verification/independent_knn_results.json` 的 `boundary_distance_ties`）。極端情況是測試句在訓練詞彙下為零向量：它與所有訓練句的 cosine 距離都是 1，五個近鄰由排序決定，因此同一次實驗中這些句子（全部 10 次共 220 句）都被 TF-IDF 與 TF-IDF + SVD 的 kNN 預測成同一個 domain（`results/verification.json` 的 `zero_tfidf_test_diagnostics`）。這些句子占測試紀錄不到 0.3%。
 - MiniLM 僅作為現成特徵對照，結論不推論至其他神經模型。
 - 正式設計凍結前，曾使用原始 train 部分及種子 0、1 做過小規模探索性試跑並看過近似結果；正式實驗改用種子 101–105，但本研究並非完全未看過資料的確認性研究。

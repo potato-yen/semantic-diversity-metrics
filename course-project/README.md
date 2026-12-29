@@ -23,10 +23,13 @@ uv run --frozen python course-project/scripts/run_all.py
 ## 測試與驗證
 
 ```bash
-uv run --frozen python -m unittest discover -s course-project/tests   # 單元測試
-uv run --frozen python course-project/scripts/verify.py               # 檢查正式輸出（含重跑代表性實驗）
-uv run --frozen python course-project/verification/independent_knn.py # 獨立重算 TF-IDF + kNN
+uv run --frozen python -m unittest discover -s course-project/tests      # 單元測試
+uv run --frozen python course-project/scripts/verify.py                  # 檢查正式輸出（含重跑代表性實驗）
+uv run --frozen python course-project/verification/independent_knn.py    # 獨立重算 TF-IDF + kNN
+uv run --frozen python course-project/verification/findings_checks.py    # 獨立核對案例與報告數字（只輸出到終端）
 ```
+
+`verify.py` 會覆寫 `outputs/results/verification.json`（約 10–15 分鐘），`independent_knn.py` 會覆寫 `verification/independent_knn_results.json`；兩者內容不含時間戳記，重跑結果應與提交版本相同。
 
 ## 目錄
 
@@ -42,6 +45,7 @@ course-project/
     ├── splits/       {A,B}_seed{101..105}.csv.gz：每列 id、intent、domain、part（train/test）
     ├── results/      run.json（設定、版本、資料雜湊）、data_checks.json、verification.json、
     │                 clustering_runs.csv、cluster_assignments.csv.gz、clustering_reference.csv、
+    │                 clustering_features.json（全資料 TF-IDF 維度、零向量數、SVD 解釋變異量）、
     │                 classification_runs.csv、classification_recall.csv、confusion_counts.csv、
     │                 predictions/（每次測試預測）、neighbors/（TF-IDF + kNN 的五個近鄰）
     ├── tables/       資料統計、切分摘要、分群與分類彙整（平均與樣本標準差）、混淆矩陣、contingency

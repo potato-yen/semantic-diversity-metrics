@@ -12,8 +12,9 @@ import sys
 import numpy as np
 import pandas as pd
 
-from common import (FEATURES, MINILM_DIR, OUTPUTS, SCORE_ATOL, SEEDS, SPLITS, load_data,
-                    load_minilm, read_json, validate_data, write_json)
+from common import (CLEAN, DOMAINS_JSON, FEATURES, MINILM_DIR, OUTPUTS, SCORE_ATOL, SEEDS, SPLITS,
+                    file_sha256, load_data, load_minilm, read_json, relative, validate_data,
+                    write_json)
 from experiments import run_classification, run_kmeans, scores, vocabulary_digest
 from features import fit_svd, fit_tfidf
 import report
@@ -52,6 +53,9 @@ def main():
     except ValueError as error:
         checks.add("1 data integrity", False, error)
 
+    diagnostics = []
+    full_svd_variance = read_json(out / "results" / "clustering_features.json")["svd_explained_variance"]
+
     # 2-4, 7. splits
     runs = pd.read_csv(out / "results" / "classification_runs.csv")
     summary = pd.read_csv(out / "tables" / "split_summary.csv")
@@ -82,9 +86,22 @@ def main():
             recorded = summary[(summary["split"] == split) & (summary["seed"] == seed)].iloc[0]
             train_digest = vocabulary_digest(fit_tfidf(train_texts)[0])
             all_digest = vocabulary_digest(fit_tfidf(frame["text"].tolist())[0])
+            train_vectorizer, train_matrix = fit_tfidf(train_texts)
+            train_svd = fit_svd(train_matrix)[0].explained_variance_ratio_.sum()
+            # Diagnostic only: predictions for test rows whose TF-IDF vector is all zeros.
+            zero = train_vectorizer.transform(
+                frame.loc[saved["part"] == "test", "text"].tolist()).getnnz(axis=1) == 0
+            zero_rows = predictions[np.asarray(zero)]
+            diagnostics.append({"split": split, "seed": seed, "zero_tfidf_test_rows": int(zero.sum()),
+                                "correct_tfidf_knn": int((zero_rows["tfidf_knn"] == zero_rows["true_domain"]).sum()),
+                                "tfidf_knn_predictions": zero_rows["tfidf_knn"].value_counts().to_dict(),
+                                "tfidf_svd_knn_predictions": zero_rows["tfidf_svd_knn"].value_counts().to_dict()})
             checks.add(f"6 TF-IDF/SVD fit on train only {name}",
                        train_digest == recorded["vocabulary_sha256"] != all_digest
-                       and recorded["tfidf_fit_rows"] == recorded["svd_fit_rows"] == len(train_texts))
+                       and close(train_svd, recorded["svd_explained_variance"])
+                       and not close(train_svd, full_svd_variance)
+                       and recorded["tfidf_fit_rows"] == recorded["svd_fit_rows"] == len(train_texts),
+                       f"train-only SVD variance {train_svd:.6f}")
             # scores recomputed from saved predictions
             ok = True
             for _, row in rows.iterrows():
@@ -112,7 +129,8 @@ def main():
     assignments = pd.read_csv(out / "results" / "cluster_assignments.csv.gz")
     _, tfidf = fit_tfidf(frame["text"].tolist())
     matrices = {"tfidf": tfidf, "tfidf_svd": fit_svd(tfidf)[1], "minilm": minilm}
-    for feature, k, seed in (("tfidf", 10, 101), ("tfidf_svd", 150, 103), ("minilm", 10, 105)):
+    reruns = [("tfidf", 10, 101), ("tfidf_svd", 150, 103)] + ([("minilm", 10, 105)] if minilm is not None else [])
+    for feature, k, seed in reruns:
         labels, rows = run_kmeans(matrices[feature], k, seed, frame["domain"], frame["intent"])
         saved = clustering_runs[(clustering_runs["feature"] == feature) & (clustering_runs["k"] == k)
                                 & (clustering_runs["seed"] == seed)].set_index("label")
@@ -172,9 +190,13 @@ def main():
                bool(cases["vote_matches_prediction"].all()), f"{cases['case'].nunique()} cases")
 
     failed = [r for r in checks.results if not r["passed"]]
+    inputs = {relative(path): file_sha256(path) for path in
+              (CLEAN, DOMAINS_JSON, MINILM_DIR / "vectors.npy", MINILM_DIR / "row_ids.json")
+              if path.exists()}
     write_json(out / "results" / "verification.json",
-               {"passed": not failed, "total": len(checks.results), "failed": len(failed),
-                "score_atol": SCORE_ATOL, "checks": checks.results})
+               {"passed": not failed, "input_sha256": inputs, "total": len(checks.results), "failed": len(failed),
+                "score_atol": SCORE_ATOL, "checks": checks.results,
+                "zero_tfidf_test_diagnostics": diagnostics})
     print(f"{len(checks.results) - len(failed)}/{len(checks.results)} checks passed")
     sys.exit(1 if failed else 0)
 
