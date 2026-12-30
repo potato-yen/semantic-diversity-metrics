@@ -115,7 +115,12 @@ def check_revision(sources):
               f"Skipped: comparing the {len(paths)} research sources with {REVISION[:7]}. "
               "Their SHA-256 hashes and the data checks still ran.", file=sys.stderr)
         return False
-    changed = git("diff", "--name-only", REVISION, "--", *paths).stdout.decode().split()
+    result = git("diff", "--name-only", REVISION, "--", *paths)
+    # An empty stdout from a failed diff is not evidence that nothing changed.
+    require(result.returncode == 0,
+            f"Could not compare the sources with {REVISION[:7]}: git diff exited with "
+            f"{result.returncode}: {result.stderr.decode(errors='replace').strip()}")
+    changed = result.stdout.decode().split()
     require(not changed, f"Sources differ from {REVISION[:7]}: {changed[:3]}")
     return True
 

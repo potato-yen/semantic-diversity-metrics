@@ -3,11 +3,15 @@
 from contextlib import redirect_stderr
 from hashlib import sha256
 import io
+import os
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "dashboard/scripts"))
@@ -32,6 +36,63 @@ class Published(unittest.TestCase):
             self.assertNotIn("/Users/", content, path)
             if "corpus" not in str(path):
                 self.assertNotIn('"text"', content, path)
+
+
+class Revision(unittest.TestCase):
+    """The source comparison with REVISION must pass, fail, or be skipped, never fail silently."""
+
+    SOURCE = "outputs/source.csv"
+
+    def setUp(self):
+        self.temporary = TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name) / "repo"
+        (self.root / "outputs").mkdir(parents=True)
+        self.git("init", "-q")
+        self.revision = self.commit("a\n")
+        self.commit("a\n", "later.txt")  # A later commit, so a depth-1 clone lacks the revision.
+        self.sources = SimpleNamespace(root=self.root, hashes={self.SOURCE: "", "dashboard/x.json": ""})
+
+    def git(self, *arguments, cwd=None):
+        # Isolate the fixture from the user's Git configuration, hooks and signing.
+        env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
+        return subprocess.run(["git", "-c", "user.name=test", "-c", "user.email=test@example.invalid",
+                               *arguments], cwd=cwd or self.root, env=env, check=True,
+                              capture_output=True, text=True).stdout.strip()
+
+    def commit(self, text, name=SOURCE):
+        (self.root / name).write_text(text)
+        self.git("add", name)
+        self.git("commit", "-q", "-m", name)
+        return self.git("rev-parse", "HEAD")
+
+    def check(self):
+        with patch.object(generate_data, "REVISION", self.revision):
+            return generate_data.check_revision(self.sources)
+
+    def test_passes_when_the_sources_match(self):
+        self.assertTrue(self.check())
+
+    def test_fails_when_a_source_differs(self):
+        (self.root / self.SOURCE).write_text("b\n")
+        with self.assertRaisesRegex(DataError, "Sources differ from .*outputs/source.csv"):
+            self.check()
+
+    def test_skips_with_a_warning_in_a_shallow_clone(self):
+        clone = Path(self.temporary.name) / "shallow"
+        self.git("clone", "-q", "--depth", "1", self.root.as_uri(), str(clone), cwd=self.temporary.name)
+        self.sources.root, warning = clone, io.StringIO()
+        with redirect_stderr(warning):
+            self.assertFalse(self.check())
+        self.assertIn(f"Skipped: comparing the 1 research sources with {self.revision[:7]}",
+                      warning.getvalue())
+
+    def test_fails_when_git_diff_fails(self):
+        broken = Path(self.temporary.name) / "broken-index"
+        broken.write_text("not an index")
+        with patch.dict(os.environ, {"GIT_INDEX_FILE": str(broken)}):
+            with self.assertRaisesRegex(DataError, r"git diff exited with \d+: \S"):
+                self.check()
 
 
 class Corrupted(unittest.TestCase):
