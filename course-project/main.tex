@@ -1,0 +1,715 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,top=22mm,bottom=24mm,left=20mm,right=20mm]{geometry}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setmainfont{lmroman10}[
+  Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+  ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\setsansfont{lmsans10}[
+  Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+  ItalicFont=*-oblique, BoldItalicFont=*-boldoblique]
+\setmonofont{lmmono10}[
+  Extension=.otf, UprightFont=*-regular, ItalicFont=*-italic]
+\setCJKmainfont{NotoSerifCJKtc-Regular.otf}[Path=fonts/,AutoFakeBold=2]
+\setCJKsansfont{NotoSansCJKtc-Regular.otf}[Path=fonts/,AutoFakeBold=2]
+\setCJKmonofont{NotoSansCJKtc-Regular.otf}[Path=fonts/]
+\usepackage{graphicx}
+\usepackage{booktabs,longtable,array,calc}
+\usepackage{setspace}
+\usepackage{caption}
+\usepackage[hidelinks,unicode]{hyperref}
+\usepackage{placeins}
+\renewcommand{\figurename}{圖}
+\captionsetup{font=small,labelfont=bf,labelsep=space}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.32em}
+\setlength{\emergencystretch}{3em}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.28}
+\setlength{\LTpre}{5pt}
+\setlength{\LTpost}{7pt}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setstretch{1.23}
+\raggedbottom
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\urlstyle{tt}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{2}
+\title{\bfseries CLINC150 領域辨識與特徵分析\\[0.5em]
+\large 不同特徵表示下的分群、分類與未見意圖泛化能力}
+\author{姓名：顏端廷\quad 學號：41371228h\quad 組別：Team5}
+\date{}
+\hypersetup{pdftitle={CLINC150 領域辨識與特徵分析}}
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\section{研究動機與探究問題}\label{ux7814ux7a76ux52d5ux6a5fux8207ux63a2ux7a76ux554fux984c}
+
+我原先的專題主要著重於如何評估文字資料的語意多樣性，希望透過不同的特徵表示與距離指標，觀察資料內容的變化能否反映在數值上。經過期末口試的討論，老師指出原先的研究內容與課程所著重的資料探勘方法不完全一致，因此我重新調整了專題的分析方向，保留原有的 CLINC150 資料集，改以分群與分類方法探索資料的特徵及其結構。
+
+在原先的研究中，我曾嘗試固定意圖數量，調整資料所涵蓋的領域數量，觀察多樣性指標的變化。不過，我對這個實驗本身一直有一個疑問：不同領域真的代表不同的語意結構嗎？
+
+例如，洗車店和澡堂是兩種不同的活動場所，卻可能共享清洗、沖水、使用清潔劑以及付費等概念。反過來說，同一個領域內的兩種意圖也可能有相當大的差異。因此，文字所屬的領域與文字之間實際的相似程度，不一定具有直接的對應關係。我也曾懷疑，原先使用的最近鄰距離可能主要反映同一意圖內的資料聚集情形，因而不容易觀察到不同領域之間的差異。
+
+我原本想要進一步固定意圖本身，而不只是固定意圖的數量，再改變領域。例如：
+
+{\small
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+抽象意圖 & 餐飲 & 交通 & 住宿 \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+預約 & 預約餐廳 & 預約車票 & 預約房間 \\
+取消 & 取消訂位 & 取消車票 & 取消訂房 \\
+\end{longtable}
+}
+
+這樣的設計可以嘗試觀察同一種行為在不同領域中如何被表示。但 CLINC150 的每個意圖只屬於一個領域，沒有額外的跨領域抽象意圖標註。若要進行上述實驗，可能需要另外尋找適合的資料集，甚至跨資料集重新對齊意圖的定義與標註粒度。考量現階段的時間、資料蒐集及驗證成本，本次先不進行這項控制實驗。
+
+我因此將問題轉向現有資料能夠回答的範圍：如果領域確實具有一定程度的共通特徵，那麼我們應該有機會透過資料探勘方法辨識它。即使把某些意圖完全排除在訓練資料之外，也應該能在一定程度上將已學到的領域特徵運用到其他意圖上。
+
+本次專題主要探究兩個問題：
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  不同的特徵表示與資料探勘方法，對 CLINC150 的領域辨識效果有何影響？
+\item
+  當分類器遇到未曾見過的意圖時，是否仍能有效辨識其所屬領域？
+\end{enumerate}
+
+這兩個問題不等同於完全分離意圖與領域的影響，但可以先讓我了解現有的文字特徵是否具有足夠的領域辨識能力，以及這種能力對意圖本身的依賴程度。
+
+\section{資料集與前處理}\label{ux8cc7ux6599ux96c6ux8207ux524dux8655ux7406}
+
+\subsection{資料集}\label{ux8cc7ux6599ux96c6}
+
+本研究使用 CLINC150 英文語音助理指令資料集。每筆資料是一句英文短句，並有一個意圖（intent）及一個領域（domain）標籤。
+
+其中，意圖表示使用者想要完成的具體行為，例如設定計時器（timer）、轉帳（transfer）；領域則是較高一層的分類，例如工具功能（utility）、銀行（banking）。各領域包含 15 個意圖，每個意圖只屬於其中一個領域。
+
+原始資料經過小寫化、空白正規化及重複文字清理後，使用合併原始訓練、驗證與測試資料的完整資料集。若同一文字對應到不同意圖，則將該組重複文字排除。本次另外檢查了資料 ID、標籤及文字的完整性。
+
+{\small
+\begin{longtable}[]{@{}lr@{}}
+\toprule\noalign{}
+項目 & 數量 \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+英文短句 & 22,491 \\
+領域 & 10 \\
+意圖 & 150 \\
+每領域包含的意圖 & 15 \\
+每意圖的句數 & 149--150 \\
+每領域的句數 & 2,246--2,250 \\
+\end{longtable}
+}
+
+各意圖及領域的資料量相近，可以減少類別數量不平衡對比較結果的影響。本次實驗不沿用資料集原本的訓練與測試切分，因為後續希望比較不同資料切分方式對領域辨識能力的影響。
+
+\subsection{特徵表示}\label{ux7279ux5fb5ux8868ux793a}
+
+文字不能直接作為本次分群與分類演算法的數值輸入，因此需要先將每句話轉換成特徵向量。本次比較三種表示方式。
+
+{\small
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3000}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+特徵表示
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+維度
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+選用目的
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+TF-IDF & 全資料 3,411；分類時 2,694--2,849 & 觀察單純依靠詞彙統計是否足以辨識領域 \\
+TF-IDF + TruncatedSVD & 100 & 觀察降低特徵維度後，是否仍能保留領域辨識所需的資訊 \\
+MiniLM & 384 & 以現成的文字向量工具作為不同特徵表示的對照 \\
+\end{longtable}
+}
+\newpage
+\textbf{TF-IDF}
+
+TF-IDF 將單字作為特徵，依其在單句中的詞頻及在整體資料中的文件頻率決定權重。由於每個維度都能對應到一個具體單字，後續可以直接觀察分類器使用了哪些詞彙。
+
+本次只使用單字層級（unigram）的特徵，保留至少在兩筆文件中出現的單字（min\_df = 2），以減少極少出現的詞彙，但不另外移除停用詞。全資料得到 3,411 維的稀疏特徵；分類實驗則依各次訓練資料建立詞彙表，因此維度略有不同。
+
+\textbf{TF-IDF + TruncatedSVD}
+
+我希望了解原始 TF-IDF 中大量的特徵是否都具有實際用途，因此在相同的 TF-IDF 特徵上使用 TruncatedSVD，將其縮減至 100 維。TruncatedSVD 不需將資料置中，適合直接處理稀疏的 TF-IDF 矩陣。
+
+100 維是本研究事先固定的降維條件，目的在建立明顯的高維與低維對照，沒有進行維度搜尋，也不主張 100 維為最佳選擇。在結果中另外記錄累積解釋變異量，觀察特徵壓縮的程度。
+
+\textbf{MiniLM}
+
+MiniLM 是現成的預訓練文字特徵轉換工具，本研究直接使用既有的 384 維句子向量快取，並依資料 ID 重新對齊。選用它的目的只是提供詞彙統計以外的特徵表示對照，不涉及神經模型訓練或架構比較。
+
+三種表示均採用 L2 normalization（零向量維持為零），使向量長度不會直接主導距離的比較。
+
+\subsection{資料洩漏控制}\label{ux8cc7ux6599ux6d29ux6f0fux63a7ux5236}
+
+分群實驗不區分訓練與測試資料，因此 TF-IDF 與 SVD 使用完整資料建立特徵。
+
+分類實驗則先完成資料切分，再以訓練資料建立 TF-IDF 詞彙表、IDF 權重及 SVD 轉換器。測試資料只能套用這些已經建立的轉換器，不能參與前處理的參數估計，避免測試資料的分布資訊提前影響訓練過程。
+
+MiniLM 為逐句獨立產生的既有向量，不在本資料集上另外訓練。本次檢查其資料 ID、向量筆數及數值完整性後直接使用。
+
+\section{實驗方法與比較條件}\label{ux5be6ux9a57ux65b9ux6cd5ux8207ux6bd4ux8f03ux689dux4ef6}
+
+\subsection{演算法選擇}\label{ux6f14ux7b97ux6cd5ux9078ux64c7}
+
+本研究採用 K-means、kNN 及 Decision Tree。三者分別從自然群集、局部相似性及具體特徵切分的角度觀察同一份資料。
+
+\textbf{K-means：觀察自然群集結構}
+
+在不提供領域及意圖標籤的情況下，我想先知道文字向量是否能依據資料本身的距離關係，形成與原有標籤相符的群集。K-means 以群內平方距離（SSE）作為最佳化目標，適合用來檢視以中心及距離為基礎的群集結構。
+
+本次選用 K-means 也有一個實驗上的便利：可以直接指定群數，分別觀察 10 個領域與 150 個意圖這兩種不同粒度的結構。
+
+\newpage
+\textbf{kNN：觀察局部相似性是否足以辨識領域}
+
+這個方法與我原先對最近鄰距離的疑問有較直接的關聯。假如語句之間的局部相似性可以有效反映領域資訊，那麼即使訓練資料中沒有完全相同意圖的樣本，仍應有機會透過其他意圖的近鄰辨識其領域。
+
+本次採用 cosine distance，延續原先研究以向量方向比較文字相似性的方式，並使用 5 個近鄰等權投票。除了分類結果之外，也可以回頭檢視模型實際使用了哪些近鄰，了解錯誤分類可能如何形成。
+
+\textbf{Decision Tree：觀察具體特徵能否區分領域}
+
+K-means 與 kNN 都依賴距離關係，決策樹則透過單一特徵的數值門檻切分資料。因此，本次將決策樹作為另一種使用特徵的方式，觀察哪些特徵能降低節點的不純度，以及降維後的特徵是否仍適合這種切分方式。
+
+尤其對 TF-IDF 而言，每一個特徵都具有具體的單字意義，可以從樹的上層分裂節點觀察哪些用字有助於區分領域。這也是我選用單棵決策樹，而未直接採用更複雜的集成分類模型的原因。
+
+另外使用均勻隨機猜測的 DummyClassifier 作為比較基準。由於有十個大小相近的領域，其結果預期約為 0.10，可用於確認分類器是否具有超過隨機猜測的辨識能力。
+
+\subsection{實驗一：分群}\label{ux5be6ux9a57ux4e00ux5206ux7fa4}
+
+三種特徵表示都分別執行 K-means，群集數量設定為 10 與 150。使用 K-means++ 初始化、n\_init = 10，每個條件使用五個隨機種子（101--105），共 30 次分群。
+
+分群完成後才引入原有的領域與意圖標籤進行評估。每個群數都分別對照兩種標籤，而不只檢查群數相符的條件。
+
+這裡不使用 Elbow Method 尋找最佳群數，因為本實驗並不是要找出最佳的自然群數，而是刻意將兩種既有的標註粒度設定為比較條件。
+
+\subsection{實驗二：領域分類}\label{ux5be6ux9a57ux4e8cux9818ux57dfux5206ux985e}
+
+分類目標統一為 10 個領域，而非 150 個意圖。
+
+{\small
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+分類器 & 主要設定 \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+DummyClassifier & strategy = uniform \\
+kNN & k = 5；cosine distance；等權投票 \\
+Decision Tree & Gini Index；min\_samples\_leaf = 5；不限制最大深度 \\
+\end{longtable}
+}
+
+所有參數固定，不依正式結果調參。本研究的重點在比較方法、特徵與資料切分的影響，而非追求最高的分類分數。
+\newpage
+本次分類實驗使用兩種 Holdout 切分方式：
+
+{\small
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+比較項目
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+切法 A：已見意圖
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+切法 B：未見意圖
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+訓練資料 & 每個意圖內隨機抽取約 2/3 的句子 & 每個領域隨機選擇 10 個完整意圖 \\
+測試資料 & 各意圖剩餘的約 1/3 句子 & 每個領域剩餘的 5 個完整意圖 \\
+訓練意圖數 & 150 & 100 \\
+測試意圖數 & 150 & 50 \\
+訓練與測試的意圖交集 & 150 & 0 \\
+訓練句數 & 14,991 & 14,993--14,995 \\
+測試句數 & 7,500 & 7,496--7,498 \\
+\end{longtable}
+}
+
+切法 A 是一般的隨機切分，只是依意圖分層抽樣，以確保訓練與測試資料都涵蓋所有意圖。這個切法能觀察分類器對已知意圖的新句子的辨識能力。
+
+切法 B 則將完整意圖保留作為測試資料。舉例而言，如果某次切分將 timer（計時器）排除在訓練資料之外，分類器仍然看過其他屬於 utility 的意圖，但從未看過這個意圖的任何句子。這時若能正確將設定計時器的句子分到 utility，就代表分類器至少在這個案例中有一定的跨意圖領域辨識能力。
+
+兩種切法均保留全部十個領域，且訓練與測試句數相近。每種切法以五個種子重複抽樣；同一次切分中的所有分類器及特徵表示使用完全相同的訓練與測試資料。程式另外確認測試句子不與訓練句子重複，且切法 B 的意圖確實沒有交集。
+
+三種特徵、三種分類器、兩種切法及五次重複，共形成 90 筆評估紀錄。其中 Dummy 不依賴特徵，在同一切分中重用結果，實際執行 70 次分類評估。
+
+\section{評估方式}\label{ux8a55ux4f30ux65b9ux5f0f}
+
+\subsection{分群}\label{ux5206ux7fa4}
+
+本次想了解的是分群結果是否與既有的領域及意圖標籤相符，因此主要採用外部評估（External Evaluation），而不單純使用 SSE 或 Silhouette 等衡量群集內部結構的指標。
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{ARI（Adjusted Rand Index）}：衡量分群結果與參考標籤的一致程度，並調整隨機分群可能產生的一致性。
+\item
+  \textbf{NMI（Normalized Mutual Information）}：從資訊量的角度衡量群集指派與參考標籤之間的關聯程度，作為 ARI 的補充。
+\item
+  \textbf{Contingency Table}：直接觀察每個群集由哪些領域構成，了解哪些領域較集中、哪些經常混在一起。
+\end{itemize}
+
+補註：ARI 為 1 時表示兩種分群完全一致，接近 0 表示接近隨機分群的期望一致程度，也可能出現負值。NMI 的範圍為 0 至 1，但其數值受到群數與標籤粒度等因素影響，因此不直接以不同 k 的 NMI 高低判斷分群優劣。
+
+\newpage
+由於意圖與領域具有階層關係，我另外將真實意圖標籤直接與真實領域標籤比較，得到 ARI = 0.113、NMI = 0.630。這代表即便分群完全符合 150 個意圖，與十個領域的 ARI 也只有約 0.11。此數值是粒度差異的參考結果，而非分群表現的上限。
+
+\subsection{分類}\label{ux5206ux985e}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Accuracy}：觀察所有測試紀錄中正確分類的比例。
+\item
+  \textbf{Macro-F1}：先計算各領域的 F1-score，再以相同權重取平均，同時考量各領域的 Precision 與 Recall，作為主要比較指標。
+\item
+  \textbf{各領域 Recall}：觀察某一真實領域的資料有多少能被正確辨識，避免整體分數掩蓋個別領域的差異。
+\item
+  \textbf{Confusion Matrix}：進一步了解分類錯誤的資料被分配到哪些領域。
+\end{itemize}
+
+所有比較結果均報告五個種子的平均與樣本標準差（SD，ddof = 1）。混淆矩陣加總五次實驗的原始計數，再依真實領域逐列換算為百分比。因此同一句話可能在不同次的測試紀錄中重複出現，並非將五次結果視為完全獨立的新樣本。
+
+\section{實驗結果}\label{ux5be6ux9a57ux7d50ux679c}
+
+\subsection{分群結果}\label{ux5206ux7fa4ux7d50ux679c}
+
+\par\medskip\noindent\textbf{表 1　K-means 的 ARI（平均 ± SD）}\par\nopagebreak
+
+{\small
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1579}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2105}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2105}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2105}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2105}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+特徵表示
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+k=10 / 領域
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+k=10 / 意圖
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+k=150 / 領域
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+k=150 / 意圖
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+TF-IDF & 0.067 ± 0.018 & 0.020 ± 0.002 & 0.072 ± 0.002 & 0.248 ± 0.048 \\
+TF-IDF + SVD & 0.078 ± 0.027 & 0.020 ± 0.003 & 0.065 ± 0.002 & 0.292 ± 0.005 \\
+MiniLM & 0.374 ± 0.028 & 0.075 ± 0.001 & 0.114 ± 0.001 & 0.707 ± 0.005 \\
+\end{longtable}
+}
+
+\par\medskip\noindent\textbf{表 2　K-means 的 NMI（平均 ± SD）}\par\nopagebreak
+
+{\small
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1579}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2105}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2105}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2105}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2105}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+特徵表示
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+k=10 / 領域
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+k=10 / 意圖
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+k=150 / 領域
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+k=150 / 意圖
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+TF-IDF & 0.159 ± 0.035 & 0.231 ± 0.014 & 0.431 ± 0.009 & 0.694 ± 0.017 \\
+TF-IDF + SVD & 0.155 ± 0.049 & 0.217 ± 0.027 & 0.361 ± 0.005 & 0.618 ± 0.004 \\
+MiniLM & 0.529 ± 0.019 & 0.513 ± 0.003 & 0.587 ± 0.001 & 0.898 ± 0.001 \\
+\end{longtable}
+}
+
+當群數設定為 10 時，TF-IDF 及降維後的 TF-IDF 與領域標籤的一致程度都很低，ARI 分別為 0.067 與 0.078。MiniLM 的結果相對較好，但 0.374 仍與完全符合領域標籤有明顯差距。
+
+當群數改為 150，三種特徵與意圖標籤的 ARI 分別為 0.248、0.292 及 0.707。也就是說，將群集數設為意圖數時，K-means 在對應細粒度意圖標籤上的表現，比群集數設為領域數時對應粗粒度領域標籤的表現更好。這與我原先懷疑意圖可能具有較明顯局部結構的想法相符，但兩種分群的粒度與參考標籤皆不同，不能單憑此比較證明意圖本身在幾何空間中一定比領域更緊密。
+
+另一個比較有趣的結果是，MiniLM 在 k=150 時，與領域的 ARI 為 0.114，與前面計算的階層參考值 0.113 相近。從意圖 ARI 為 0.707 的結果來看，此分群相當程度地對應意圖結構；其較低的領域 ARI 不宜直接解讀為沒有領域資訊。
+
+SVD 降維則呈現不一致的結果。k=150 時，降維使意圖 ARI 從 0.248 提升至 0.292，但 NMI 從 0.694 降至 0.618。這說明兩種外部評估指標並未給出完全相同的判斷，不能僅依其中一種指標就認定降維整體改善了分群效果。
+
+\par\medskip\noindent
+\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.55\textheight,keepaspectratio]{outputs/figures/contingency_tfidf_k10_seed101.png}
+\captionof{figure}{TF-IDF 的 K-means 群集與領域組成（k=10，seed=101）}
+\end{minipage}\par\medskip
+
+圖 1 顯示 TF-IDF 在 k=10、種子 101 時的群集與領域組成。群集編號本身不代表領域，圖中每個格子的數值表示該群集包含特定領域的句子數量。
+
+雖然整體領域 ARI 很低，仍然可以看到部分群集具有很高的領域集中程度：
+
+{\small
+\begin{longtable}[]{@{}llr@{}}
+\toprule\noalign{}
+群集 & 主要領域 & 該領域句數 / 群集總句數 \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Cluster 2 & home & 694 / 720 \\
+Cluster 3 & credit\_cards & 1,645 / 1,751 \\
+Cluster 8 & banking & 800 / 833 \\
+\end{longtable}
+}
+
+另一方面，Cluster 0 包含 6,730 句，涵蓋全部十個領域。這顯示部分領域的詞彙特徵可能相對集中，但其他領域的句子未能在這個設定下形成清楚的群集。K-means 的中心式分群也可能受到群集大小、形狀及密度差異影響，因此本結果只代表這種演算法與特徵設定下的表現。
+
+\FloatBarrier
+\subsection{分類結果}\label{ux5206ux985eux7d50ux679c}
+
+\par\medskip\noindent\textbf{表 3　兩種資料切分下的 Macro-F1（平均 ± SD）}\par\nopagebreak
+
+{\small
+\begin{longtable}[]{@{}llrr@{}}
+\toprule\noalign{}
+特徵表示 & 分類器 & 切法 A & 切法 B \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+--- & Dummy & 0.098 ± 0.004 & 0.102 ± 0.003 \\
+TF-IDF & kNN & 0.942 ± 0.001 & 0.485 ± 0.043 \\
+TF-IDF & Tree & 0.792 ± 0.004 & 0.454 ± 0.035 \\
+TF-IDF + SVD & kNN & 0.841 ± 0.003 & 0.434 ± 0.030 \\
+TF-IDF + SVD & Tree & 0.637 ± 0.006 & 0.353 ± 0.031 \\
+MiniLM & kNN & 0.972 ± 0.001 & 0.619 ± 0.036 \\
+MiniLM & Tree & 0.655 ± 0.006 & 0.346 ± 0.035 \\
+\end{longtable}
+}
+
+\par\medskip\noindent\textbf{表 4　Accuracy（平均 ± SD；取自統計表的四位小數）}\par\nopagebreak
+
+{\small
+\begin{longtable}[]{@{}llrr@{}}
+\toprule\noalign{}
+特徵表示 & 分類器 & 切法 A & 切法 B \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+--- & Dummy & 0.0979 ± 0.0039 & 0.1016 ± 0.0029 \\
+TF-IDF & kNN & 0.9420 ± 0.0011 & 0.4886 ± 0.0449 \\
+TF-IDF & Tree & 0.7917 ± 0.0045 & 0.4632 ± 0.0394 \\
+TF-IDF + SVD & kNN & 0.8403 ± 0.0031 & 0.4389 ± 0.0323 \\
+TF-IDF + SVD & Tree & 0.6367 ± 0.0061 & 0.3578 ± 0.0327 \\
+MiniLM & kNN & 0.9718 ± 0.0012 & 0.6227 ± 0.0377 \\
+MiniLM & Tree & 0.6549 ± 0.0057 & 0.3499 ± 0.0379 \\
+\end{longtable}
+}
+
+各條件平均 Accuracy 與 Macro-F1 的差異均在 0.01 以內，兩者呈現的整體趨勢相近，因此後續主要討論 Macro-F1。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.55\textheight,keepaspectratio]{outputs/figures/macro_f1.png}
+\caption{不同特徵與分類器在切法 A、B 的 Macro-F1}
+\end{figure}
+
+\textbf{未見意圖對分類能力的影響}
+
+這是本次實驗最明顯的結果。只要把訓練資料中的同意圖樣本排除，所有非 Dummy 條件的 Macro-F1 都下降了約 0.28--0.46。
+
+例如 TF-IDF + kNN 在切法 A 可達到 0.942，但在切法 B 只剩下 0.485。MiniLM + kNN 雖然在兩種切法都是表現最好的組合，也從 0.972 降至 0.619。若只使用一般的隨機切分，很容易對分類器實際推廣至新意圖的能力形成過於樂觀的印象。
+
+但切法 B 的所有分類器仍遠高於隨機猜測的 0.10 左右，代表即使沒有看過測試意圖，分類器仍可利用一部分與領域相關的資訊。不能因為結果明顯下降，就認為現有特徵完全無法辨識領域。
+
+切法 B 的結果在不同種子間也較不穩定。以 TF-IDF + kNN 為例，切法 A 的 SD 約為 0.001，切法 B 則約為 0.043。不同實驗所保留的測試意圖可能與訓練意圖具有不同程度的詞彙或語意關聯，因而影響分類結果；但本次沒有進一步量化這些意圖之間的相似程度。
+
+\textbf{不同特徵表示與分類器的影響}
+
+kNN 在所有特徵表示及兩種切分下，整體 Macro-F1 都高於使用相同特徵的 Decision Tree。
+
+MiniLM 搭配 kNN 時表現最佳，搭配 Decision Tree 時卻兩種切法都不如原始 TF-IDF。這顯示一種特徵表示是否有效，還需要考量演算法如何利用特徵。對 kNN 而言，重要的是資料點之間的距離；對本次決策樹而言，則是能否利用單一維度的數值門檻進行有效切分。TF-IDF 的各維度可以直接對應到單字，而 MiniLM 的單一維度未必具有相同形式的解釋性，這可能是造成差異的原因之一。
+
+本研究的 100 維 SVD 在所有分類條件中都使 Macro-F1 下降。其累積解釋變異量在全資料為 0.391，各分類訓練資料則約為 0.399--0.424。降維可能壓縮了部分重要的詞彙特徵，但解釋變異量本身並不等於保留的分類資訊比例。本結果只能說明在這個固定降維設定下，壓縮特徵沒有改善分類效果。
+
+\FloatBarrier
+\subsection{各領域的辨識差異}\label{ux5404ux9818ux57dfux7684ux8fa8ux8b58ux5deeux7570}
+
+\par\medskip\noindent\textbf{表 5　TF-IDF + kNN 各領域的 Recall（五次平均）}\par\nopagebreak
+
+{\small
+\begin{longtable}[]{@{}lrr@{}}
+\toprule\noalign{}
+領域 & 切法 A & 切法 B \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+banking & 0.944 & 0.609 \\
+kitchen\_and\_dining & 0.935 & 0.573 \\
+credit\_cards & 0.981 & 0.569 \\
+home & 0.945 & 0.566 \\
+auto\_and\_commute & 0.976 & 0.549 \\
+meta & 0.909 & 0.515 \\
+small\_talk & 0.928 & 0.490 \\
+travel & 0.925 & 0.469 \\
+work & 0.951 & 0.322 \\
+utility & 0.926 & 0.226 \\
+\end{longtable}
+}
+
+切法 A 的各個領域都具有相當高的 Recall，但切法 B 的表現差異很大。其中 utility 最明顯，從 0.926 降至 0.226。在切法 B 的所有非 Dummy 條件下，utility 都是 Recall 最低的領域。
+
+這讓我回頭思考領域本身的定義。utility 涵蓋計時器、天氣、計算機、擲硬幣等不同功能，這些意圖的具體行為與詞彙不一定有足夠共通性。相較之下，credit\_cards 的部分意圖可能更容易共享信用卡等具體用字。因此，即使都被稱為領域，每個領域能夠提供給分類器的共通特徵仍可能不同。
+
+這個解釋與結果相符，但本次沒有獨立量化各領域內不同意圖的詞彙或向量相似程度，所以仍屬於可能原因。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.55\textheight,keepaspectratio]{outputs/figures/confusion_A_tfidf_knn.png}
+\caption{切法 A 的混淆矩陣：TF-IDF + kNN}
+\end{figure}
+
+\par\medskip\noindent
+\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=0.85\linewidth]{outputs/figures/confusion_B_tfidf_knn.png}
+\captionof{figure}{切法 B 的混淆矩陣：TF-IDF + kNN}
+\end{minipage}\par\medskip
+
+從兩張混淆矩陣比較可以看到，切法 A 的分類紀錄大多集中在對角線；切法 B 除了對角線比例明顯降低，錯誤也分散到其他領域。
+
+例如 meta（與助理本身的操作或互動有關）和 small\_talk（閒聊）在切法 B 中互相誤判的比例分別達到 18.2\% 及 16.0\%；work 被誤判為 banking 的比例也達 15.6\%。這些錯誤顯示，除了領域內的共通特徵以外，領域之間共享的詞彙、語句形式也可能影響分類。
+
+\FloatBarrier
+\section{具體特徵與案例分析}\label{ux5177ux9ad4ux7279ux5fb5ux8207ux6848ux4f8bux5206ux6790}
+
+\subsection{Decision Tree 使用了哪些單字？}\label{decision-tree-ux4f7fux7528ux4e86ux54eaux4e9bux55aeux5b57}
+
+為了進一步觀察分類器如何利用文字特徵，我檢視 TF-IDF + Decision Tree 在切法 A、種子 101 的前三層有效分裂節點。
+
+{\small
+\begin{longtable}[]{@{}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2222}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1667}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2222}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2222}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1667}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedleft
+深度
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+分裂特徵
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+TF-IDF 門檻
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+節點樣本數
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+權重大於門檻的一側主要領域
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0 & card & 0.137 & 14,991 & credit\_cards：1,057 / 1,147 \\
+1 & account & 0.088 & 13,844 & banking：535 / 576 \\
+1 & activity & 0.184 & 1,147 & banking：23 / 23 \\
+2 & list & 0.098 & 13,268 & home：468 / 507 \\
+2 & direct & 0.136 & 576 & work：28 / 28 \\
+2 & fraud & 0.203 & 1,124 & banking：11 / 11 \\
+\end{longtable}
+}
+
+每一個節點依該單字的 TF-IDF 權重是否大於門檻來切分資料，而不是單純依是否出現該單字判斷。權重超過門檻必然表示有該單字特徵，但權重未超過門檻仍可能包含該字。
+
+根節點選擇 card，直接將 1,057 句 credit\_cards 的資料集中在一側，接著再以 account、list 等特徵區分其他領域。比較值得注意的是，決策樹上層主要分出的 credit\_cards、banking、home，與圖 1 的三個高集中程度群集恰好一致。
+
+這兩種方法的結果提供了互相呼應的觀察：部分領域確實可以透過具體詞彙形成明顯的區別。當然，兩者使用的是同一份資料與相同類型的 TF-IDF 特徵，因此這種一致性只是支持可能的解釋，不能當成獨立的因果驗證。
+
+此外，在切法 B 中，TF-IDF + Decision Tree 對 credit\_cards 的 Recall 仍有 0.890，明顯高於同特徵 kNN 的 0.569。這表示雖然 kNN 整體表現較好，在某些具有明確特徵的領域中，決策樹仍可能更有效。
+
+\subsection{kNN 為什麼會發生錯誤分類？}\label{knn-ux70baux4ec0ux9ebcux6703ux767cux751fux932fux8aa4ux5206ux985e}
+
+本次加總切法 B 五個種子的 TF-IDF + kNN 混淆矩陣，依錯誤次數排序，得到以下最常見的五組錯誤配對。
+
+{\small
+\begin{longtable}[]{@{}lr@{}}
+\toprule\noalign{}
+真實領域 → 預測領域 & 錯誤次數 \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+meta → small\_talk & 680 \\
+utility → meta & 652 \\
+travel → utility & 602 \\
+small\_talk → meta & 597 \\
+work → banking & 585 \\
+\end{longtable}
+}
+
+實驗預先規定從每組配對中依種子與資料 ID 排序取前兩個不同的測試句子，共十個案例，全部來自種子 101。完整案例與五個近鄰原文、標籤、距離皆保留在實驗輸出。以下取其中三種具有不同錯誤特性的案例說明。
+
+\textbf{案例一：句型與一般用字的相似}
+
+測試句子：\texttt{may\ you\ say\ that\ again}
+
+真實意圖：repeat；真實領域：meta；預測領域：small\_talk。
+
+\newpage
+實際參與分類的五個近鄰中，有四句屬於 small\_talk，包含詢問助理名稱、表達感謝及道別的句子，例如 \texttt{what\ may\ i\ call\ you}、\texttt{thanks\ again}、\texttt{see\ you\ again\ soon}；另一句則是含有 may 的請假請求。
+
+由於訓練資料中並沒有 repeat 這個意圖，kNN 仍可以根據 may、again 等共通單字找到相近的句子，但這些單字並不一定能辨識使用者真正的意圖。
+
+\textbf{案例二：不同意圖共享請求形式}
+
+測試句子：\texttt{could\ you\ set\ a\ timer}
+
+真實意圖：timer；真實領域：utility；預測領域：meta。
+
+{\small
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+五個近鄰 & 所屬領域 \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+could be & meta \\
+could you tell me my name & meta \\
+can you set me a reminder & home \\
+could you stop please & meta \\
+could you be a person & small\_talk \\
+\end{longtable}
+}
+
+雖然測試句子是設定計時器的請求，但最近的句子大多與 could、you 等一般請求用字有關，因此被分到 meta。
+
+\textbf{案例三：不同領域共享具體內容用字}
+
+測試句子：\texttt{i\ want\ to\ transfer\ my\ 401k}
+
+真實意圖：rollover\_401k；真實領域：work；預測領域：banking。
+
+其五個近鄰都屬於 banking，包含兩句與 401k 帳戶有關的句子，以及三句轉帳請求。
+
+與前兩個案例不同，這次的近鄰並非只共享一般句型，而是具有實際的金融詞彙及內容關聯。對於人工將退休金移轉歸入 work、將帳戶與轉帳行為歸入 banking 的資料集，兩個領域仍很可能具有高度重疊的詞彙。
+
+這種現象也呼應研究動機中提到的問題：不同領域不一定在文字內容上有清楚的界線。即使分類器找到了內容上相關的句子，它們也不一定屬於同一個人工定義的領域。
+
+以上案例所提供的是可能的錯誤形成原因，由於案例數量有限且集中於一個種子，不能據此認定所有錯誤都是由上述因素造成。
+
+\section{綜合討論與結論}\label{ux7d9cux5408ux8a0eux8ad6ux8207ux7d50ux8ad6}
+
+回到本研究最初的問題，首先可以看到，領域標籤在現有特徵空間中並不總是形成與 K-means 中心式分群相符的結構。尤其是 TF-IDF，在 k=10 時的領域 ARI 只有 0.067，但相同的特徵表示在切法 A 搭配 kNN，Macro-F1 卻可以達到 0.942。這說明自然分群與監督式分類是兩個不同的問題：即使十個領域並未各自形成一個明顯群集，分類器仍可透過已知標籤與局部資料關係辨識句子的領域。
+
+第二點是，已見意圖下的高分類分數不應直接視為對新意圖的泛化能力。當訓練與測試意圖完全不重疊時，所有非 Dummy 的分類條件都出現明顯降分。不過它們依然高於隨機猜測，尤其 MiniLM + kNN 在未見意圖時仍有 0.619 的 Macro-F1，表示領域資訊仍具有一定程度的可辨識性。
+
+第三點是，不同領域以及不同演算法所需要的特徵並不完全相同。信用卡、銀行等領域可以在部分群集中呈現明顯的詞彙集中現象，決策樹也能利用具體單字進行區分；反過來說，utility 的辨識困難及 work 與 banking 的混淆，也讓我們看到領域內部的異質性與領域間的特徵重疊可能造成的影響。降維和更密集的向量表示同樣不保證能改善所有演算法的效果。
+
+在結合原先的疑問與本次結果後，我認為未來如果要進一步探討領域廣度與文字語意結構的關係，就不能只是增加人工標籤所定義的領域數，並預期向量距離也一定會增加。本次分群與分類結果已經足以顯示，人工標註的結構與不同方法所利用的特徵關係並不必然一致。
+
+但是，本次實驗沒有直接比較同意圖、跨意圖及跨領域的配對距離，也沒有固定抽象意圖後獨立操作領域，因此無法直接證明之前提出的最近鄰聚集假說，或完全辨別兩者各自對向量結構的影響。
+
+\section{研究限制}\label{ux7814ux7a76ux9650ux5236}
+
+\begin{itemize}
+\tightlist
+\item
+  本次只使用 CLINC150 這一份英文短句資料集，不能直接推廣至其他語言、長篇文本或其他領域標註方式。
+\item
+  領域與意圖為資料集的人為定義，而每個意圖只屬於一個領域。因此切法 B 評估的是未見意圖下的領域泛化能力，並非完全獨立於意圖的領域辨識能力。
+\item
+  K-means 使用中心式分群，可能不適合所有的群集形狀及密度；低 ARI 不足以證明領域在向量空間中完全沒有其他形式的結構。
+\item
+  只比較固定的 SVD 維度、kNN 與決策樹參數，沒有進行調參，結果不代表各方法可能達到的最佳效能。
+\item
+  本次保留前處理後的零向量句子。在十次分類切分中，共有 220 筆測試紀錄因詞彙不在訓練詞彙表等原因形成零向量（不到 0.3\%）。零向量的 cosine 距離無法提供有意義的近鄰排序，這會影響部分 kNN 預測。距離平手時，資料排序與套件實作也可能影響結果。
+\item
+  每個條件只重複五次，使用平均與標準差呈現實驗結果，未進行統計顯著性檢定。個別案例也不足以代表全部錯誤。
+\item
+  正式實驗前曾使用原始訓練部分及種子 0、1 做過小規模探索性試跑，並觀察過近似結果。正式實驗改用種子 101--105，因此本研究屬於經過探索後進行的比較實驗，而非完全未觀察過資料的確認性研究。
+\end{itemize}
+
+\section{程式環境、執行方式及實驗資料}\label{ux7a0bux5f0fux74b0ux5883ux57f7ux884cux65b9ux5f0fux53caux5be6ux9a57ux8cc7ux6599}
+
+實驗程式使用 Python 3.12.13，於 macOS arm64 環境執行。主要套件為 scikit-learn 1.10.0、NumPy 2.5.5、SciPy 1.18.1、pandas 3.1.2 及 Matplotlib 3.11.2。各依賴版本以 uv 鎖定。
+
+本次課程專題的程式、實驗設計、結果表、圖表、資料切分與驗證程式均集中於下列目錄：
+
+\href{https://github.com/potato-yen/semantic-diversity-metrics/tree/course/domain-mining/course-project}{GitHub：CLINC150 領域辨識與特徵分析（course-project）}
+
+資料集及特徵快取的需求見此目錄的 README。以 repository 根目錄為工作目錄，依 README 準備資料與環境後，可使用以下指令重跑實驗：
+
+\begin{verbatim}
+uv run --frozen python course-project/scripts/run_all.py
+\end{verbatim}
+
+完整實驗約耗時 5 分鐘。MiniLM 快取若缺失，程式會略過該特徵組，因此完整重現三種表示的結果需要準備原有快取。
+\newpage
+實驗另外包含資料完整性檢查、資料切分檢查、特徵對齊、前處理洩漏檢查及代表性實驗重跑，並獨立重算 TF-IDF + kNN 兩種切法的分類結果。主要參考檔案如下，路徑皆以 course-project/ 為起點。
+
+{\small
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+內容
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+檔案
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+實驗設定、比較及參數 & \path{docs/design.md} \\
+資料檢查及執行環境 & \path{outputs/results/data_checks.json}、run.json \\
+領域與意圖分布、資料切分 & \path{outputs/tables/domain_counts.csv}、intent\_counts.csv、split\_summary.csv \\
+分群結果 & \path{outputs/tables/clustering_summary.csv} \\
+分類結果 & \path{outputs/tables/classification_summary.csv}、recall\_summary.csv \\
+混淆矩陣與各圖表 & \path{outputs/tables/}、\path{outputs/figures/} \\
+決策樹節點及近鄰案例 & \path{outputs/cases/} \\
+\end{longtable}
+}
+
+\section{生成式 AI 使用聲明}\label{ux751fux6210ux5f0f-ai-ux4f7fux7528ux8072ux660e}
+
+本研究由研究者選定資料集、設定探究問題，並決定採用特徵降維、分群及分類等資料探勘方法。研究者與生成式 AI共同討論實驗設計，由 AI 協助將研究構想轉化為具體的實驗規格、程式實作及驗證流程。
+
+實驗執行與監控、數據彙整、初版易讀性報告及最終Latex排版由 AI 協助完成。研究者負責研究方向、實作規格的確認，以及最終結果與報告的審閱及撰寫。
+
+\end{document}
