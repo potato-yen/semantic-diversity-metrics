@@ -1,6 +1,8 @@
 """The generator must accept the published files and stop on each kind of corruption."""
 
+from contextlib import redirect_stderr
 from hashlib import sha256
+import io
 from pathlib import Path
 import shutil
 import sys
@@ -49,6 +51,14 @@ class Corrupted(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         cls.temporary.cleanup()
+
+    def test_reports_a_skipped_revision_comparison(self):
+        """The copy has no Git history, so only the comparison with REVISION may be skipped."""
+        report, warning = {}, io.StringIO()
+        with redirect_stderr(warning):
+            generate_data.build(self.root, report)
+        self.assertFalse(report["revision_checked"])
+        self.assertIn("Skipped: comparing the", warning.getvalue())
 
     def damage(self, path, edit, message, refresh=True):
         file, sums = self.root / path, (self.root / path).parent / "SHA256SUMS"

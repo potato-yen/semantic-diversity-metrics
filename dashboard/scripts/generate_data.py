@@ -98,18 +98,30 @@ def provenance(sources):
 
 
 def check_revision(sources):
-    """When git history is available, every source must equal its version at REVISION."""
+    """When git history is available, every source must equal its version at REVISION.
+
+    Returns False when REVISION cannot be resolved, as in a shallow clone or a copy without Git.
+    The source hashes and data checks still run; only this comparison is skipped.
+    """
     def git(*arguments):
         return subprocess.run(["git", "-C", str(sources.root), *arguments], capture_output=True)
-    if git("cat-file", "-e", f"{REVISION}^{{commit}}").returncode:
-        print(f"Note: commit {REVISION[:7]} is not available, only hashes were checked")
-        return
     paths = [path for path in sources.hashes if not path.startswith("dashboard/")]
+    try:
+        missing = git("cat-file", "-e", f"{REVISION}^{{commit}}").returncode != 0
+    except OSError:
+        missing = True
+    if missing:
+        print(f"Warning: commit {REVISION[:7]} is not available, for example in a shallow clone. "
+              f"Skipped: comparing the {len(paths)} research sources with {REVISION[:7]}. "
+              "Their SHA-256 hashes and the data checks still ran.", file=sys.stderr)
+        return False
     changed = git("diff", "--name-only", REVISION, "--", *paths).stdout.decode().split()
     require(not changed, f"Sources differ from {REVISION[:7]}: {changed[:3]}")
+    return True
 
 
-def build(root=ROOT):
+def build(root=ROOT, report=None):
+    """Return the encoded files. When given, report records whether REVISION was compared."""
     sources = Sources(root)
     corpus = sources.json(CORPUS)
     index = corpus_index(corpus)
@@ -123,7 +135,9 @@ def build(root=ROOT):
     files |= explore
     runs, status = provenance(sources)
     anchors.check(files)
-    check_revision(sources)
+    checked = check_revision(sources)
+    if report is not None:
+        report["revision_checked"] = checked
     encoded = {path: encode(value) for path, value in sorted(files.items())}
     manifest = {
         "schema": "manifest@1", "schemaVersion": 1, "repository": REPOSITORY,
@@ -176,19 +190,23 @@ def main():
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--check", action="store_true", help="compare with the committed JSON")
     arguments = parser.parse_args()
+    report = {}
     try:
-        encoded = build()
+        encoded = build(report=report)
     except DataError as error:
         sys.exit(f"Data check failed: {error}")
     total = sum(map(len, encoded.values()))
+    skipped = "" if report["revision_checked"] else f"; the comparison with {REVISION[:7]} was skipped"
     if arguments.check:
         problems = compare(encoded, PUBLIC)
         if problems:
             sys.exit("Committed dashboard data is not current:\n  " + "\n  ".join(problems))
-        print(f"Checked {len(encoded)} files ({total / 1e6:.1f} MB), identical to the committed data")
+        print(f"Checked {len(encoded)} files ({total / 1e6:.1f} MB), "
+              f"identical to the committed data{skipped}")
     else:
         replace(encoded, PUBLIC)
-        print(f"Wrote {len(encoded)} files ({total / 1e6:.1f} MB) to {PUBLIC.relative_to(ROOT)}")
+        print(f"Wrote {len(encoded)} files ({total / 1e6:.1f} MB) "
+              f"to {PUBLIC.relative_to(ROOT)}{skipped}")
 
 
 if __name__ == "__main__":
