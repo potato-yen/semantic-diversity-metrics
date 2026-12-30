@@ -29,7 +29,7 @@ PUBLIC = ROOT / "dashboard/public/data"
 CORPUS = "dashboard/source/clinc150-corpus.json"
 REPOSITORY = "https://github.com/potato-yen/semantic-diversity-metrics"
 # Research commit the site describes. Update it together with the sources, never to HEAD.
-REVISION = "2b050bca2a5ab8997f88e9beac2855334ffc19c1"
+REVISION = "75f2f77ca8d4cea7120c054141dd12a97aa3caec"
 
 # Verification state of each scored package. A record is pinned by hash, so an updated record
 # stops the build until a person has read it and changed the status here.
