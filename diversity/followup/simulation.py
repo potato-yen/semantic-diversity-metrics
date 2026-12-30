@@ -19,7 +19,7 @@ from ..extension_models import peak_rss
 from ..metrics import cosine_gram
 from ..settings import EIGENVALUE_ATOL, GRAM_ATOL, PAIR_ATOL, PAIR_RTOL
 from ..vectors import digest
-from . import course, explore, frozen
+from . import core, explore, frozen
 from .encode import CORPUS_SHA256, git, input_sha256, load_corpus, write_checksums
 
 OUTPUT = Path("outputs/followup")
@@ -488,7 +488,7 @@ def check_replay(actual, expected):
 
 def check_frozen_scores(pairs):
     """The pairwise and Vendi scores must match the published C results."""
-    reference = read_table(course.FROZEN / "paired_differences.csv")
+    reference = read_table(core.FROZEN / "paired_differences.csv")
     for metric in ("pairwise", "vendi"):
         merged = pairs.merge(reference[reference["metric"] == metric], how="left",
                              on=["sample_size", "subset_id", "representation"], validate="one_to_one")
@@ -512,7 +512,7 @@ def prepare(ledgers, rows):
 
 
 def start_run():
-    record = course.start_run("simulation")
+    record = core.start_run("simulation")
     for name in ("explore", "frozen"):
         git("ls-files", "--error-unmatch", f"diversity/followup/{name}.py")
     return {**record, "seed": SEEDS,
@@ -525,8 +525,8 @@ def run():
     if existing:
         raise FileExistsError(f"{', '.join(existing)} already exist and will not be overwritten")
     started = perf_counter()
-    ledgers = course.load_frozen()
-    inputs = {**input_sha256(), **course.frozen_inputs()}
+    ledgers = core.load_frozen()
+    inputs = {**input_sha256(), **core.frozen_inputs()}
     rows, matrices, hashes = frozen.load()
     lists = prepare(ledgers, rows)
     seconds = {"load_and_validate": perf_counter() - started}
@@ -565,7 +565,7 @@ def run():
                 "peak_rss_bytes": peak_rss()})
             write_checksums(staging)
             report(name, tables)
-        course.load_frozen()  # The frozen package must be unchanged after the run.
+        core.load_frozen()  # The frozen package must be unchanged after the run.
         for name in PACKAGES:
             (Path(directory) / name).rename(OUTPUT / name)
     print(f"Saved {', '.join(PACKAGES)} to {OUTPUT}")
@@ -579,7 +579,7 @@ def report(name, tables):
 
 def load_package(name):
     directory = OUTPUT / name
-    course.check_directory(directory, package_files(name))
+    core.check_directory(directory, package_files(name))
     raw = {item: read_table(directory / f"{item}.csv") for item in PACKAGES[name]["raw"]}
     for item, table in raw.items():
         if len(table) != ROWS[item] or table.duplicated(KEYS[item]).any() or table.isna().any(axis=None):
@@ -595,9 +595,9 @@ def check_lists(name, lists):
 
 def verify():
     """Rebuild lists, replacements, and derived tables from committed files, without vectors."""
-    ledgers = course.load_frozen()
+    ledgers = core.load_frozen()
     lists = prepare(ledgers, load_corpus())
-    inputs = {**course.frozen_inputs(), "clean_corpus_jsonl": CORPUS_SHA256}
+    inputs = {**core.frozen_inputs(), "clean_corpus_jsonl": CORPUS_SHA256}
     hashes = frozen.published()[0]
     replay = pd.DataFrame(
         [record for base in lists["bases"] for stream in (7, 23)
@@ -630,10 +630,10 @@ def verify():
 
 def verify_tfidf():
     """Refit TF-IDF from the raw CLINC150 files and recompute its share of every raw table."""
-    ledgers, rows = course.load_frozen(), load_corpus()
+    ledgers, rows = core.load_frozen(), load_corpus()
     lists = prepare(ledgers, rows)
     raw, replay = compute(ledgers, lists["bases"], lists["selections"],
-                          {row["id"]: i for i, row in enumerate(rows)}, {"tfidf": course.fit_tfidf(rows)})
+                          {row["id"]: i for i, row in enumerate(rows)}, {"tfidf": core.fit_tfidf(rows)})
     check_frozen_scores(raw["pairs"])
     print("TF-IDF pairwise and Vendi scores match the frozen C results")
     for name, package in PACKAGES.items():

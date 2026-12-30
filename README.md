@@ -63,7 +63,7 @@ I replace 10%, 30%, or 50% of the sentences with copies of other sentences from 
 
 <sub>Column C reports what was observed in experiment C, where each source sentence is copied at most once within its intent. It is not a guarantee for other data or other ways of adding duplicates.</sub>
 
-No single metric can tell you how diverse a dataset is. Decide which kind of diversity you care about before choosing one. [Full results](docs/followup/course.md)
+No single metric can tell you how diverse a dataset is. Decide which kind of diversity you care about before choosing one. [Full results](docs/followup/core.md)
 
 ## Follow-up: why does the score go the wrong way?
 
@@ -105,10 +105,10 @@ uv sync --locked
 source .venv/bin/activate
 
 # Rebuild the statistics for A, B, and C from the published scores
-python -m diversity.followup.course --verify
+python -m diversity.followup.core --verify
 
 # Download CLINC150 and recompute 2,340 TF-IDF scores from the raw text
-python -m diversity.followup.course --tfidf-only
+python -m diversity.followup.core --tfidf-only
 ```
 
 The first command should end with `Verified 11700 scores and 12 tables from 780 subsets`.

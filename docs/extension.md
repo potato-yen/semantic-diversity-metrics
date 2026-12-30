@@ -1,6 +1,6 @@
 # CLINC150 補充實驗 · 跨模型穩健性與樣本規模
 
-> 本頁保留 [v1-fp16](https://github.com/potato-yen/semantic-diversity-metrics/tree/v1-fp16) 的歷史紀錄。主要結果請見 [FP32 重算](followup/course.md)。
+> 本頁保留 [v1-fp16](https://github.com/potato-yen/semantic-diversity-metrics/tree/v1-fp16) 的歷史紀錄。主要結果請見 [FP32 重算](followup/core.md)。
 
 本研究在[原始正式實驗](formal.md)完成後，依 Su 等人對嵌入式多樣性衡量的比較，追加跨文字表示及樣本規模的描述性實驗。原始研究的設定見[企劃書](proposal.md)。[Su et al.（EMNLP 2026）](https://aclanthology.org/2026.emnlp-main.489/)
 

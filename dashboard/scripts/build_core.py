@@ -1,11 +1,11 @@
-"""Course experiments A, B and C from the frozen subset lists and the FP32 scores."""
+"""Core experiments A, B and C from the frozen subset lists and the FP32 scores."""
 
 from collections import Counter
 
 from shared import *
 from sources import direction, keyed, require, require_close
 
-COURSE = "outputs/followup/course/"
+CORE = "outputs/followup/core/"
 SAMPLES = "outputs/extension-4b/samples.jsonl"
 SIZES, REPEATS = (300, 600), range(1, 31)
 LEVELS = {"A": (10, 30, 50, 100, 150), "B": (1, 2, 5, 10), "C": (0, 10, 30, 50)}
@@ -76,18 +76,18 @@ def rank_correlation(levels, means):
 
 def read_scores(sources, records):
     expected = {(str(size), subset, name, metric) for size, subset in records
-                for name in REPRESENTATIONS for metric in COURSE_METRICS}
-    rows = keyed(sources.csv(COURSE + "scores.csv", (
+                for name in REPRESENTATIONS for metric in CORE_METRICS}
+    rows = keyed(sources.csv(CORE + "scores.csv", (
         "sample_size", "subset_id", "experiment", "level", "repeat", "baseline_id",
         "representation", "metric", "score")),
-        ("sample_size", "subset_id", "representation", "metric"), "course scores", expected)
-    require(len(rows) == 11_700, "Expected 11,700 course scores")
+        ("sample_size", "subset_id", "representation", "metric"), "core scores", expected)
+    require(len(rows) == 11_700, "Expected 11,700 core scores")
     for (size, subset, _, _), row in rows.items():
         record = records[int(size), subset]
         require((row["experiment"], row["level"], row["repeat"], row["baseline_id"]) == (
             record["experiment"], str(record["level"]), str(record["repeat"]),
             record["baseline_id"] or ""), f"Score row {subset} disagrees with its list")
-    return {name: number(row["score"], "course scores") for name, row in rows.items()}
+    return {name: number(row["score"], "core scores") for name, row in rows.items()}
 
 
 def build(sources, corpus):
@@ -100,7 +100,7 @@ def build(sources, corpus):
     scores = read_scores(sources, records)
 
     def score(size, subset):
-        return [[scores[str(size), subset, name, metric] for metric in COURSE_METRICS]
+        return [[scores[str(size), subset, name, metric] for metric in CORE_METRICS]
                 for name in REPRESENTATIONS]
 
     subsets, bases, pairs, base_ids = [], [], [], {size: [] for size in SIZES}
@@ -134,32 +134,32 @@ def build(sources, corpus):
             "scores": values,
             "delta": [[after - before for after, before in zip(*rows, strict=True)]
                       for rows in zip(values, bases[i]["scores"], strict=True)],
-            "direction": [[paired[str(size), subset, name, metric] for metric in COURSE_METRICS]
+            "direction": [[paired[str(size), subset, name, metric] for metric in CORE_METRICS]
                           for name in REPRESENTATIONS]})
 
     totals = {metric: Counter(pair["direction"][r][m] for pair in pairs
                               for r in range(len(REPRESENTATIONS)))
-              for m, metric in enumerate(COURSE_METRICS)}
-    axes = {"representations": REPRESENTATIONS, "metrics": COURSE_METRICS}
+              for m, metric in enumerate(CORE_METRICS)}
+    axes = {"representations": REPRESENTATIONS, "metrics": CORE_METRICS}
     return {
-        "course/ab.json": {"schema": "course-ab@1", **axes, "subsets": subsets,
+        "core/ab.json": {"schema": "core-ab@1", **axes, "subsets": subsets,
                            **level_tables(sources, scores)},
-        "course/c.json": {"schema": "course-c@1", **axes, "bases": bases, "pairs": pairs,
+        "core/c.json": {"schema": "core-c@1", **axes, "bases": bases, "pairs": pairs,
                           "totals": {metric: {name: count[name] for name in DIRECTIONS}
                                      for metric, count in totals.items()},
                           "summary": pair_summary(sources, pairs)},
-        **{f"course/c-ids-{size}.json": {"schema": "clinc-ids@1", "offsets": ID_OFFSETS,
+        **{f"core/c-ids-{size}.json": {"schema": "clinc-ids@1", "offsets": ID_OFFSETS,
                                          "ids": base_ids[size]} for size in SIZES},
     }
 
 
 def check_paired_table(sources, scores):
     """The research file stores clean minus contaminated. Check it and return directions."""
-    rows = keyed(sources.csv(COURSE + "paired_differences.csv", (
+    rows = keyed(sources.csv(CORE + "paired_differences.csv", (
         "sample_size", "subset_id", "experiment", "level", "repeat", "baseline_id",
         "representation", "metric", "score", "baseline_score", "delta", "direction")),
-        ("sample_size", "subset_id", "representation", "metric"), "course pairs")
-    require(len(rows) == 2_700, "Expected 2,700 course pairs")
+        ("sample_size", "subset_id", "representation", "metric"), "core pairs")
+    require(len(rows) == 2_700, "Expected 2,700 core pairs")
     result = {}
     for name, row in rows.items():
         size, subset, representation, metric = name
@@ -183,23 +183,23 @@ def level_tables(sources, scores):
     keys = ("sample_size", "experiment", "representation", "metric")
     base = {"n": (INT, "sample_size"), "experiment": TEXT, "representation": TEXT, "metric": TEXT}
 
-    summary = sources.csv(COURSE + "summary.csv", (*keys, "level", "count", "mean", "std"))
+    summary = sources.csv(CORE + "summary.csv", (*keys, "level", "count", "mean", "std"))
     means = {}
-    for name, row in keyed(summary, (*keys, "level"), "course summary", values).items():
+    for name, row in keyed(summary, (*keys, "level"), "core summary", values).items():
         group = values[name]
         require(len(group) == 30 == integer(row["count"], "summary"), f"Count of {name}")
         require_close(fmean(group), number(row["mean"], "summary"), f"Mean of {name}")
         require_close(stdev(group), number(row["std"], "summary"), f"SD of {name}")
         means[name] = fmean(group)
 
-    spearman = sources.csv(COURSE + "spearman.csv", (*keys, "spearman_rho", "reason"))
+    spearman = sources.csv(CORE + "spearman.csv", (*keys, "spearman_rho", "reason"))
     designs = {name[:4] for name in values}
-    for name, row in keyed(spearman, keys, "course spearman", designs).items():
+    for name, row in keyed(spearman, keys, "core spearman", designs).items():
         levels = LEVELS[name[1]]
         rho = rank_correlation(levels, [means[(*name, str(level))] for level in levels])
         require_close(rho, number(row["spearman_rho"], "spearman"), f"Spearman of {name}")
 
-    cliffs = sources.csv(COURSE + "cliffs_delta.csv",
+    cliffs = sources.csv(CORE + "cliffs_delta.csv",
                          (*keys, "lower_level", "higher_level", "cliffs_delta"))
     steps = {(*name, str(a), str(b)) for name in designs if name[1] in "AB"
              for a, b in zip(LEVELS[name[1]], LEVELS[name[1]][1:])}
@@ -224,13 +224,13 @@ def pair_summary(sources, pairs):
     groups = {}
     for pair in pairs:
         for r, name in enumerate(REPRESENTATIONS):
-            for m, metric in enumerate(COURSE_METRICS):
+            for m, metric in enumerate(CORE_METRICS):
                 groups.setdefault((str(pair["n"]), name, metric, str(pair["percent"])), []).append(
                     (pair["delta"][r][m], pair["direction"][r][m]))
     keys = ("sample_size", "representation", "metric", "level")
-    rows = keyed(sources.csv(COURSE + "paired_summary.csv", (
+    rows = keyed(sources.csv(CORE + "paired_summary.csv", (
         *keys, "count", "mean_delta", "std_delta", "decreased", "tied", "increased")),
-        keys, "course paired summary", groups)
+        keys, "core paired summary", groups)
     result = []
     for name, row in rows.items():
         group = groups[name]

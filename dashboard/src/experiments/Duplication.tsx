@@ -9,10 +9,10 @@ import { DeltaStrip, DirectionBar, RateTable } from "../components/plots";
 import { ReplacementMap } from "../components/ReplacementMap";
 import { DrawNote, RunnerControls } from "../components/RunnerControls";
 import { Legend } from "../components/chart";
-import { COURSE_METRICS, PERCENTS, REPRESENTATIONS, type Corpus, type CourseC, type CourseMetric, type CoursePair, type Direction, type Percent, type Representation } from "../data/contracts";
+import { CORE_METRICS, PERCENTS, REPRESENTATIONS, type Corpus, type CoreC, type CoreMetric, type CorePair, type Direction, type Percent, type Representation } from "../data/contracts";
 import { easeInOut, useTween } from "../components/useTween";
 import { useData } from "../data/load";
-import { courseMetricIndex, decodeId, repIndex, rows, tally } from "../data/select";
+import { coreMetricIndex, decodeId, repIndex, rows, tally } from "../data/select";
 import { ARROWS, metricName, metricShort, REPRESENTATION_NAMES } from "../i18n/labels";
 import { useT } from "../i18n/locale";
 import { cosineDistance, scoreCircle } from "../math/circle";
@@ -37,7 +37,7 @@ function ReversalDemo() {
     return rest.reduce((sum, angle) => sum + cosineDistance(angle, REVERSAL_BEFORE[index] as number), 0) / rest.length;
   };
   const direction = (a: number, b: number): Direction => (b > a ? "increase" : b < a ? "decrease" : "tie");
-  const line = (metric: CourseMetric, a: number, b: number) => {
+  const line = (metric: CoreMetric, a: number, b: number) => {
     const found = direction(a, b);
     return (
       <div key={metric}>
@@ -90,12 +90,12 @@ function ReversalDemo() {
 type SizeOption = "all" | 300 | 600;
 type RatioOption = "all" | Percent;
 
-function Sampler({ data, corpus }: { data: CourseC; corpus: Corpus }) {
+function Sampler({ data, corpus }: { data: CoreC; corpus: Corpus }) {
   const t = useT();
   const [n, setN] = useState<SizeOption>(300);
   const [ratio, setRatio] = useState<RatioOption>(30);
   const [representation, setRepresentation] = useState<Representation>("qwen4b");
-  const [metric, setMetric] = useState<CourseMetric>("pairwise");
+  const [metric, setMetric] = useState<CoreMetric>("pairwise");
   const pairs = useMemo(() => data.pairs.filter((p) => (n === "all" || p.n === n) && (ratio === "all" || p.percent === ratio)), [data, n, ratio]);
   const ids = useMemo(() => pairs.map((p) => p.id), [pairs]);
   const byId = useMemo(() => new Map(data.pairs.map((p) => [p.id, p])), [data]);
@@ -103,22 +103,22 @@ function Sampler({ data, corpus }: { data: CourseC; corpus: Corpus }) {
   const runner = useRunner(`C/n${n}/r${ratio}`, ids);
   const current = runner.state.selected ? byId.get(runner.state.selected) : undefined;
   const base = current ? data.bases[current.base] : undefined;
-  const lists = useData(current ? `course/c-ids-${current.n}.json` as const : null);
+  const lists = useData(current ? `core/c-ids-${current.n}.json` as const : null);
   const names: [string, string] = [t("clean", "乾淨"), t("contaminated", "污染")];
   const r = repIndex(representation);
-  const record = (pair: CoursePair, m: number) => ({
+  const record = (pair: CorePair, m: number) => ({
     reference: data.bases[pair.base]?.scores[r]?.[m] as number, compared: pair.scores[r]?.[m] as number,
     delta: pair.delta[r]?.[m] as number, direction: pair.direction[r]?.[m] as Direction,
   });
-  const revealed = runner.state.revealed.map((id) => byId.get(id) as CoursePair);
-  const m = courseMetricIndex(metric);
+  const revealed = runner.state.revealed.map((id) => byId.get(id) as CorePair);
+  const m = coreMetricIndex(metric);
   const idAt = useMemo(() => {
     if (lists.status !== "ready" || !base) return undefined;
     const list = lists.data.ids[base.repeat - 1];
     return (position: number) => decodeId(list?.[position] as number, lists.data.offsets);
   }, [lists, base]);
-  const waiting = data.bases[(pairs[0] as CoursePair).base] as CourseC["bases"][number];
-  const describe = (id: string) => { const p = byId.get(id) as CoursePair; return `${id.split("/")[1]} · n=${p.n} · ${p.percent}%`; };
+  const waiting = data.bases[(pairs[0] as CorePair).base] as CoreC["bases"][number];
+  const describe = (id: string) => { const p = byId.get(id) as CorePair; return `${id.split("/")[1]} · n=${p.n} · ${p.percent}%`; };
   const domainPoints = useMemo(() => pairs.map((p) => p.delta[r]?.[m] as number), [pairs, r, m]);
 
   return (
@@ -134,7 +134,7 @@ function Sampler({ data, corpus }: { data: CourseC; corpus: Corpus }) {
         : <ReplacementMap corpus={corpus} intents={waiting.intents} perIntent={waiting.perIntent} replacements={[]}
             title={t("A clean base before any pair is drawn", "尚未抽出配對時的乾淨基底")} />}>
         <RunnerControls runner={runner} unit={["pairs", "組配對"]} describe={describe} />
-        {current && <PairReadout names={names} rows={COURSE_METRICS.map((name, i) => ({ label: metricName(t, name), ...record(current, i) }))} />}
+        {current && <PairReadout names={names} rows={CORE_METRICS.map((name, i) => ({ label: metricName(t, name), ...record(current, i) }))} />}
         <Note>{current ? "" : t("Draw a pair to see which sentences were removed and which were copied in their place. ", "抽出一組配對，看哪些句子被移除、又由哪些句子的複本取代。")}
           {t("Each mark is a position in the stored sentence list, grouped by intent. Position is not an embedding coordinate.", "每個標記是句子清單中的一個位置，依意圖分列。位置不是向量座標。")}</Note>
       </Block>
@@ -142,9 +142,9 @@ function Sampler({ data, corpus }: { data: CourseC; corpus: Corpus }) {
         figure={<DeltaStrip label={t(`Paired differences in ${metricName(t, metric)}`, `${metricName(t, metric)}的配對差值`)} format={delta} title={t("contaminated − clean", "污染 − 乾淨")}
           domainPoints={domainPoints} selected={runner.state.selected} onSelect={runner.select}
           points={revealed.map((pair) => { const row = record(pair, m); return { id: pair.id, delta: row.delta, direction: row.direction, tip: pairTip(t, describe(pair.id), names, row) }; })} />}>
-        <Segmented label={t("Metric", "指標")} value={metric} onChange={setMetric} options={COURSE_METRICS.map((value) => ({ value, label: metricShort(t, value) }))} />
+        <Segmented label={t("Metric", "指標")} value={metric} onChange={setMetric} options={CORE_METRICS.map((value) => ({ value, label: metricShort(t, value) }))} />
         <div className="tallies" data-testid="tally">
-          {COURSE_METRICS.map((name, i) => {
+          {CORE_METRICS.map((name, i) => {
             const found = tally(revealed.map((pair) => record(pair, i).direction));
             return <div key={name}><h4>{metricName(t, name)}</h4><DirectionBar {...found} note={t("reversed", "反轉")} /></div>;
           })}
@@ -155,15 +155,15 @@ function Sampler({ data, corpus }: { data: CourseC; corpus: Corpus }) {
   );
 }
 
-function Results({ data }: { data: CourseC }) {
+function Results({ data }: { data: CoreC }) {
   const t = useT();
-  const [metric, setMetric] = useState<CourseMetric>("pairwise");
+  const [metric, setMetric] = useState<CoreMetric>("pairwise");
   const [representation, setRepresentation] = useState<Representation>("qwen4b");
   const summary = rows(data.summary).filter((row) => row.metric === metric);
   const cells = [300, 600].flatMap((n) => PERCENTS.map((percent) => ({ n, percent })));
-  const r = repIndex(representation), m = courseMetricIndex(metric);
+  const r = repIndex(representation), m = coreMetricIndex(metric);
   const names: [string, string] = [t("clean", "乾淨"), t("contaminated", "污染")];
-  const totals = COURSE_METRICS.map((name) => ({ name, ...data.totals[name] }));
+  const totals = CORE_METRICS.map((name) => ({ name, ...data.totals[name] }));
   const strip = data.pairs.map((pair) => ({
     id: pair.id, reference: data.bases[pair.base]?.scores[r]?.[m] as number, compared: pair.scores[r]?.[m] as number, delta: pair.delta[r]?.[m] as number, direction: pair.direction[r]?.[m] as Direction,
   }));
@@ -177,7 +177,7 @@ function Results({ data }: { data: CourseC }) {
             label: REPRESENTATION_NAMES[name],
             cells: cells.map((cell) => { const row = summary.find((s) => s.representation === name && s.n === cell.n && s.percent === cell.percent); if (!row) throw new Error("Missing summary cell"); return { rate: row.increase / row.count, text: pct(row.increase / row.count, 0), detail: `${row.increase}/${row.count}` }; }),
           }))} />}>
-        <Segmented label={t("Metric", "指標")} value={metric} onChange={setMetric} options={COURSE_METRICS.map((value) => ({ value, label: metricShort(t, value) }))} />
+        <Segmented label={t("Metric", "指標")} value={metric} onChange={setMetric} options={CORE_METRICS.map((value) => ({ value, label: metricShort(t, value) }))} />
         <div className="tallies" data-testid="totals">
           {totals.map((row) => <div key={row.name}><h4>{metricName(t, row.name)}</h4><DirectionBar {...row} note={t("of 900", "，共 900 組")} /></div>)}
         </div>
@@ -205,11 +205,11 @@ function Results({ data }: { data: CourseC }) {
 
 export default function Duplication() {
   const t = useT();
-  const data = useData("course/c.json");
+  const data = useData("core/c.json");
   const corpus = useData("corpus/clinc150.json");
   return (
     <div className="page">
-      <PageHead kicker={t("Course study, Experiment C", "課程研究 · 實驗 C")} title={t("Copies remove diversity. Some scores rise.", "複本減少多樣性，有些分數卻上升")}
+      <PageHead kicker={t("Core experiments, Experiment C", "核心實驗 · 實驗 C")} title={t("Copies remove diversity. Some scores rise.", "複本減少多樣性，有些分數卻上升")}
         apparatus={t("Six synthetic vectors", "六個人工向量")} jumps={[{ id: "draw", label: t("Draw real pairs", "抽取真實配對") }, { id: "results", label: t("Full results", "完整結果") }, { id: "why", label: t("Why it happens", "為什麼會這樣") }]}>
         <p>{t("Replace a sentence with a copy of another and the set holds one distinct sentence fewer. A diversity score should drop. Start with six vectors where it does not.", "把一句換成另一句的複本，集合就少了一句相異的句子，多樣性分數應該下降。先看六個向量，它在這裡沒有下降。")}</p>
       </PageHead>
@@ -224,7 +224,7 @@ export default function Duplication() {
           <Section id="results" title={t("Full results", "完整結果")} intro={
             <p>{t(`Mean pairwise distance rose in ${c.totals.pairwise.increase} of 900 pairs, Vendi Score (q = 1) in ${c.totals.vendi.increase}, and nearest neighbor distance in ${c.totals.nearest_neighbor.increase}.`,
               `900 組配對中，平均成對距離上升 ${c.totals.pairwise.increase} 組，Vendi Score（q = 1）上升 ${c.totals.vendi.increase} 組，平均最近鄰距離上升 ${c.totals.nearest_neighbor.increase} 組。`)}</p>}>
-            <CheckStatus experiment="course" />
+            <CheckStatus experiment="core" />
             <Results data={c} />
           </Section>
           <Section id="why" title={t("Why it happens", "為什麼會這樣")}>
@@ -237,7 +237,7 @@ export default function Duplication() {
                 "兩份複本的最近鄰距離都是零，因此這些配對的平均最近鄰距離全部下降。這只涵蓋均勻分散的完全重複，不代表任何冗餘都能偵測。")}</p>
               <p><Link to="/robustness">{t("Does it survive new samples?", "換一批抽樣還在嗎？")}</Link> · <Link to="/formula">{t("What does the formula say?", "公式怎麼說？")}</Link></p>
             </div>
-            <Sources items={[["outputs/followup/course/paired_differences.csv", t("Paired differences", "配對差值")], ["outputs/extension-4b/samples.jsonl", t("Subsets and replacements", "子集與替換清單")], ["docs/followup/course.md", t("Course report", "課程報告")]]} />
+            <Sources items={[["outputs/followup/core/paired_differences.csv", t("Paired differences", "配對差值")], ["outputs/extension-4b/samples.jsonl", t("Subsets and replacements", "子集與替換清單")], ["docs/followup/core.md", t("Core experiments report", "核心實驗報告")]]} />
           </Section>
         </>
       )}</Load>

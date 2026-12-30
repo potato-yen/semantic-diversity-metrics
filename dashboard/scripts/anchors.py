@@ -26,13 +26,13 @@ def equal(value, expected, label):
 
 
 def check(files):
-    course = files["course/c.json"]
-    equal({m: [c["increase"], c["tie"], c["decrease"]] for m, c in course["totals"].items()},
+    core = files["core/c.json"]
+    equal({m: [c["increase"], c["tie"], c["decrease"]] for m, c in core["totals"].items()},
           {"pairwise": [325, 0, 575], "nearest_neighbor": [0, 0, 900], "vendi": [4, 0, 896]},
-          "course C directions")
-    ab = files["course/ab.json"]
+          "core C directions")
+    ab = files["core/ab.json"]
     rho = [r["rho"] for r in records(ab["spearman"]) if r["experiment"] == "A"]
-    require(len(rho) == 30 and min(rho) > 0.999, "Anchor course A: every rho is 1")
+    require(len(rho) == 30 and min(rho) > 0.999, "Anchor core A: every rho is 1")
 
     pooled = files["step1/stats.json"]["p1Pooled"]
     for name, rises in zip(("tfidf", "minilm", "bge", "qwen", "qwen4b"), (100, 224, 270, 269, 277)):

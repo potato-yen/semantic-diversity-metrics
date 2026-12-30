@@ -21,7 +21,7 @@ plt.rcParams.update({"font.family": ["Arial", "Liberation Sans", "DejaVu Sans"],
 
 def trend(folder, experiment, name, xlabel):
     """Mean score at n=600 relative to the lowest level, one line per representation."""
-    summary = pd.read_csv("outputs/followup/course/summary.csv")
+    summary = pd.read_csv("outputs/followup/core/summary.csv")
     rows = summary[(summary.experiment == experiment) & (summary.sample_size == 600)]
     figure, axes = plt.subplots(1, 3, figsize=(10, 3.9), sharey=True)
     for axis, (metric, title) in zip(axes, METRICS, strict=True):
@@ -49,7 +49,7 @@ def trend(folder, experiment, name, xlabel):
 
 def reversals(folder):
     """One dot per clean-duplicated pair, blue where the score rose."""
-    pairs = pd.read_csv("outputs/followup/course/paired_differences.csv")
+    pairs = pd.read_csv("outputs/followup/core/paired_differences.csv")
     figure, axes = plt.subplots(1, 3, figsize=(10, 4.3))
     for axis, (metric, title) in zip(axes, METRICS, strict=True):
         direction = pairs.loc[pairs.metric == metric, "direction"]

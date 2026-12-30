@@ -139,11 +139,11 @@ test("stops the vector field when reduced motion is requested", async ({ page })
 });
 
 test("reports a missing data file instead of showing numbers", async ({ page, quiet }) => {
-  await page.route("**/data/course/c.json", (route) => route.fulfill({ status: 500, body: "" }));
+  await page.route("**/data/core/c.json", (route) => route.fulfill({ status: 500, body: "" }));
   await open(page, "duplication");
-  await expect(page.getByRole("alert")).toContainText("course/c.json: HTTP 500");
+  await expect(page.getByRole("alert")).toContainText("core/c.json: HTTP 500");
   await expect(page.getByTestId("totals")).toHaveCount(0);
-  await page.unroute("**/data/course/c.json");
+  await page.unroute("**/data/core/c.json");
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByTestId("totals")).toContainText("325");
   quiet.splice(0, quiet.length, ...quiet.filter((text) => !text.includes("500")));

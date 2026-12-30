@@ -5,8 +5,8 @@ from statistics import NormalDist, fmean, median, stdev
 from sources import DataError, boolean, integer, nullable, number, require, require_close
 
 REPRESENTATIONS = ("tfidf", "minilm", "bge", "qwen", "qwen4b")
-COURSE_METRICS = ("pairwise", "nearest_neighbor", "vendi")
-METRICS = (*COURSE_METRICS, "q2", "qinf")
+CORE_METRICS = ("pairwise", "nearest_neighbor", "vendi")
+METRICS = (*CORE_METRICS, "q2", "qinf")
 PERCENTS = (10, 30, 50)
 DIRECTIONS = ("decrease", "tie", "increase")
 # Leave-one-family-out sets. Both Qwen models leave together.

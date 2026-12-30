@@ -1,12 +1,12 @@
 /** Types of the JSON written by scripts/generate_data.py. Rates are 0-1, names ending in Pp are percentage points. */
 export const REPRESENTATIONS = ["tfidf", "minilm", "bge", "qwen", "qwen4b"] as const;
-export const COURSE_METRICS = ["pairwise", "nearest_neighbor", "vendi"] as const;
-export const METRICS = [...COURSE_METRICS, "q2", "qinf"] as const;
+export const CORE_METRICS = ["pairwise", "nearest_neighbor", "vendi"] as const;
+export const METRICS = [...CORE_METRICS, "q2", "qinf"] as const;
 export const PERCENTS = [10, 30, 50] as const;
 export const ARRANGEMENTS = ["uniform", "3", "1"] as const;
 
 export type Representation = (typeof REPRESENTATIONS)[number];
-export type CourseMetric = (typeof COURSE_METRICS)[number];
+export type CoreMetric = (typeof CORE_METRICS)[number];
 export type Metric = (typeof METRICS)[number];
 export type Percent = (typeof PERCENTS)[number];
 export type Arrangement = (typeof ARRANGEMENTS)[number];
@@ -49,28 +49,28 @@ export interface LevelSubset {
   id: string; experiment: "A" | "B"; level: number; n: number; repeat: number; seed: number;
   perIntent: number; intents: number[]; scores: number[][];
 }
-interface CourseKey { n: number; experiment: "A" | "B"; representation: Representation; metric: CourseMetric }
-export interface LevelSummary extends CourseKey { level: number; count: number; mean: number; sd: number }
-export interface CourseAB {
+interface CoreKey { n: number; experiment: "A" | "B"; representation: Representation; metric: CoreMetric }
+export interface LevelSummary extends CoreKey { level: number; count: number; mean: number; sd: number }
+export interface CoreAB {
   schema: string; subsets: LevelSubset[]; summary: Table<LevelSummary>;
-  spearman: Table<CourseKey & { rho: number | null; reason: string | null }>;
-  cliffs: Table<CourseKey & { lower: number; higher: number; delta: number }>;
+  spearman: Table<CoreKey & { rho: number | null; reason: string | null }>;
+  cliffs: Table<CoreKey & { lower: number; higher: number; delta: number }>;
 }
-export interface CourseBase {
+export interface CoreBase {
   id: string; n: number; repeat: number; seed: number; perIntent: number; intents: number[]; scores: number[][];
 }
-export interface CoursePair {
+export interface CorePair {
   id: string; base: number; n: number; percent: Percent; seed: number;
   /** [removed position, source position], both zero-based in the clean list. */
   replacements: [number, number][];
   /** [representation][metric]. delta is contaminated minus clean. */
   scores: number[][]; delta: number[][]; direction: Direction[][];
 }
-export interface CourseC {
-  schema: string; bases: CourseBase[]; pairs: CoursePair[];
-  totals: Record<CourseMetric, Record<Direction, number>>;
+export interface CoreC {
+  schema: string; bases: CoreBase[]; pairs: CorePair[];
+  totals: Record<CoreMetric, Record<Direction, number>>;
   summary: Table<{
-    n: number; representation: Representation; metric: CourseMetric; percent: Percent; count: number;
+    n: number; representation: Representation; metric: CoreMetric; percent: Percent; count: number;
     meanDelta: number; sdDelta: number; decrease: number; tie: number; increase: number;
   }>;
 }
@@ -203,8 +203,8 @@ export interface Explore {
 export interface Files {
   "manifest.json": Manifest;
   "corpus/clinc150.json": Corpus;
-  "course/ab.json": CourseAB;
-  "course/c.json": CourseC;
+  "core/ab.json": CoreAB;
+  "core/c.json": CoreC;
   "step1/stats.json": Step1Stats;
   "step2/bases.json": Step2Bases;
   "step2/predictions.json": Step2Predictions;
@@ -216,7 +216,7 @@ export interface Files {
   "step3/exp3a.json": Exp3a;
   "step3/exp3b.json": Exp3b;
   "explore.json": Explore;
-  [ids: `course/c-ids-${number}.json`]: IdLists;
+  [ids: `core/c-ids-${number}.json`]: IdLists;
   [samples: `step1/samples-${number}.json`]: Step1Samples;
   [scores: `step1/scores-${string}.json`]: Step1Scores;
   "step3/exp2-clinc150.json": Exp2;
@@ -224,8 +224,8 @@ export interface Files {
 }
 
 export const SCHEMAS: [RegExp, string][] = [
-  [/^manifest/, "manifest@1"], [/^corpus/, "corpus@1"], [/^course\/ab/, "course-ab@1"],
-  [/^course\/c-ids/, "clinc-ids@1"], [/^course\/c\./, "course-c@1"],
+  [/^manifest/, "manifest@1"], [/^corpus/, "corpus@1"], [/^core\/ab/, "core-ab@1"],
+  [/^core\/c-ids/, "clinc-ids@1"], [/^core\/c\./, "core-c@1"],
   [/^step1\/stats/, "step1-stats@1"], [/^step1\/samples/, "step1-samples@1"],
   [/^step1\/scores/, "step1-scores@1"], [/^step2\/bases/, "step2-bases@1"],
   [/^step2\/predictions/, "step2-predictions@1"], [/^step2\/baseline/, "step2-baseline@1"],

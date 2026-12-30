@@ -1,4 +1,4 @@
-"""Render the FP32 course figures from five committed CSVs, without vector caches."""
+"""Render the FP32 core figures from five committed CSVs, without vector caches."""
 
 import json
 from pathlib import Path
@@ -14,8 +14,8 @@ from ..extension_plots import METHODS, plot_extension, plt, save
 from ..vectors import digest, software
 from .encode import write_checksums
 
-SOURCE = Path("outputs/followup/course")
-OUTPUT = SOURCE.with_name("course-figures")
+SOURCE = Path("outputs/followup/core")
+OUTPUT = SOURCE.with_name("core-figures")
 TABLES = ("scores", "paired_differences", "paired_summary", "spearman", "cliffs_delta")
 LABELS = (*METHODS[:-1], ("qwen", "Qwen3 0.6B"), ("qwen4b", "Qwen3 4B"))
 
@@ -67,7 +67,7 @@ def main():
         plot_extension(staging, LABELS[-2][1], additional_methods=LABELS[-1:])
         plot_rises(staging)
         figures = staging / "figures"
-        record = {"git_commit": commit, "command": "python -m diversity.followup.course_figures",
+        record = {"git_commit": commit, "command": "python -m diversity.followup.core_figures",
                   "seed": None, "input_sha256": hashes, "software": software(),
                   "seconds": perf_counter() - started}
         (figures / "run.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")

@@ -23,7 +23,7 @@ from ..extension_4b import METHODS
 from ..extension_models import peak_rss
 from ..settings import GRAM_ATOL
 from ..vectors import digest
-from . import course, wos
+from . import core, wos
 from .encode import git, write_checksums
 from .explore import dense
 from .simulation import check_distances, distances, params
@@ -183,7 +183,7 @@ def simulate(bases, matrices, draws=DRAWS, batch=BATCH):
     """Count rises on the 100 calibration texts. All representations share the replacements."""
     rows = []
     for base in bases:
-        D = {name: distances(dense(matrix, course.positions(base["samples"], index)))
+        D = {name: distances(dense(matrix, core.positions(base["samples"], index)))
              for name, (matrix, index) in matrices.items()}
         for j, percent in enumerate(RATES):
             m, seed = PER_CLASS * percent // 100, REPLACEMENT_SEED + len(RATES) * base["t"] + j
@@ -235,7 +235,7 @@ def predict_sizes(bases, matrices):
         for base in bases:
             for c in SIZES:
                 samples = first_texts(base["samples"], c)
-                X = dense(matrix, course.positions(samples, index))
+                X = dense(matrix, core.positions(samples, index))
                 dw, s_plus, probabilities = calibrate(X, c, RATES)
                 if c == FULL and (dw, s_plus, probabilities) != calibrate_full(X, RATES):
                     raise ValueError("c = 10 differs from the Step 2 calibration")
@@ -297,7 +297,7 @@ def tables_from(directory, stage):
     rows = read_rows(directory / "predictions.csv")
     check_cover(rows, SIZES)
     for row in rows:
-        if not course.close(row["predicted"], reversal_probability(
+        if not core.close(row["predicted"], reversal_probability(
                 row["d_w"], row["s_plus"], SIZE, row["percent"] / 100)):
             raise ValueError(f"The prediction does not follow from d_w and s_plus: {row}")
     return exp3a_tables(rows, actual, formula, fixed)
@@ -328,13 +328,13 @@ def seeds(stage, bases):
 
 
 def run(stage):
-    record = course.start_run("step3")
+    record = core.start_run("step3")
     git("ls-files", "--error-unmatch", MODULE, TESTS)
     commits = {directory.name: require_committed(directory, files) for directory, files in INPUTS.items()}
     if stage.exists():
         raise FileExistsError(f"{stage} already exists and will not be overwritten")
     for directory, files in INPUTS.items():
-        course.check_directory(directory, files)
+        core.check_directory(directory, files)
     started, bases = perf_counter(), read_calibration()
     matrices = wos_matrices()
     ROOT.mkdir(parents=True, exist_ok=True)
@@ -343,14 +343,14 @@ def run(stage):
         staging.mkdir()
         if stage == EXP1:
             rows = simulate(bases, matrices)
-            course.write_csv(staging / "simulations.csv", rows)
+            core.write_csv(staging / "simulations.csv", rows)
             extra = {"cells_with_few_rises": few_rises(rows)}
         else:
-            course.write_csv(staging / "predictions.csv", predict_sizes(bases, matrices))
+            core.write_csv(staging / "predictions.csv", predict_sizes(bases, matrices))
             extra = {}
         tables = tables_from(staging, stage)  # Build the tables from what is published.
         for name, table in tables.items():
-            course.write_csv(staging / f"{name}.csv", table)
+            core.write_csv(staging / f"{name}.csv", table)
         write_json(staging / "run.json", {
             "stage": f"Step 3 {stage.name}", **record, "seed": seeds(stage, len(bases)),
             "seed_note": "Experiment 1 uses default_rng(510000 + 3t + j) in 100 batches. "
@@ -377,7 +377,7 @@ def verify():
         if not stage.exists():
             print(f"{stage} does not exist yet, so it was not verified")
             continue
-        course.check_directory(stage, files)
+        core.check_directory(stage, files)
         record = read_json(stage / "run.json")
         check_inputs(record, inputs(), stage)
         if (record["settings"] != read_json_text(settings(stage))
@@ -388,7 +388,7 @@ def verify():
         tables = tables_from(stage, stage)
         for name, table in tables.items():
             keys = KEYS.get(name) or (("opponent", "excluded") if stage == EXP1 else ("excluded",))
-            course.check_table(name, table, read_csv(stage / f"{name}.csv"), keys)
+            core.check_table(name, table, read_csv(stage / f"{name}.csv"), keys)
         report(stage, tables)
         print(f"Verified {stage}")
 

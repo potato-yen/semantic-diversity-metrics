@@ -25,7 +25,7 @@ import numpy as np
 from ..data import read_json, write_json
 from ..extension_models import MODEL_CACHE, atomic_json, peak_rss
 from ..vectors import TFIDF, digest
-from . import course, wos
+from . import core, wos
 from .encode import (BATCH_ROWS, BLOCK_ROWS, MODELS, block_name, check_full_precision,
                      encode_blocks, environment, git, load_encoder, model_settings,
                      require_clean_checkout, write_checksums)
@@ -236,7 +236,7 @@ def check_record(key, record, ids, texts, values, reference, samples_commit):
 
 
 def summary():
-    started = course.start_run("wos_encode")
+    started = core.start_run("wos_encode")
     samples_commit = require_committed(SAMPLES, SAMPLES_FILES)
     if ENCODING.exists():
         raise FileExistsError(f"{ENCODING} already exists and will not be overwritten")
@@ -258,7 +258,7 @@ def summary():
     with TemporaryDirectory(prefix=".encoding-", dir=ROOT) as directory:
         staging = Path(directory) / ENCODING.name
         staging.mkdir()
-        course.write_csv(staging / "summary.csv", rows)
+        core.write_csv(staging / "summary.csv", rows)
         write_json(staging / "run.json", {
             "stage": "Step 2 WOS encoding records of the four models", **started,
             "seed_note": "No random numbers are used.", "encoding_commit": commits.pop(), "runs": runs})

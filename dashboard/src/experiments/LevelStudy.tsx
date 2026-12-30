@@ -6,9 +6,9 @@ import { IntentGrid } from "../components/IntentGrid";
 import { Block, CheckStatus, DataTable, Details, Note, PageHead, Section, Sources, Values } from "../components/page";
 import { LevelPlot } from "../components/plots";
 import { extent, Legend } from "../components/chart";
-import { COURSE_METRICS, REPRESENTATIONS, type Corpus, type CourseAB, type CourseMetric, type LevelSubset, type Representation } from "../data/contracts";
+import { CORE_METRICS, REPRESENTATIONS, type Corpus, type CoreAB, type CoreMetric, type LevelSubset, type Representation } from "../data/contracts";
 import { useData } from "../data/load";
-import { courseMetricIndex, mean, one, repIndex, rows } from "../data/select";
+import { coreMetricIndex, mean, one, repIndex, rows } from "../data/select";
 import { metricName, metricShort, REPRESENTATION_NAMES } from "../i18n/labels";
 import { useT } from "../i18n/locale";
 import { useRunner } from "../runner/useRunner";
@@ -17,11 +17,11 @@ type Experiment = "A" | "B";
 const LEVELS: Record<Experiment, number[]> = { A: [10, 30, 50, 100, 150], B: [1, 2, 5, 10] };
 const SIZES = [300, 600];
 
-function valueOf(subset: LevelSubset, representation: Representation, metric: CourseMetric) {
-  return subset.scores[repIndex(representation)]?.[courseMetricIndex(metric)] as number;
+function valueOf(subset: LevelSubset, representation: Representation, metric: CoreMetric) {
+  return subset.scores[repIndex(representation)]?.[coreMetricIndex(metric)] as number;
 }
 
-function Sampler({ experiment, data, corpus }: { experiment: Experiment; data: CourseAB; corpus: Corpus }) {
+function Sampler({ experiment, data, corpus }: { experiment: Experiment; data: CoreAB; corpus: Corpus }) {
   const t = useT();
   const levels = LEVELS[experiment];
   const [n, setN] = useState(300);
@@ -51,7 +51,7 @@ function Sampler({ experiment, data, corpus }: { experiment: Experiment; data: C
       )}>
         <RunnerControls runner={runner} unit={["subsets at this level", "份此條件的子集"]} describe={(id) => id} />
         <div className="readout" data-testid="readout">
-          {COURSE_METRICS.map((metric) => {
+          {CORE_METRICS.map((metric) => {
             const seen = runner.state.revealed.map((id) => valueOf(byId.get(id) as LevelSubset, representation, metric));
             return (
               <div key={metric}>
@@ -70,7 +70,7 @@ function Sampler({ experiment, data, corpus }: { experiment: Experiment; data: C
       <Block title={t(`What you have drawn so far, n = ${n}, ${REPRESENTATION_NAMES[representation]}`, `目前抽到的子集，n = ${n}，${REPRESENTATION_NAMES[representation]}`)}
         figure={(
           <div className="multiples roomy">
-            {COURSE_METRICS.map((metric) => (
+            {CORE_METRICS.map((metric) => (
               <div key={metric}>
                 <h4>{metricShort(t, metric)}</h4>
                 <LevelPlot label={t(`${metricName(t, metric)} of ${drawn.length} drawn subsets by level`, `已抽出 ${drawn.length} 份子集的${metricName(t, metric)}`)}
@@ -89,11 +89,11 @@ function Sampler({ experiment, data, corpus }: { experiment: Experiment; data: C
   );
 }
 
-function Results({ experiment, data }: { experiment: Experiment; data: CourseAB }) {
+function Results({ experiment, data }: { experiment: Experiment; data: CoreAB }) {
   const t = useT();
   const levels = LEVELS[experiment];
   const [n, setN] = useState(300);
-  const [metric, setMetric] = useState<CourseMetric>(experiment === "A" ? "pairwise" : "nearest_neighbor");
+  const [metric, setMetric] = useState<CoreMetric>(experiment === "A" ? "pairwise" : "nearest_neighbor");
   const what = experiment === "A" ? t("Intents", "意圖數") : t("Domains", "領域數");
   const key = { n, experiment, metric };
   return (
@@ -127,7 +127,7 @@ function Results({ experiment, data }: { experiment: Experiment; data: CourseAB 
         </Details>
       )}>
       <div className="side-controls">
-        <Segmented label={t("Metric", "指標")} value={metric} onChange={setMetric} options={COURSE_METRICS.map((value) => ({ value, label: metricShort(t, value) }))} />
+        <Segmented label={t("Metric", "指標")} value={metric} onChange={setMetric} options={CORE_METRICS.map((value) => ({ value, label: metricShort(t, value) }))} />
         <Segmented label={t("Sentences in the subset", "子集句數")} value={n} onChange={setN} options={SIZES.map((value) => ({ value, label: value }))} />
       </div>
       <Values rows={REPRESENTATIONS.map((representation) => { const rho = one(data.spearman, { ...key, representation }).rho; return { label: `ρ, ${REPRESENTATION_NAMES[representation]}`, value: rho === null ? "–" : fixed(rho, 2) }; })} />
@@ -139,12 +139,12 @@ function Results({ experiment, data }: { experiment: Experiment; data: CourseAB 
 
 export default function LevelStudy({ experiment }: { experiment: Experiment }) {
   const t = useT();
-  const data = useData("course/ab.json");
+  const data = useData("core/ab.json");
   const corpus = useData("corpus/clinc150.json");
   const isA = experiment === "A";
   return (
     <div className="page">
-      <PageHead kicker={isA ? t("Course study, Experiment A", "課程研究 · 實驗 A") : t("Course study, Experiment B", "課程研究 · 實驗 B")}
+      <PageHead kicker={isA ? t("Core experiments, Experiment A", "核心實驗 · 實驗 A") : t("Core experiments, Experiment B", "核心實驗 · 實驗 B")}
         title={isA ? t("More intents, higher scores?", "意圖越多，分數越高嗎？") : t("The same ten intents, spread wider", "同樣十個意圖，分散到更多領域")}
         apparatus={t("Draw scored subsets", "抽取已計分的子集")} jumps={[{ id: "results", label: t("Full results", "完整結果") }, { id: "reading", label: t("How to read them", "如何解讀") }]}>
         <p>{isA
@@ -160,7 +160,7 @@ export default function LevelStudy({ experiment }: { experiment: Experiment }) {
                 `「表示 × 指標 × 規模」共 ${rows(ab.spearman).filter((r) => r.experiment === "A").length} 組，條件平均都隨意圖數上升（ρ = 1）。單一子集的分數仍可能重疊。`)
               : t("Mean pairwise distance and Vendi Score (q = 1) rise with domain breadth in every case. Nearest neighbor distance does not: its trend changes with the representation and the subset size.",
                 "平均成對距離與 Vendi Score（q = 1）的條件平均都隨領域數上升。平均最近鄰距離則不然，趨勢隨文字表示與句數改變。")}</p>}>
-            <CheckStatus experiment="course" />
+            <CheckStatus experiment="core" />
             <Results experiment={experiment} data={ab} />
           </Section>
           <Section id="reading" title={t("How to read them", "如何解讀")}>
@@ -171,7 +171,7 @@ export default function LevelStudy({ experiment }: { experiment: Experiment }) {
                 : <li>{t("The two sizes use different samples, so a difference between them cannot be credited to n alone.", "兩種規模使用不同樣本，差異不能只歸因於句數。")}</li>}
               <li>{t("Intent and domain labels are proxies for diversity in this corpus, not a measure of meaning.", "意圖與領域標籤是這份語料中多樣性的代理，不是語意的量尺。")}</li>
             </ul>
-            <Sources items={[["outputs/followup/course/summary.csv", t("Means and SDs", "平均與標準差")], ["outputs/followup/course/spearman.csv", t("Spearman correlations", "Spearman 相關")], ["outputs/followup/course/cliffs_delta.csv", t("Cliff's δ", "Cliff's δ")], ["docs/followup/course.md", t("Course report", "課程報告")]]} />
+            <Sources items={[["outputs/followup/core/summary.csv", t("Means and SDs", "平均與標準差")], ["outputs/followup/core/spearman.csv", t("Spearman correlations", "Spearman 相關")], ["outputs/followup/core/cliffs_delta.csv", t("Cliff's δ", "Cliff's δ")], ["docs/followup/core.md", t("Core experiments report", "核心實驗報告")]]} />
           </Section>
         </>
       )}</Load>

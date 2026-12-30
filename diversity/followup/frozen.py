@@ -10,7 +10,7 @@ from ..extension import FORMAL
 from ..extension_models import VECTOR_CACHE, check_block
 from ..settings import GRAM_ATOL
 from ..vectors import CACHE, digest
-from .course import FROZEN, FROZEN_SUMS_SHA256, check_directory
+from .core import FROZEN, FROZEN_SUMS_SHA256, check_directory
 
 ROWS = 22_491
 CHECK_ROWS = 2_048

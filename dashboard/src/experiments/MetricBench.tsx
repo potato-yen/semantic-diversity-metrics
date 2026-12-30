@@ -1,15 +1,15 @@
 import { useMemo, useRef, useState } from "react";
 import { fixed } from "../components/format";
 import { easeOut, useTween } from "../components/useTween";
-import type { CourseMetric } from "../data/contracts";
+import type { CoreMetric } from "../data/contracts";
 import { useT } from "../i18n/locale";
 import { clampPoint, distance, PLANE, scorePlane, singles, type PlaneScores, type Point } from "../math/plane";
 
 const START: Point[] = [[196, 148], [284, 104], [268, 208], [364, 172], [208, 264], [316, 296], [456, 264], [552, 32]];
-const LENSES: CourseMetric[] = ["pairwise", "nearest_neighbor", "vendi"];
+const LENSES: CoreMetric[] = ["pairwise", "nearest_neighbor", "vendi"];
 /** Changes that round away at two decimals are shown as unchanged. */
 const VISIBLE = 0.005;
-const valueOf = (scores: PlaneScores, lens: CourseMetric) => (lens === "pairwise" ? scores.pairwise : lens === "vendi" ? scores.vendi : scores.nearest);
+const valueOf = (scores: PlaneScores, lens: CoreMetric) => (lens === "pairwise" ? scores.pairwise : lens === "vendi" ? scores.vendi : scores.nearest);
 
 function Lines({ points, neighbors, width, opacity }: { points: readonly Point[]; neighbors: number[] | null; width: number; opacity: number }) {
   const pairs = neighbors ? neighbors.map((j, i) => [i, j] as const) : points.flatMap((_, i) => points.slice(0, i).map((_p, j) => [i, j] as const));
@@ -21,7 +21,7 @@ function Lines({ points, neighbors, width, opacity }: { points: readonly Point[]
 }
 
 /** Small picture of what each score looks at. */
-function Thumbnail({ lens, points, scores }: { lens: CourseMetric; points: readonly Point[]; scores: PlaneScores }) {
+function Thumbnail({ lens, points, scores }: { lens: CoreMetric; points: readonly Point[]; scores: PlaneScores }) {
   if (lens === "vendi") {
     const slot = 100 / scores.spectrum.length;
     return (
@@ -43,7 +43,7 @@ function Thumbnail({ lens, points, scores }: { lens: CourseMetric; points: reado
 export function MetricBench() {
   const t = useT();
   const [points, setPoints] = useState<readonly Point[]>(START);
-  const [lens, setLens] = useState<CourseMetric>("pairwise");
+  const [lens, setLens] = useState<CoreMetric>("pairwise");
   // Scores to compare with: the start, or the state just before a run of copies.
   const [reference, setReference] = useState(() => scorePlane(START));
   const [copied, setCopied] = useState(false);
@@ -68,8 +68,8 @@ export function MetricBench() {
     start(600, (share) => show(share === 1 ? 1 : easeOut(share)));
   };
 
-  const names: Record<CourseMetric, string> = { pairwise: t("Mean pairwise distance", "平均成對距離"), nearest_neighbor: t("Mean nearest neighbor distance", "平均最近鄰距離"), vendi: "Vendi Score (q=1)" };
-  const questions: Record<CourseMetric, string> = {
+  const names: Record<CoreMetric, string> = { pairwise: t("Mean pairwise distance", "平均成對距離"), nearest_neighbor: t("Mean nearest neighbor distance", "平均最近鄰距離"), vendi: "Vendi Score (q=1)" };
+  const questions: Record<CoreMetric, string> = {
     pairwise: t("How different are any two sentences, on average?", "任意挑兩句，平均有多不一樣？"),
     nearest_neighbor: t("How different is each sentence from its closest one?", "每一句和最像它的那句，平均有多不一樣？"),
     vendi: t("How many effectively distinct sentences are there? Overlapping halos count as similar.", "實際上等於有幾句不同的話？光暈重疊越多，代表越相似。"),

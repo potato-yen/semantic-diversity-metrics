@@ -26,7 +26,7 @@ from ..extension_models import peak_rss
 from ..metrics import cosine_gram
 from ..settings import EIGENVALUE_ATOL, GRAM_ATOL, PAIR_ATOL, PAIR_RTOL
 from ..vectors import TFIDF, digest
-from . import course, wos
+from . import core, wos
 from .encode import MODELS, git, write_checksums
 from .explore import dense, measure
 from .simulation import check_distances, count_changes
@@ -142,7 +142,7 @@ def predict_representation(bases, index, matrix, percents):
     """Predict every base and rate, ordered by t. Only calibration rows of matrix are read."""
     result = []
     for base in sorted(bases, key=lambda base: base["t"]):
-        X = dense(matrix, course.positions(base["samples"], index))
+        X = dense(matrix, core.positions(base["samples"], index))
         dw, s_plus, probabilities = calibrate(X, percents)
         result.extend({"t": base["t"], "percent": percent, "d_w": dw, "s_plus": s_plus,
                        "predicted": probability}
@@ -159,7 +159,7 @@ def check_direct(X, D2, change=None):
         X = X[np.repeat(np.arange(len(X)), 1 + change)]
         expected -= drops(D2, change[None])[0]
     direct = measure(X)["q2"]
-    if not course.close(expected, direct):
+    if not core.close(expected, direct):
         raise ValueError(f"q=2 is {direct} from the eigenvalues, but {expected} from D2")
     return abs(expected / direct - 1)
 
@@ -176,7 +176,7 @@ def replacement_cells(bases, seed_start, draws=DRAWS):
 
 
 def load_base(base, matrices):
-    X = {name: dense(matrix, course.positions(base["samples"], index))
+    X = {name: dense(matrix, core.positions(base["samples"], index))
          for name, (matrix, index) in matrices.items()}
     return X, {name: squared_distances(vectors) for name, vectors in X.items()}
 
@@ -256,7 +256,7 @@ def check_published_scores(simulations, dataset):
               for row in read_csv(STEP2_RESULTS / "descriptive_scores.csv")
               if (row["dataset"], row["kind"], row["variant"]) == (dataset, "raw", "clean")}
     for row in simulations:
-        if not course.close(row["clean_q2"], stored[row["t"], row["representation"]]):
+        if not core.close(row["clean_q2"], stored[row["t"], row["representation"]]):
             raise ValueError(f"The clean q=2 score differs from Step 2: {row}")
 
 
@@ -277,14 +277,14 @@ def check_predictions(rows):
     check_cover(rows)
     for row in rows:
         (probability,) = formula(row["d_w"], row["s_plus"], (row["percent"],), SIZE)
-        if not course.close(row["predicted"], probability):
+        if not core.close(row["predicted"], probability):
             raise ValueError(f"The prediction does not follow from d_w and s_plus: {row}")
 
 
 def check_scaled(rows, draws=B_DRAWS):
     check_cover(rows)
     for row in rows:
-        if (row["draws"] != draws or not 0 <= row["increased"] <= draws or not course.close(
+        if (row["draws"] != draws or not 0 <= row["increased"] <= draws or not core.close(
                 row["predicted"], scale(row["increased"], draws, CALIBRATION, SIZE))):
             raise ValueError(f"Invalid simulation on the calibration texts: {row}")
 
@@ -322,7 +322,7 @@ def read_baseline(directory=BASELINE):
     check_cover(simulations)
     check_counts(simulations)
     table = baseline_table(simulations)
-    course.check_table("baseline", table, read_csv(directory / "baseline.csv"), ("representation", "percent"))
+    core.check_table("baseline", table, read_csv(directory / "baseline.csv"), ("representation", "percent"))
     return simulations, table
 
 
@@ -346,11 +346,11 @@ def tables_from(directory):
 
 def start(files):
     """Require a clean checkout and committed inputs, and return the run record."""
-    record = course.start_run("q2")
+    record = core.start_run("q2")
     git("ls-files", "--error-unmatch", MODULE, TESTS, SPEC)
     commits = {directory.as_posix(): require_committed(directory, names) for directory, names in files.items()}
     for directory, names in files.items():
-        course.check_directory(directory, names)
+        core.check_directory(directory, names)
     return {**record, "stage_commits": commits}
 
 
@@ -376,7 +376,7 @@ def stage_inputs(stage):
     hashes = {name: value for directory, files in used.items()
               for name, value in file_hashes(directory, ("SHA256SUMS", *files)).items()}
     if stage == BASELINE:
-        hashes[course.FULL_RUN.as_posix()] = digest(course.FULL_RUN)
+        hashes[core.FULL_RUN.as_posix()] = digest(core.FULL_RUN)
     return hashes
 
 
@@ -385,7 +385,7 @@ def settings(stage):
               "sample_size": SIZE, "metric": "Vendi q=2 = n^2 / sum(K^2)", "distance": "1 - cosine^2",
               "reversal": "clean - polluted < -(atol + rtol * clean), on the q=2 score",
               "pair_atol": PAIR_ATOL, "pair_rtol": PAIR_RTOL, "gram_atol": GRAM_ATOL,
-              "eigenvalue_atol": EIGENVALUE_ATOL, "tfidf": TFIDF, "cache_keys": course.CACHE_KEYS}
+              "eigenvalue_atol": EIGENVALUE_ATOL, "tfidf": TFIDF, "cache_keys": core.CACHE_KEYS}
     return {**shared, **{
         BASELINE: {"draws": DRAWS, "denominator": "all draws, ties included"},
         PREDICTIONS: {
@@ -412,10 +412,10 @@ def save(stage, title, record, tables, build, started, **extra):
         staging = Path(directory) / stage.name
         staging.mkdir()
         for name, rows in tables.items():
-            course.write_csv(staging / f"{name}.csv", rows)
+            core.write_csv(staging / f"{name}.csv", rows)
         built = build(staging)
         for name, rows in built.items():
-            course.write_csv(staging / f"{name}.csv", rows)
+            core.write_csv(staging / f"{name}.csv", rows)
         write_json(staging / "run.json", {
             "stage": title, **record, "seed": seeds(stage), "seed_note": SEED_NOTE,
             "input_sha256": {**stage_inputs(stage), "uv.lock": digest(Path("uv.lock"))},
@@ -437,7 +437,7 @@ def build_baseline(directory):
 def baseline():
     record = start({directory: STEP2_FILES[directory] for directory in (STEP2_BASELINE, STEP2_RESULTS)})
     require_new(BASELINE)
-    require_caches(course.FP32)
+    require_caches(core.FP32)
     started = perf_counter()
     bases = read_jsonl(STEP2_BASELINE / "bases.jsonl")
     simulations, replay, _, gap = simulate(bases, clinc_matrices(), SEEDS["clinc150"])
@@ -511,7 +511,7 @@ def report(tables):
 
 def verify_stage(stage):
     """Check the files, inputs, settings, and seeds of one stage, and return its record."""
-    course.check_directory(stage, FILES[stage])
+    core.check_directory(stage, FILES[stage])
     record = read_json(stage / "run.json")
     check_inputs(record, stage_inputs(stage), stage)
     if record["settings"] != read_json_text(settings(stage)) or record["seed"] != seeds(stage):
@@ -544,7 +544,7 @@ def verify():
         else:
             tables = tables_from(stage)
             for name, table in tables.items():
-                course.check_table(name, table, read_csv(stage / f"{name}.csv"), KEYS[name])
+                core.check_table(name, table, read_csv(stage / f"{name}.csv"), KEYS[name])
             verify_replay(stage, read_jsonl(SAMPLES / "validation.jsonl"), SEEDS["wos"])
             report(tables)
         print(f"Verified {stage}")

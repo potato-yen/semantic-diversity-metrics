@@ -63,7 +63,7 @@ CLINC150 的每句話都標了意圖和領域，例如「查餘額」是一種�
 
 <sub>C 欄是實驗 C 的實測結果，每個來源句只在同意圖內多複製一次。它不保證其他資料或其他加入複本的方式也會如此。</sub>
 
-沒有一個指標能單獨回答「這批資料有多多樣」，選指標之前要先決定在意哪一種多樣性。[完整結果與數據](docs/followup/course.md)
+沒有一個指標能單獨回答「這批資料有多多樣」，選指標之前要先決定在意哪一種多樣性。[完整結果與數據](docs/followup/core.md)
 
 ## 後續研究：分數為什麼會反過來
 
@@ -105,10 +105,10 @@ uv sync --locked
 source .venv/bin/activate
 
 # 從已公開的分數重建 A、B、C 的統計表
-python -m diversity.followup.course --verify
+python -m diversity.followup.core --verify
 
 # 下載 CLINC150，從原始文字重算 TF-IDF 的 2,340 個分數
-python -m diversity.followup.course --tfidf-only
+python -m diversity.followup.core --tfidf-only
 ```
 
 第一個指令最後應顯示 `Verified 11700 scores and 12 tables from 780 subsets`。

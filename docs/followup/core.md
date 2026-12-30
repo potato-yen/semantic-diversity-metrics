@@ -18,7 +18,7 @@
 
 同一句出現兩次時，這兩筆都能找到距離為零的最近鄰。平均成對距離還計入它們與其他句子的距離，因此可能上升。這些觀察不能直接推廣到大量複本集中在少數句子的情形。
 
-[條件平均與樣本標準差](../../outputs/followup/course/summary.csv) · [Spearman](../../outputs/followup/course/spearman.csv) · [相鄰條件 Cliff’s delta](../../outputs/followup/course/cliffs_delta.csv) · [C 配對摘要](../../outputs/followup/course/paired_summary.csv)
+[條件平均與樣本標準差](../../outputs/followup/core/summary.csv) · [Spearman](../../outputs/followup/core/spearman.csv) · [相鄰條件 Cliff’s delta](../../outputs/followup/core/cliffs_delta.csv) · [C 配對摘要](../../outputs/followup/core/paired_summary.csv)
 
 > **補充（2026-12-26，審計後加入）。** 以上為原文，數字沒有更動。
 >
@@ -30,7 +30,7 @@
 
 為統一原先混用的裝置與精度，四模型改用同一型號 L4 與 FP32。相較 [v1-fp16](https://github.com/potato-yen/semantic-diversity-metrics/tree/v1-fp16)，8,032 個原始分數差異超過容差，但 90 個 Spearman 係數和 2,700 組配對方向一致。210 個相鄰 Cliff’s delta 有 9 個變動，最大絕對差約 0.00222，沒有變號。
 
-## E9 課程延伸探索
+## E9 核心實驗延伸探索
 
 這是看過結果後的探索，使用兩套向量，與 A、B、C 的完整維度結果分開報告。
 
@@ -55,7 +55,7 @@
 在專案根目錄執行，只需 CPU 與已提交的檔案。
 
 ```sh
-uv run --frozen python -m diversity.followup.course --verify
+uv run --frozen python -m diversity.followup.core --verify
 uv run --frozen python -m diversity.followup.e9 --verify
 ```
 
@@ -71,7 +71,7 @@ Verified 4800 scores and 4 tables, 1680 full-dimension rows match both flows
 TF-IDF 不需要 GPU，可從原始資料完整重算。
 
 ```sh
-uv run --frozen python -m diversity.followup.course --tfidf-only
+uv run --frozen python -m diversity.followup.core --tfidf-only
 ```
 
 此指令重建語料與 TF-IDF，重算 2,340 個分數和五張統計表，再與凍結版及已提交的重算結果比對，不寫入 `outputs/`。缺少 CLINC150 原始檔時會下載到 `data/raw/`。
@@ -84,7 +84,7 @@ uv run --frozen python -m diversity.followup.course --tfidf-only
 - 已提交的 `outputs/followup/full/run.json`，`runs` 之下以上述四個名稱保存各模型原始的 `run.json`。
 - E9 另需凍結快取 `data/extension-vectors/qwen06b-mps`、`data/extension-vectors/qwen4b-cuda`，以及 `data/vectors/eligible.jsonl`。
 
-請另取乾淨 clone，放置上述快取後切到已有全量紀錄、尚未產生課程分數的版本。只重算 A、B、C 時執行至 course 即可。已有結果目錄時程式會停止。
+請另取乾淨 clone，放置上述快取後切到已有全量紀錄、尚未產生核心實驗分數的版本。該版本的模組仍名為 `course`，只重算 A、B、C 時執行至 `course` 即可。已有結果目錄時程式會停止。
 
 ```sh
 git checkout --detach f95ff63
@@ -108,7 +108,9 @@ uv run --frozen python -m diversity.followup.e9
 
 兩個資料夾都有 `scores.csv`（逐組分數）、`run.json`（commit、指令、種子、輸入雜湊、環境、耗時）與 `SHA256SUMS`。
 
-`outputs/followup/course/`
+早期實驗及驗證紀錄中的 `course` 指目前的核心實驗（Core Experiments），`run.json` 保留當時的指令與路徑。此次命名調整未改變實驗方法與結果。
+
+`outputs/followup/core/`
 
 | 檔案 | 內容 |
 | --- | --- |

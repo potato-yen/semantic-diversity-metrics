@@ -30,7 +30,7 @@ from .full import ordered_ids, verify_model
 FROZEN = Path("outputs/extension-4b")
 # Digest of the checksum list published in v1-fp16. It pins every frozen file.
 FROZEN_SUMS_SHA256 = "c12f0c2ff02e4fc10293547a4b2d867f79283a4a2a240383067b01fcd85444b0"
-OUTPUT = Path("outputs/followup/course")
+OUTPUT = Path("outputs/followup/core")
 FULL_RUN = Path("outputs/followup/full/run.json")
 FP32 = Path("data/followup/clinc150-fp32")
 # Representation names follow the frozen tables, where "qwen" is Qwen3-Embedding-0.6B.
@@ -312,7 +312,7 @@ def check_tfidf(scores, reference):
 
 def start_run(module):
     commit = require_clean_checkout()
-    for name in ("course", module):
+    for name in ("core", module):
         git("ls-files", "--error-unmatch", f"diversity/followup/{name}.py")
     return {"started_utc": datetime.now(timezone.utc).isoformat(), "git_commit": commit,
             "command": shlex.join(["python", "-m", f"diversity.followup.{module}", *sys.argv[1:]]),
@@ -321,7 +321,7 @@ def start_run(module):
 
 
 def run():
-    record = start_run("course")
+    record = start_run("core")
     if OUTPUT.exists():
         raise FileExistsError(f"{OUTPUT} already exists and will not be overwritten")
     started = perf_counter()
@@ -352,7 +352,7 @@ def run():
 
     before = perf_counter()
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(prefix=".course-", dir=OUTPUT.parent) as directory:
+    with TemporaryDirectory(prefix=".core-", dir=OUTPUT.parent) as directory:
         staging = Path(directory)
         write_csv(staging / "scores.csv", scores)
         build_tables(check_scores(read_csv(staging / "scores.csv"), ledgers, METHODS), staging)

@@ -23,7 +23,7 @@ from ..extension_models import peak_rss
 from ..sampling import draw, sampling_pool, validate_subset
 from ..settings import GRAM_ATOL, PAIR_ATOL, PAIR_RTOL
 from ..vectors import TFIDF, digest
-from . import course, wos
+from . import core, wos
 from .encode import CORPUS_SHA256, git, input_sha256, load_corpus, write_checksums
 from .explore import dense
 from .full import ordered_ids
@@ -163,7 +163,7 @@ def check_inputs(record, expected, directory):
 
 
 def start_run(name):
-    record = course.start_run(name)
+    record = core.start_run(name)
     git("ls-files", "--error-unmatch", MODULE, TESTS)
     return record
 
@@ -215,7 +215,7 @@ def simulate(bases, matrices, draws=DRAWS):
         replay.append(record)
         if base["t"] != current:
             current = base["t"]
-            X = {name: dense(matrix, course.positions(base["samples"], index))
+            X = {name: dense(matrix, core.positions(base["samples"], index))
                  for name, (matrix, index) in matrices.items()}
             D = {name: distances(vectors) for name, vectors in X.items()}
             if current % 10 == 0:
@@ -260,7 +260,7 @@ def baseline_settings():
             "percents": list(RATES), "draws": DRAWS, "representations": list(METHODS),
             "metric": "pairwise", "reversal": "clean - polluted < -(atol + rtol * |clean|)",
             "denominator": "all draws, ties included", "pair_atol": PAIR_ATOL,
-            "pair_rtol": PAIR_RTOL, "tfidf": TFIDF, "cache_keys": course.CACHE_KEYS}
+            "pair_rtol": PAIR_RTOL, "tfidf": TFIDF, "cache_keys": core.CACHE_KEYS}
 
 
 def baseline():
@@ -275,7 +275,7 @@ def baseline():
         matrix, index, hashes = load_matrix(name, rows, ids)
         matrices[name] = matrix, index
         if hashes is not None:
-            vectors[course.CACHE_KEYS[name]] = hashes
+            vectors[core.CACHE_KEYS[name]] = hashes
     seconds = {"load_and_validate": perf_counter() - started}
     before = perf_counter()
     simulations, replay, gap = simulate(bases, matrices)
@@ -286,15 +286,15 @@ def baseline():
         staging = Path(directory) / BASELINE.name
         staging.mkdir()
         write_jsonl(staging / "bases.jsonl", bases)
-        course.write_csv(staging / "simulations.csv", simulations)
-        course.write_csv(staging / "replay.csv", replay)
+        core.write_csv(staging / "simulations.csv", simulations)
+        core.write_csv(staging / "replay.csv", replay)
         table = baseline_table(read_simulations(staging / "simulations.csv"))
-        course.write_csv(staging / "baseline.csv", table)
+        core.write_csv(staging / "baseline.csv", table)
         seconds["total"] = perf_counter() - started
         write_json(staging / "run.json", {
             "stage": "Step 2 fixed CLINC150 baseline of pairwise reversal rates", **record,
             "seed": BASELINE_SEEDS, "seed_note": BASELINE_SEED_NOTE,
-            "input_sha256": {**input_sha256(), course.FULL_RUN.as_posix(): digest(course.FULL_RUN)},
+            "input_sha256": {**input_sha256(), core.FULL_RUN.as_posix(): digest(core.FULL_RUN)},
             "vectors": vectors, "settings": baseline_settings(),
             "first_draw_max_identity_gap": gap, "seconds": seconds, "peak_rss_bytes": peak_rss()})
         write_checksums(staging)
@@ -309,16 +309,16 @@ def report_baseline(table):
 
 
 def verify_baseline():
-    course.check_directory(BASELINE, BASELINE_FILES)
+    core.check_directory(BASELINE, BASELINE_FILES)
     record = read_json(BASELINE / "run.json")
     rows = load_corpus()
     expected = {key: value for key, value in input_sha256().items() if key != "uv.lock"}
     check_inputs(record, {**expected, "clean_corpus_jsonl": CORPUS_SHA256,
-                          course.FULL_RUN.as_posix(): digest(course.FULL_RUN)}, BASELINE)
+                          core.FULL_RUN.as_posix(): digest(core.FULL_RUN)}, BASELINE)
     if record["settings"] != read_json_text(baseline_settings()) or record["seed"] != BASELINE_SEEDS:
         raise ValueError(f"{BASELINE} was built with different settings or seeds")
-    for key in course.CACHE_KEYS.values():
-        official = course.official_run(key)
+    for key in core.CACHE_KEYS.values():
+        official = core.official_run(key)
         if record["vectors"].get(key) != {name: official[name]
                                           for name in ("ids_sha256", "vectors_sha256")}:
             raise ValueError(f"The {key} vectors differ from the committed encoding record")
@@ -326,7 +326,7 @@ def verify_baseline():
     if read_jsonl(BASELINE / "bases.jsonl") != bases:
         raise ValueError("The stored CLINC150 bases differ from a replay of the sampling rules")
     table = baseline_table(read_simulations(BASELINE / "simulations.csv"))
-    course.check_table("baseline", table, read_csv(BASELINE / "baseline.csv"), CELL)
+    core.check_table("baseline", table, read_csv(BASELINE / "baseline.csv"), CELL)
     replay = [cell[3] for cell in replacement_cells(bases)]
     if read_csv(BASELINE / "replay.csv") != [{key: str(value) for key, value in row.items()}
                                              for row in replay]:
@@ -344,7 +344,7 @@ def row_id(row):
 
 def read_e8_rows():
     """Read the committed text-free rows after checking them against their checksums."""
-    course.check_directory(wos.OUTPUT, wos.FILES)
+    core.check_directory(wos.OUTPUT, wos.FILES)
     return wos.check_rows(read_csv(wos.OUTPUT / "rows.csv"))
 
 
@@ -404,7 +404,7 @@ def sample_inputs():
 def sample():
     record = start_run("step2")
     baseline_commit = require_committed(BASELINE, BASELINE_FILES)
-    course.check_directory(BASELINE, BASELINE_FILES)
+    core.check_directory(BASELINE, BASELINE_FILES)
     if SAMPLES.exists():
         raise FileExistsError(f"{SAMPLES} already exists and will not be overwritten")
     started = perf_counter()
@@ -437,7 +437,7 @@ def report_samples(lists):
 
 
 def verify_samples():
-    course.check_directory(SAMPLES, SAMPLES_FILES)
+    core.check_directory(SAMPLES, SAMPLES_FILES)
     record, rows = read_json(SAMPLES / "run.json"), read_e8_rows()
     check_inputs(record, sample_inputs(), SAMPLES)
     if record["settings"] != sample_settings(rows) or record["seed"] != SAMPLES_SEEDS:

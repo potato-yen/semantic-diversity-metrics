@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  ARRANGEMENTS, COURSE_METRICS, METRICS, PERCENTS, REPRESENTATIONS, SCHEMAS, type Direction,
+  ARRANGEMENTS, CORE_METRICS, METRICS, PERCENTS, REPRESENTATIONS, SCHEMAS, type Direction,
 } from "../src/data/contracts";
 import {
   decodeId, directionOf, errorPp, FAMILY_MEMBERS, filterPairs, identicalToUniform, mean, one, p1Record, p2Record,
@@ -27,9 +27,9 @@ describe("files", () => {
   });
 });
 
-describe("course", () => {
-  const c = file("course/c.json");
-  const ab = file("course/ab.json");
+describe("core", () => {
+  const c = file("core/c.json");
+  const ab = file("core/ab.json");
 
   it("stores contaminated minus clean with the study's direction rule", () => {
     for (const pair of c.pairs) {
@@ -47,7 +47,7 @@ describe("course", () => {
   it("reaches the formal totals after revealing everything", () => {
     const all = run(startRun(c.pairs.map((pair) => pair.id)), { type: "revealAll" });
     const byId = new Map(c.pairs.map((pair) => [pair.id, pair]));
-    COURSE_METRICS.forEach((metric, m) => {
+    CORE_METRICS.forEach((metric, m) => {
       const found = tally(all.revealed.flatMap((id) => REPRESENTATIONS.map((_, r) => byId.get(id)!.direction[r]![m]!)));
       expect(found).toEqual({ ...c.totals[metric], count: 900 });
     });
@@ -59,7 +59,7 @@ describe("course", () => {
     for (const row of rows(ab.summary)) {
       const group = ab.subsets.filter((s) => s.experiment === row.experiment && s.level === row.level && s.n === row.n);
       expect(group).toHaveLength(30);
-      const r = REPRESENTATIONS.indexOf(row.representation), m = COURSE_METRICS.indexOf(row.metric);
+      const r = REPRESENTATIONS.indexOf(row.representation), m = CORE_METRICS.indexOf(row.metric);
       near(mean(group.map((s) => s.scores[r]![m]!))!, row.mean, 10);
     }
     expect(rows(ab.spearman).filter((r) => r.experiment === "A").every((r) => r.rho! > 0.999)).toBe(true);

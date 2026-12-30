@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 import numpy as np
 
-from diversity.followup import course, q2
+from diversity.followup import core, q2
 from diversity.followup.step2 import replacements
 
 METHODS, RATES = ("tfidf", "minilm", "bge", "qwen", "qwen4b"), (10, 30, 50)
@@ -245,7 +245,7 @@ class PipelineTests(unittest.TestCase):
     def test_stored_tables_survive_a_round_trip(self):
         simulations, _, _, _ = q2.simulate(self.validation, self.matrices, 810_000, 40)
         with TemporaryDirectory() as directory:
-            course.write_csv(Path(directory) / "simulations.csv", simulations)
+            core.write_csv(Path(directory) / "simulations.csv", simulations)
             rows = q2.read_rows(Path(directory) / "simulations.csv")
         self.assertEqual(rows, simulations)
         q2.check_cover(rows, count=2)

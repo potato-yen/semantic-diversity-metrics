@@ -38,7 +38,7 @@ function Explorations({ data }: { data: Explore }) {
   ];
   return (
     <>
-      <DataTable caption={t("Explorations after the course results were known", "看過課程結果後的探索")} rows={list} columns={[
+      <DataTable caption={t("Explorations after the core experiment results were known", "看過核心實驗結果後的探索")} rows={list} columns={[
         { head: "ID", cell: (r) => r[0] }, { head: t("Question", "問題"), cell: (r) => r[1] }, { head: t("Published result", "已發布結果"), cell: (r) => r[2] }, { head: t("Source", "來源"), cell: (r) => <Source path={`outputs/followup/${r[3]}`}>CSV</Source> }]} />
       <Note>{t("E1 to E7 use the first, FP16-era vectors. They are never joined with the FP32 results elsewhere on this site. E9 compares both encodings. ", "E1 至 E7 使用最初 FP16 時期的向量，不與本站其他 FP32 結果併成同一系列。E9 比較兩套編碼。")}<Source path="docs/followup/reproduction.md">{t("Reproduction record", "重現對照")}</Source></Note>
       <Details summary={t("Tables for E1, E4 and E9", "E1、E4、E9 的表格")}>
@@ -53,7 +53,7 @@ function Explorations({ data }: { data: Explore }) {
 /** Names the parts on each side, so one unfinished check is not read as all of them. */
 function CheckSummary({ manifest }: { manifest: Manifest }) {
   const t = useT();
-  const names: Record<string, string> = { course: t("the course study", "課程研究"), step1: "Step 1", step2: "Step 2", exp1: t("Step 3 Experiment 1", "Step 3 實驗 1"), exp2: t("Step 3 Experiment 2", "Step 3 實驗 2"), exp3a: t("Step 3 Experiment 3A", "Step 3 實驗 3A"), exp3b: t("Step 3 Experiment 3B", "Step 3 實驗 3B") };
+  const names: Record<string, string> = { core: t("the core experiments", "核心實驗"), step1: "Step 1", step2: "Step 2", exp1: t("Step 3 Experiment 1", "Step 3 實驗 1"), exp2: t("Step 3 Experiment 2", "Step 3 實驗 2"), exp3a: t("Step 3 Experiment 3A", "Step 3 實驗 3A"), exp3b: t("Step 3 Experiment 3B", "Step 3 實驗 3B") };
   const list = (state: "verified" | "pending") => Object.keys(manifest.status).filter((key) => manifest.status[key]?.independentCheck === state).map((key) => names[key] ?? key).join(t(", ", "、"));
   const pending = list("pending");
   return (
@@ -67,7 +67,7 @@ function CheckSummary({ manifest }: { manifest: Manifest }) {
 function Provenance({ manifest }: { manifest: Manifest }) {
   const t = useT();
   const names: Record<string, string> = {
-    course: t("Course A, B, C (FP32 rescoring)", "課程 A、B、C（FP32 重算）"), step1: t("Step 1 scores", "Step 1 計分"), step2Predictions: t("Step 2 predictions", "Step 2 預測"), step2: t("Step 2 scoring", "Step 2 計分"),
+    core: t("Core A, B, C (FP32 rescoring)", "核心實驗 A、B、C（FP32 重算）"), step1: t("Step 1 scores", "Step 1 計分"), step2Predictions: t("Step 2 predictions", "Step 2 預測"), step2: t("Step 2 scoring", "Step 2 計分"),
     exp1: t("Step 3, Experiment 1", "Step 3 實驗 1"), exp2Predictions: t("Step 3, Experiment 2 predictions", "Step 3 實驗 2 預測"), exp2: t("Step 3, Experiment 2 scoring", "Step 3 實驗 2 計分"), exp3a: t("Step 3, Experiment 3A", "Step 3 實驗 3A"), exp3bPredictions: t("Step 3, Experiment 3B predictions", "Step 3 實驗 3B 預測"), exp3b: t("Step 3, Experiment 3B scoring", "Step 3 實驗 3B 計分"),
   };
   return (
@@ -132,7 +132,7 @@ export default function Methods() {
           <ul>
             <li><b>{t("Mean pairwise distance", "平均成對距離")}</b>{t(": the average over all pairs.", "：所有點對的平均。")}</li>
             <li><b>{t("Mean nearest neighbor distance", "平均最近鄰距離")}</b>{t(": each text's distance to the closest other text, averaged.", "：每筆到最近另一筆的距離，再取平均。")}</li>
-            <li><b>Vendi Score</b>{t(": λ are the eigenvalues of the similarity matrix divided by n. The course uses q = 1; the follow-up adds q = 2 and q = ∞.", "：λ 是相似度矩陣除以 n 的特徵值。課程使用 q = 1，後續研究加入 q = 2 與 q = ∞。")}<VendiFormula /></li>
+            <li><b>Vendi Score</b>{t(": λ are the eigenvalues of the similarity matrix divided by n. The core experiments use q = 1; the follow-up adds q = 2 and q = ∞.", "：λ 是相似度矩陣除以 n 的特徵值。核心實驗使用 q = 1，後續研究加入 q = 2 與 q = ∞。")}<VendiFormula /></li>
           </ul>
           <p>{t("Mean-centered vectors subtract the corpus mean and are normalized again. They serve as a diagnostic only.", "去均值向量是減去全語料平均後重新正規化，只作診斷。")}</p>
         </div>
@@ -146,8 +146,8 @@ export default function Methods() {
       </Section>
       <Section id="evidence" title={t("Kinds of evidence", "證據類型")}>
         <DataTable caption={t("How each part came about", "各部分如何產生")} rows={[
-          [t("Course A, B, C", "課程 A、B、C"), t("Formal, 780 subsets", "正式實驗，780 份子集"), t("Rescored in FP32 on the same subsets. The rescoring adds no independent samples.", "以相同子集重算 FP32，沒有增加獨立樣本。")],
-          ["Step 0, E1–E9", t("Exploratory", "事後探索"), t("Run after the course results were known.", "看過課程結果後才進行。")],
+          [t("Core A, B, C", "核心實驗 A、B、C"), t("Formal, 780 subsets", "正式實驗，780 份子集"), t("Rescored in FP32 on the same subsets. The rescoring adds no independent samples.", "以相同子集重算 FP32，沒有增加獨立樣本。")],
+          ["Step 0, E1–E9", t("Exploratory", "事後探索"), t("Run after the core experiment results were known.", "看過核心實驗結果後才進行。")],
           ["Step 1", t("Formal, descriptive", "正式、描述性"), t("New bases, same corpus, no pass or fail threshold.", "新基底、同一語料，沒有成敗門檻。")],
           ["Step 2", t("One comparison fixed in advance", "一項事前指定的比較"), t("Predictions committed before scoring. All other tables are descriptive.", "預測在計分前提交，其餘表格都是描述。")],
           [t("Step 3, 1 and 3A", "Step 3 實驗 1、3A"), t("Rules fixed before computing", "計算前先定規則"), t("Designed after Step 2; the observed rates were already public.", "在 Step 2 之後設計，實測當時已公開。")],
@@ -158,7 +158,7 @@ export default function Methods() {
         <ul className="points" style={{ marginTop: 24 }}>
           <li>{t("Several comparisons come from one base, and bases share texts. Counts of pairs are not counts of independent trials.", "同一基底衍生多個比較，基底之間也共用文字，配對數不等於獨立試驗次數。")}</li>
           <li>{t("Bootstrap intervals resample bases (10,000 draws, 2.5 and 97.5 percentiles). They describe resampling within these data and this sampling design, not new corpora, domains or models. The main Step 2 comparison treats the CLINC150 baseline rates as fixed.", "區間以基底為單位重抽 10,000 次，取 2.5 與 97.5 百分位，只描述這些資料與這個抽樣設計內的重抽，不涵蓋新語料、領域或模型。Step 2 的主要比較把 CLINC150 基準的反轉率當成固定值。")}</li>
-          <li>{t("Spearman correlations in the course study use 4 or 5 condition means and describe order only. Cliff's delta averages the signs of all 30 × 30 pairs of two conditions; those pairs are not independent observations.", "課程研究的 Spearman 相關只用 4 或 5 個條件平均，只描述排序。Cliff's delta 是兩個條件全部 30 × 30 對的符號平均，這些配對不是獨立觀測。")}</li>
+          <li>{t("Spearman correlations in the core experiments use 4 or 5 condition means and describe order only. Cliff's delta averages the signs of all 30 × 30 pairs of two conditions; those pairs are not independent observations.", "核心實驗的 Spearman 相關只用 4 或 5 個條件平均，只描述排序。Cliff's delta 是兩個條件全部 30 × 30 對的符號平均，這些配對不是獨立觀測。")}</li>
           <li>{t("Intent and domain labels are proxies for diversity.", "意圖與領域標籤是多樣性的代理。")}</li>
           <li>{t("Independent checks were done by a different AI agent with its own code on the same machine. That is not external replication.", "獨立核對由另一個 AI Agent 在同一台機器上另寫程式完成，不等於外部複現。")}</li>
         </ul>
@@ -171,7 +171,7 @@ export default function Methods() {
           <li>WOS-46985: Kowsari et al. (2017), <a href="https://doi.org/10.1109/ICMLA.2017.0-134" target="_blank" rel="noreferrer">HDLTex</a>, CC BY 4.0. {t("No abstract text is published here.", "本站不刊登摘要原文。")}</li>
           <li>{t("Uniqueness axiom: ", "唯一性公理：")}<a href="https://proceedings.mlr.press/v267/mironov25a.html" target="_blank" rel="noreferrer">Mironov &amp; Prokhorenkova (2025)</a>{t(". Balance comes from the variety, balance and disparity framework, as used by ", "。均衡度取自 variety、balance、disparity 的分類，參考 ")}<a href="https://aclanthology.org/2026.emnlp-main.489/" target="_blank" rel="noreferrer">Su et al. (2026)</a>{t("; treating every distinct text as its own class is this study's choice.", "；把每筆相異文字視為一類是本研究的選擇。")}</li>
           <li>{t("Measured reversal rates under single duplications: ", "單筆複製的反轉率量測：")}<a href="https://arxiv.org/abs/2610.19570" target="_blank" rel="noreferrer">Ban et al. (2026), Geometric Kernel Diversity</a></li>
-          <li>{t("Coverage: this site shows the course study and follow-up Steps 0 to 3. The Vendi q = 2 test of the formula, run after Step 3, is complete but not shown here: ", "涵蓋範圍：本站呈現課程研究與後續研究 Step 0 至 Step 3。Step 3 之後的 Vendi q = 2 公式檢驗已完成，但不在本站呈現：")}<a href={`${REPOSITORY}/blob/main/docs/followup/q2.md`} target="_blank" rel="noreferrer">{t("q = 2 report", "q = 2 報告")}</a>, <a href={`${REPOSITORY}/blob/main/docs/followup/protocol-q2.md`} target="_blank" rel="noreferrer">{t("protocol", "規格")}</a>, <a href={`${REPOSITORY}/blob/main/docs/followup/verification/q2.md`} target="_blank" rel="noreferrer">{t("checks", "核對")}</a></li>
+          <li>{t("Coverage: this site shows the core experiments and follow-up Steps 0 to 3. The Vendi q = 2 test of the formula, run after Step 3, is complete but not shown here: ", "涵蓋範圍：本站呈現核心實驗與後續研究 Step 0 至 Step 3。Step 3 之後的 Vendi q = 2 公式檢驗已完成，但不在本站呈現：")}<a href={`${REPOSITORY}/blob/main/docs/followup/q2.md`} target="_blank" rel="noreferrer">{t("q = 2 report", "q = 2 報告")}</a>, <a href={`${REPOSITORY}/blob/main/docs/followup/protocol-q2.md`} target="_blank" rel="noreferrer">{t("protocol", "規格")}</a>, <a href={`${REPOSITORY}/blob/main/docs/followup/verification/q2.md`} target="_blank" rel="noreferrer">{t("checks", "核對")}</a></li>
           <li>{t("Study documents: ", "研究文件：")}<Source path="docs/followup/README.md">{t("overview", "總覽")}</Source>, <Source path="docs/followup/protocol.md">{t("protocol", "規格")}</Source>, <Source path="docs/followup/step3.md">{t("Step 3 report", "Step 3 報告")}</Source>, <Source path="docs/followup/protocol-step3.md">{t("Step 3 protocol", "Step 3 規格")}</Source>, <Source path="docs/followup/verification/step3.md">{t("Step 3 checks", "Step 3 核對")}</Source></li>
           <li>{t("Interface type: IBM Plex, SIL Open Font License 1.1.", "介面字體：IBM Plex，SIL Open Font License 1.1。")}</li>
         </ul>

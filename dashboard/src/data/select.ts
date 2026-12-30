@@ -1,7 +1,7 @@
 /** Pure selectors. Pages never compute statistics inline. */
 import {
-  COURSE_METRICS, METRICS, PERCENTS, REPRESENTATIONS,
-  type Arrangement, type CourseMetric, type Direction, type Exp2, type Family, type Grid, type Metric,
+  CORE_METRICS, METRICS, PERCENTS, REPRESENTATIONS,
+  type Arrangement, type CoreMetric, type Direction, type Exp2, type Family, type Grid, type Metric,
   type Percent, type Representation, type RepresentationOrAll, type ScalePredictor, type Step1Scores, type Table,
 } from "./contracts";
 
@@ -39,7 +39,7 @@ export function directionOf(reference: number, compared: number): Direction {
 }
 
 export const repIndex = (name: Representation) => REPRESENTATIONS.indexOf(name);
-export const courseMetricIndex = (name: CourseMetric) => COURSE_METRICS.indexOf(name);
+export const coreMetricIndex = (name: CoreMetric) => CORE_METRICS.indexOf(name);
 export const metricIndex = (name: Metric) => METRICS.indexOf(name);
 export const percentIndex = (percent: Percent) => PERCENTS.indexOf(percent);
 

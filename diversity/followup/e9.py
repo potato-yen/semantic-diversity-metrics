@@ -15,12 +15,14 @@ from ..extension import read_csv
 from ..extension_models import VECTOR_CACHE, load_model_vectors, peak_rss
 from ..settings import GRAM_ATOL, PAIR_ATOL, PAIR_RTOL
 from ..vectors import digest
-from . import course
+from . import core
 from .encode import CORPUS_SHA256, MODELS, input_sha256, load_corpus, write_checksums
 from .full import ordered_ids
 
 OUTPUT = Path("outputs/followup/E9")
-FLOWS = {"frozen": course.FROZEN, "fp32": course.OUTPUT}
+FLOWS = {"frozen": core.FROZEN, "fp32": core.OUTPUT}
+# The committed E9 record lists the core results under their directory name before the rename.
+LEGACY_SUMS = "outputs/followup/course/SHA256SUMS"
 # Representation names follow the frozen tables, where "qwen" is Qwen3-Embedding-0.6B.
 DIMENSIONS = {"qwen": (128, 256, 512, 1024), "qwen4b": (128, 256, 512, 1024, 2048, 2560)}
 FROZEN_CACHES = {"qwen": "qwen06b-mps", "qwen4b": "qwen4b-cuda"}
@@ -73,8 +75,8 @@ def pairwise(vectors):
 
 def load_frozen_vectors(representation):
     matrix, manifest = load_model_vectors(VECTOR_CACHE / FROZEN_CACHES[representation])
-    published = read_json(course.FROZEN / "run.json")["representations"][representation]
-    settings, expected = manifest["settings"], MODELS[course.CACHE_KEYS[representation]]
+    published = read_json(core.FROZEN / "run.json")["representations"][representation]
+    settings, expected = manifest["settings"], MODELS[core.CACHE_KEYS[representation]]
     if (manifest["sha256"] != published["sha256"] or settings["eligible_sha256"] != CORPUS_SHA256
             or any(settings[name] != expected[name] for name in ("model", "revision", "dimension"))):
         raise ValueError(f"The frozen {representation} cache differs from the published run")
@@ -84,7 +86,7 @@ def load_frozen_vectors(representation):
 def score_subsets(ledgers, flow, representation, index, matrix):
     scores = []
     for item in ledgers:
-        vectors = matrix[course.positions(item["samples"], index)]
+        vectors = matrix[core.positions(item["samples"], index)]
         for dimension in DIMENSIONS[representation]:
             scores.append({"flow": flow, "representation": representation, "dimension": dimension,
                            **{key: item[key] for key in (*SUBSET, "level", "repeat", "baseline_id")},
@@ -98,7 +100,7 @@ def check_scores(scores, ledgers):
     expected = {(flow, representation, str(dimension), *key) for flow in FLOWS
                 for representation, dimensions in DIMENSIONS.items()
                 for dimension in dimensions for key in items}
-    if course.by_key(scores, (*METHOD, *SUBSET)).keys() != expected:
+    if core.by_key(scores, (*METHOD, *SUBSET)).keys() != expected:
         raise ValueError("Incomplete or unexpected score coverage")
     typed = []
     for row in scores:
@@ -147,7 +149,7 @@ def compare_flows(pairs):
     keys = ("representation", "dimension", *SUBSET)
     frozen, fp32 = ([pair for pair in pairs if pair["flow"] == flow] for flow in FLOWS)
     groups = defaultdict(list)
-    for old, new in course.matched(frozen, fp32, keys):
+    for old, new in core.matched(frozen, fp32, keys):
         groups[old["representation"], old["dimension"]].append((old, new))
     result = []
     for (representation, dimension), group in groups.items():
@@ -191,26 +193,26 @@ def check_full_dimension(scores, pairs):
                       for row in read_csv(directory / f"{name}.csv")
                       if row["metric"] == "pairwise" and row["representation"] in DIMENSIONS
                       and row["subset_id"] in subset_ids]
-            course.check_table(f"{flow} full-dimension {name}", full, stored, keys)
+            core.check_table(f"{flow} full-dimension {name}", full, stored, keys)
             checked += len(full)
     return checked
 
 
 def pollution_ledgers():
-    ledgers = [item for item in course.load_frozen() if item["experiment"] == "C"]
+    ledgers = [item for item in core.load_frozen() if item["experiment"] == "C"]
     if sum(item["level"] != 0 for item in ledgers) != PAIRS:
         raise ValueError(f"Expected {PAIRS} polluted subsets")
     return ledgers
 
 
 def run():
-    record = course.start_run("e9")
+    record = core.start_run("e9")
     if OUTPUT.exists():
         raise FileExistsError(f"{OUTPUT} already exists and will not be overwritten")
     started = perf_counter()
     ledgers = pollution_ledgers()
-    course.check_directory(course.OUTPUT, course.FILES)
-    course.check_inputs(read_json(course.OUTPUT / "run.json"))
+    core.check_directory(core.OUTPUT, core.FILES)
+    core.check_inputs(read_json(core.OUTPUT / "run.json"))
     rows = load_corpus()
     ids = ordered_ids(rows)
     # The frozen caches follow the clean corpus order. The FP32 caches follow ordered_ids.
@@ -225,7 +227,7 @@ def run():
             if flow == "frozen":
                 matrix, vectors[flow][representation] = load_frozen_vectors(representation)
             else:
-                matrix, hashes = course.load_fp32(course.CACHE_KEYS[representation], ids)
+                matrix, hashes = core.load_fp32(core.CACHE_KEYS[representation], ids)
                 vectors[flow][representation] = hashes["vectors_sha256"]
             scores.extend(score_subsets(ledgers, flow, representation, indices[flow], matrix))
             del matrix
@@ -235,19 +237,19 @@ def run():
 
     with TemporaryDirectory(prefix=".E9-", dir=OUTPUT.parent) as directory:
         staging = Path(directory)
-        course.write_csv(staging / "scores.csv", scores)
+        core.write_csv(staging / "scores.csv", scores)
         scores = check_scores(read_csv(staging / "scores.csv"), ledgers)
         tables = build_tables(scores)
         checked = check_full_dimension(scores, tables["paired_differences"])
         for name, table in tables.items():
-            course.write_csv(staging / f"{name}.csv", table)
-        course.load_frozen()  # The frozen package must be unchanged after the run.
+            core.write_csv(staging / f"{name}.csv", table)
+        core.load_frozen()  # The frozen package must be unchanged after the run.
         seconds["total"] = perf_counter() - started
-        sums = course.OUTPUT / "SHA256SUMS"
+        sums = core.OUTPUT / "SHA256SUMS"
         write_json(staging / "run.json", {
             "stage": "E9 Qwen dimension prefixes on the frozen C subsets", **record,
-            "input_sha256": {**input_sha256(), **course.frozen_inputs(),
-                             course.FULL_RUN.as_posix(): digest(course.FULL_RUN),
+            "input_sha256": {**input_sha256(), **core.frozen_inputs(),
+                             core.FULL_RUN.as_posix(): digest(core.FULL_RUN),
                              sums.as_posix(): digest(sums)},
             "vectors_sha256": vectors,
             "settings": {"dimensions": DIMENSIONS, "normalization": "float64 L2 after truncation",
@@ -273,16 +275,17 @@ def report(rows):
 def verify():
     """Rebuild every table from the committed scores. No vectors are read and no result is written."""
     ledgers = pollution_ledgers()
-    course.check_directory(course.OUTPUT, course.FILES)
-    course.check_directory(OUTPUT, FILES)
+    core.check_directory(core.OUTPUT, core.FILES)
+    core.check_directory(OUTPUT, FILES)
     record = read_json(OUTPUT / "run.json")
-    course.check_inputs(record)
-    sums = course.OUTPUT / "SHA256SUMS"
-    if record["input_sha256"][sums.as_posix()] != digest(sums):
-        raise ValueError(f"E9 was built from a different version of {course.OUTPUT}")
-    published = read_json(course.FROZEN / "run.json")["representations"]
+    core.check_inputs(record)
+    sums = core.OUTPUT / "SHA256SUMS"
+    recorded = record["input_sha256"]
+    if recorded.get(sums.as_posix(), recorded.get(LEGACY_SUMS)) != digest(sums):
+        raise ValueError(f"E9 was built from a different version of {core.OUTPUT}")
+    published = read_json(core.FROZEN / "run.json")["representations"]
     for representation in DIMENSIONS:
-        official = course.official_run(course.CACHE_KEYS[representation])
+        official = core.official_run(core.CACHE_KEYS[representation])
         if (record["vectors_sha256"]["frozen"][representation] != published[representation]["sha256"]
                 or record["vectors_sha256"]["fp32"][representation] != official["vectors_sha256"]):
             raise ValueError(f"The {representation} vectors differ from the committed records")
@@ -290,7 +293,7 @@ def verify():
     tables = build_tables(scores)
     checked = check_full_dimension(scores, tables["paired_differences"])
     for name, table in tables.items():
-        course.check_table(name, table, read_csv(OUTPUT / f"{name}.csv"), TABLE_KEYS[name])
+        core.check_table(name, table, read_csv(OUTPUT / f"{name}.csv"), TABLE_KEYS[name])
     report(tables["flow_comparison"])
     print(f"Verified {len(scores)} scores and {len(tables)} tables, "
           f"{checked} full-dimension rows match both flows")

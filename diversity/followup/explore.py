@@ -19,7 +19,7 @@ from ..extension_models import peak_rss
 from ..metrics import cosine_gram, diversity_scores
 from ..settings import EIGENVALUE_ATOL, GRAM_ATOL, PAIR_ATOL, PAIR_RTOL
 from ..vectors import TFIDF, digest
-from . import course, frozen
+from . import core, frozen
 from .e9 import summarize_pairs
 from .encode import CORPUS_SHA256, git, input_sha256, load_corpus, write_checksums
 
@@ -40,7 +40,7 @@ TRIALS, PER_INTENT, COPIED, SELECTED = 60, 48, 12, 60
 POOL = CLASSES * (PER_INTENT + COPIED)
 
 SEEDS = {
-    "E1": (None, course.SEED_NOTE),
+    "E1": (None, core.SEED_NOTE),
     "E4": (BOOTSTRAP_SEED, "default_rng(180000) resamples clean bases 10,000 times for the "
                            "agreement intervals, n=300 first, then n=600. The draws are shared by every row."),
     "E5": ([8, 9], "default_rng([8, t]) places the copies and default_rng([9, t]) builds the "
@@ -81,7 +81,7 @@ def measure(X):
     spectrum = eigvalsh(gram / n)
     p = np.clip(spectrum, 0, None)
     p = p[p > 0] / p.sum()
-    if not course.close(np.exp(-(p @ np.log(p))), values["vendi"]):
+    if not core.close(np.exp(-(p @ np.log(p))), values["vendi"]):
         raise ValueError("Vendi q=1 differs from diversity.metrics")
     return {**values, "q2": float(1 / (p @ p)), "qinf": float(1 / p.max()),
             "lambda_max": float(spectrum[-1]), "mean_norm2": float(gram.sum() / n ** 2)}
@@ -141,7 +141,7 @@ def measure_subsets(ledgers, rows, matrices):
     for representation, matrix in matrices.items():
         started, mean = perf_counter(), corpus_mean(matrix)
         for item in ledgers:
-            X = dense(matrix, course.positions(item["samples"], index))
+            X = dense(matrix, core.positions(item["samples"], index))
             result.extend(measure(vectors) for vectors in (X, center(X, mean)))
         print(f"{representation}: {len(ledgers)} subsets, {perf_counter() - started:.1f} s", flush=True)
     return {"scores": [{**key, **values} for key, values in
@@ -153,11 +153,11 @@ def check_frozen(rows):
     keys = ("sample_size", "subset_id", "representation")
     actual = [{**{key: row[key] for key in keys}, "metric": metric, "score": row[metric]}
               for row in rows for metric in METRICS[:3]]
-    wanted = course.by_key(actual, course.SCORE_KEYS)
-    expected = [{key: row[key] for key in (*course.SCORE_KEYS, "score")}
-                for row in read_csv(course.FROZEN / "scores.csv")
-                if tuple(row[key] for key in course.SCORE_KEYS) in wanted]
-    course.check_table("frozen scores", actual, expected, course.SCORE_KEYS)
+    wanted = core.by_key(actual, core.SCORE_KEYS)
+    expected = [{key: row[key] for key in (*core.SCORE_KEYS, "score")}
+                for row in read_csv(core.FROZEN / "scores.csv")
+                if tuple(row[key] for key in core.SCORE_KEYS) in wanted]
+    core.check_table("frozen scores", actual, expected, core.SCORE_KEYS)
 
 
 def check_subsets(base, ledgers, representations):
@@ -167,8 +167,8 @@ def check_subsets(base, ledgers, representations):
     for row in rows:
         n = row["sample_size"]
         if not (np.isfinite([row[name] for name in (*METRICS, "lambda_max", "mean_norm2")]).all()
-                and course.close(row["qinf"] * row["lambda_max"], 1)
-                and course.close(row["pairwise"], (1 - row["mean_norm2"]) * n / (n - 1))
+                and core.close(row["qinf"] * row["lambda_max"], 1)
+                and core.close(row["pairwise"], (1 - row["mean_norm2"]) * n / (n - 1))
                 and row["mean_norm2"] <= row["lambda_max"] + EIGENVALUE_ATOL):
             raise ValueError(f"Inconsistent scores: {row}")
     check_frozen([row for row in rows if row["kind"] == "raw"])
@@ -456,12 +456,12 @@ def files(name):
 
 
 def select_ledgers(name):
-    ledgers = course.load_frozen()
+    ledgers = core.load_frozen()
     return ledgers if name == "E4" else [item for item in ledgers if item["experiment"] == "C"]
 
 
 def write_base(name, base, directory):
-    course.write_csv(directory / "scores.csv", base["scores"])
+    core.write_csv(directory / "scores.csv", base["scores"])
     for record in RECORDS[name]:
         write_jsonl(directory / f"{record}.jsonl", base[record])
 
@@ -476,11 +476,11 @@ def read_base(name, directory):
 def expected_inputs():
     """Return every committed input hash, including the caches, without reading a vector."""
     formal = FORMAL / "run.json"
-    return {**course.frozen_inputs(), formal.as_posix(): digest(formal), **frozen.published()[0]}
+    return {**core.frozen_inputs(), formal.as_posix(): digest(formal), **frozen.published()[0]}
 
 
 def run(name):
-    record = course.start_run("explore")
+    record = core.start_run("explore")
     git("ls-files", "--error-unmatch", "diversity/followup/frozen.py", "diversity/followup/e9.py")
     output = ROOT / name
     if output.exists():
@@ -503,8 +503,8 @@ def run(name):
         CHECK[name](base, ledgers, METHODS)
         tables = TABLES[name](base)
         for table, table_rows in tables.items():
-            course.write_csv(staging / f"{table}.csv", table_rows)
-        course.load_frozen()  # The frozen package must be unchanged after the run.
+            core.write_csv(staging / f"{table}.csv", table_rows)
+        core.load_frozen()  # The frozen package must be unchanged after the run.
         seconds.update(check_and_summarize=perf_counter() - before, total=perf_counter() - started)
         write_json(staging / "run.json", {
             "stage": f"{name} exploratory replay on the frozen v1-fp16 vectors", **record,
@@ -524,7 +524,7 @@ def run(name):
 def read_committed(name, ledgers):
     """Check the committed files and their inputs, and return the stored measurements."""
     output = ROOT / name
-    course.check_directory(output, files(name))
+    core.check_directory(output, files(name))
     recorded = read_json(output / "run.json")["input_sha256"]
     changed = [key for key, value in expected_inputs().items() if recorded.get(key) != value]
     if changed or recorded["clean_corpus_jsonl"] != CORPUS_SHA256:
@@ -539,7 +539,7 @@ def verify(name):
     base = read_committed(name, select_ledgers(name))
     tables = TABLES[name](base)
     for table, rows in tables.items():
-        course.check_table(table, rows, read_csv(ROOT / name / f"{table}.csv"), TABLE_KEYS[name][table])
+        core.check_table(table, rows, read_csv(ROOT / name / f"{table}.csv"), TABLE_KEYS[name][table])
     report(name, tables)
     print(f"Verified {len(base['scores'])} score rows and {len(tables)} tables in {ROOT / name}")
 
@@ -549,9 +549,9 @@ def verify_tfidf(name):
     ledgers = select_ledgers(name)
     committed = read_committed(name, ledgers)
     rows = load_corpus()
-    base = MEASURE[name](ledgers, rows, {"tfidf": course.fit_tfidf(rows)})
+    base = MEASURE[name](ledgers, rows, {"tfidf": core.fit_tfidf(rows)})
     CHECK[name](base, ledgers, ("tfidf",))
-    course.check_table("scores", base["scores"], course.only_tfidf(committed["scores"]), SCORE_KEYS[name])
+    core.check_table("scores", base["scores"], core.only_tfidf(committed["scores"]), SCORE_KEYS[name])
     if name == "E5":
         for record in committed["selection"]:
             record["selected"] = {kind: {"tfidf": group["tfidf"]}
@@ -563,7 +563,7 @@ def verify_tfidf(name):
         # "none" marks the random selection, which uses no representation.
         reference = [row for row in read_csv(ROOT / name / f"{table}.csv")
                      if row["representation"] in ("tfidf", "none")]
-        course.check_table(table, table_rows, reference, TABLE_KEYS[name][table])
+        core.check_table(table, table_rows, reference, TABLE_KEYS[name][table])
     print(f"TF-IDF: {len(base['scores'])} score rows and {len(tables)} tables match {ROOT / name}")
 
 

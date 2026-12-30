@@ -17,7 +17,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 import anchors
-import build_course
+import build_core
 import build_explore
 import build_step1
 import build_step2
@@ -33,9 +33,10 @@ REVISION = "2b050bca2a5ab8997f88e9beac2855334ffc19c1"
 
 # Verification state of each scored package. A record is pinned by hash, so an updated record
 # stops the build until a person has read it and changed the status here.
+# The core experiments' record predates their rename and keeps its original file name.
 RECORDS = "docs/followup/verification/"
 VERIFICATION = {
-    "course": ("verified", RECORDS + "course.md"),
+    "core": ("verified", RECORDS + "course.md"),
     "step1": ("verified", RECORDS + "step1.md"),
     "step2": ("verified", RECORDS + "step2.md"),
     "exp1": ("verified", RECORDS + "step3.md"),
@@ -50,7 +51,7 @@ RECORD_HASHES = {
     RECORDS + "step3.md": "8834f2630831c8554f5e02403ea87a226a318795083d1583b11058fad2ef1395",
 }
 RUNS = {
-    "course": "outputs/followup/course/run.json",
+    "core": "outputs/followup/core/run.json",
     "step1": "outputs/followup/step1/results/run.json",
     "step2Predictions": "outputs/followup/step2/predictions/run.json",
     "step2": "outputs/followup/step2/results/run.json",
@@ -113,7 +114,7 @@ def build(root=ROOT):
     corpus = sources.json(CORPUS)
     index = corpus_index(corpus)
     files = {"corpus/clinc150.json": corpus_file(corpus)}
-    files |= build_course.build(sources, index)
+    files |= build_core.build(sources, index)
     files |= build_step1.build(sources, index)
     step2_files, step2 = build_step2.build(sources)
     files |= step2_files

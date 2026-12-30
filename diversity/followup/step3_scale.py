@@ -24,7 +24,7 @@ from ..metrics import cosine_gram
 from ..sampling import draw, sampling_pool
 from ..settings import GRAM_ATOL, PAIR_ATOL, PAIR_RTOL
 from ..vectors import digest
-from . import course, wos
+from . import core, wos
 from .encode import MODELS, git, input_sha256, load_corpus, write_checksums
 from .simulation import check_distances, count_changes, distances, drops, mean_distance, params
 from .simulation import predict as reversal_probability
@@ -269,7 +269,7 @@ def matrix_loader(dataset):
 
 
 def rows_of(matrix, index, ids):
-    positions = course.positions([{"id": i} for i in ids], index)
+    positions = core.positions([{"id": i} for i in ids], index)
     return matrix[positions]
 
 
@@ -487,7 +487,7 @@ def read_predictions(experiment, directory):
                  for choice in (SETTINGS if experiment == "exp2" else B_SIZES)
                  for name in METHODS for t in range(BASES) for percent in RATES])
     for row in rows:
-        if not course.close(row["predicted"], reversal_probability(
+        if not core.close(row["predicted"], reversal_probability(
                 row["d_w"], row["s_plus"], row["n"], row["percent"] / 100)):
             raise ValueError(f"The prediction does not follow from d_w and s_plus: {row}")
     return rows
@@ -528,7 +528,7 @@ def inputs(experiment, stage):
             names = {name for name in names if "validation" not in name}
         result.update(file_hashes(ROOT / f"{experiment}-samples", ("SHA256SUMS", *names)))
         result.update(file_hashes(ENCODING, ("SHA256SUMS", *ENCODING_FILES)))
-        result[course.FULL_RUN.as_posix()] = digest(course.FULL_RUN)
+        result[core.FULL_RUN.as_posix()] = digest(core.FULL_RUN)
     if stage == "results":
         result.update(file_hashes(ROOT / f"{experiment}-predictions",
                                   ("SHA256SUMS", *STAGES[f"{experiment}-predictions"])))
@@ -552,7 +552,7 @@ def seeds(experiment):
 
 
 def begin():
-    record = course.start_run("step3_scale")
+    record = core.start_run("step3_scale")
     git("ls-files", "--error-unmatch", MODULE, TESTS)
     return record
 
@@ -564,7 +564,7 @@ def check_absent(stage):
 
 
 def check_caches():
-    missing = [str(root / key / name) for root in (CACHE, course.FP32) for key in MODELS
+    missing = [str(root / key / name) for root in (CACHE, core.FP32) for key in MODELS
                for name in CACHE_FILES if not (root / key / name).exists()]
     if missing:
         raise FileNotFoundError(f"Missing cache files: {', '.join(missing)}")
@@ -597,7 +597,7 @@ def write_lists(experiment, staging):
     for dataset, records in lists.items():
         for part, rows in records.items():
             write_jsonl(staging / list_name(experiment, dataset, part), rows)
-    course.write_csv(staging / "overlap.csv", overlap_table(lists, levels(experiment)))
+    core.write_csv(staging / "overlap.csv", overlap_table(lists, levels(experiment)))
     return {}
 
 
@@ -636,7 +636,7 @@ def predict():
     rows["exp3b"] = predict_exp3b(read_part("exp3b", "wos", "calibration"), matrices)
     for experiment in EXPERIMENTS:
         def write(staging):
-            course.write_csv(staging / "predictions.csv", rows[experiment])
+            core.write_csv(staging / "predictions.csv", rows[experiment])
             read_predictions(experiment, staging)
             return {}
         save(experiment, "predictions", record, write)
@@ -653,7 +653,7 @@ def score(confirmed):
         if not published(commit):
             raise ValueError(f"Push the predictions commit {commit} before scoring")
         for stage in ("samples", "predictions"):
-            course.check_directory(ROOT / f"{experiment}-{stage}", STAGES[f"{experiment}-{stage}"])
+            core.check_directory(ROOT / f"{experiment}-{stage}", STAGES[f"{experiment}-{stage}"])
     check_absent("results")
     if RAW.exists():
         raise FileExistsError(f"{RAW} holds the counts of an earlier run. Scoring runs only once.")
@@ -674,14 +674,14 @@ def score(confirmed):
         del matrices
     RAW.mkdir(parents=True, exist_ok=True)  # Local copy, so a later error cannot lose the counts.
     for name, rows in (*simulations.items(), ("parameters", parameters)):
-        course.write_csv(RAW / f"{name}.csv", rows)
+        core.write_csv(RAW / f"{name}.csv", rows)
     for experiment in EXPERIMENTS:
         def write(staging):
-            course.write_csv(staging / "simulations.csv", simulations[experiment])
+            core.write_csv(staging / "simulations.csv", simulations[experiment])
             if experiment == "exp2":
-                course.write_csv(staging / "parameters.csv", parameters)
+                core.write_csv(staging / "parameters.csv", parameters)
             for name, table in result_tables(experiment, staging).items():
-                course.write_csv(staging / f"{name}.csv", table)
+                core.write_csv(staging / f"{name}.csv", table)
             return {"first_draw_max_identity_gap": {name: value for name, value in gaps.items()
                                                     if name.startswith(experiment)}}
         save(experiment, "results", record, write)
@@ -704,7 +704,7 @@ def verify():
             if not directory.exists():
                 print(f"{directory} does not exist yet, so it was not verified")
                 continue
-            course.check_directory(directory, STAGES[directory.name])
+            core.check_directory(directory, STAGES[directory.name])
             record = read_json(directory / "run.json")
             check_inputs(record, inputs(experiment, stage), directory)
             if (record["settings"] != read_json_text(settings(experiment))
@@ -722,7 +722,7 @@ def verify():
                 if stage == "predictions":
                     read_predictions(experiment, directory)
             for name, table in tables.items():
-                course.check_table(name, table, read_csv(directory / f"{name}.csv"), KEYS[name])
+                core.check_table(name, table, read_csv(directory / f"{name}.csv"), KEYS[name])
             print(f"Verified {directory}")
     if (ROOT / "exp2-results").exists():
         report()

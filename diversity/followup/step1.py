@@ -27,7 +27,7 @@ from ..extension_models import peak_rss
 from ..sampling import draw, sampling_pool, validate_subset
 from ..settings import EIGENVALUE_ATOL, GRAM_ATOL, PAIR_ATOL, PAIR_RTOL
 from ..vectors import TFIDF, digest
-from . import course
+from . import core
 from .encode import CORPUS_SHA256, git, input_sha256, load_corpus, write_checksums
 from .explore import KINDS, METRICS, center, copies, corpus_mean, dense, measure
 from .full import ordered_ids
@@ -256,7 +256,7 @@ def check_tracked():
 
 
 def sample():
-    record = course.start_run("step1")
+    record = core.start_run("step1")
     check_tracked()
     if SAMPLES.exists():
         raise FileExistsError(f"{SAMPLES} already exists and will not be overwritten")
@@ -292,7 +292,7 @@ def sample_settings():
 
 def read_samples(rows):
     """Check the stored samples against their checksums, inputs and a fresh replay."""
-    course.check_directory(SAMPLES, SAMPLE_FILES)
+    core.check_directory(SAMPLES, SAMPLE_FILES)
     stored = read_json(SAMPLES / "run.json")
     changed = [key for key, value in data_inputs().items() if stored["input_sha256"].get(key) != value]
     if changed or stored["input_sha256"]["clean_corpus_jsonl"] != CORPUS_SHA256:
@@ -352,7 +352,7 @@ def score_representation(representation, matrix, index, bases, records):
     mean = corpus_mean(matrix)
     result = []
     for item in bases:
-        X = dense(matrix, course.positions(item["samples"], index))
+        X = dense(matrix, core.positions(item["samples"], index))
         for kind, vectors in zip(KINDS, (X, center(X, mean)), strict=True):
             result.append(measure(vectors))
             for rate in RATES:
@@ -378,8 +378,8 @@ def check_scores(scores, bases, records, representations=METHODS):
         if not (np.isfinite(values).all()
                 and all(0 <= row[name] <= 2 for name in ("pairwise", "nearest_neighbor"))
                 and all(1 - GRAM_ATOL <= row[name] <= n + GRAM_ATOL for name in ("vendi", "q2", "qinf"))
-                and course.close(row["qinf"] * row["lambda_max"], 1)
-                and course.close(row["pairwise"], (1 - row["mean_norm2"]) * n / (n - 1))
+                and core.close(row["qinf"] * row["lambda_max"], 1)
+                and core.close(row["pairwise"], (1 - row["mean_norm2"]) * n / (n - 1))
                 and row["mean_norm2"] <= row["lambda_max"] + EIGENVALUE_ATOL):
             raise ValueError(f"Inconsistent or out-of-range scores: {row}")
     identical = {(record["t"], record["rate"], name) for record in records
@@ -398,14 +398,14 @@ def check_scores(scores, bases, records, representations=METHODS):
 def load_matrix(representation, rows, ids):
     """Return (matrix, row index, vector hashes). TF-IDF stays sparse."""
     if representation == "tfidf":
-        return course.fit_tfidf(rows), {row["id"]: i for i, row in enumerate(rows)}, None
-    key = course.CACHE_KEYS[representation]
-    matrix, hashes = course.load_fp32(key, ids)  # Checks IDs, order, hashes and unit rows.
+        return core.fit_tfidf(rows), {row["id"]: i for i, row in enumerate(rows)}, None
+    key = core.CACHE_KEYS[representation]
+    matrix, hashes = core.load_fp32(key, ids)  # Checks IDs, order, hashes and unit rows.
     return matrix, {sample_id: i for i, sample_id in enumerate(ids)}, hashes
 
 
 def score():
-    record = course.start_run("step1")
+    record = core.start_run("step1")
     check_tracked()
     samples_commit = require_committed_samples()
     if RESULTS.exists():
@@ -414,8 +414,8 @@ def score():
     rows = load_corpus()
     bases, records = read_samples(rows)
     ids = ordered_ids(rows)
-    for key in course.CACHE_KEYS.values():
-        course.official_run(key)  # Fail before the long computation if a record is missing.
+    for key in core.CACHE_KEYS.values():
+        core.official_run(key)  # Fail before the long computation if a record is missing.
     seconds = {"load_and_validate": perf_counter() - started}
 
     scores, vectors = [], {}
@@ -423,7 +423,7 @@ def score():
         before = perf_counter()
         matrix, index, hashes = load_matrix(representation, rows, ids)
         if hashes is not None:
-            vectors[course.CACHE_KEYS[representation]] = hashes
+            vectors[core.CACHE_KEYS[representation]] = hashes
         scores.extend(score_representation(representation, matrix, index, bases, records))
         del matrix
         seconds[representation] = perf_counter() - before
@@ -433,12 +433,12 @@ def score():
     RESULTS.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix=".results-", dir=RESULTS.parent) as directory:
         staging = Path(directory)
-        course.write_csv(staging / "scores.csv", scores)
+        core.write_csv(staging / "scores.csv", scores)
         stored = read_scores(staging / "scores.csv")  # Build the tables from what is published.
         identical = check_scores(stored, bases, records)
         tables = build_tables(stored, records)
         for name, table in tables.items():
-            course.write_csv(staging / f"{name}.csv", table)
+            core.write_csv(staging / f"{name}.csv", table)
         read_samples(rows)  # The samples must be unchanged after the run.
         if require_committed_samples() != samples_commit:
             raise ValueError(f"{SAMPLES} changed during the run")
@@ -447,7 +447,7 @@ def score():
             "stage": "Step 1 scores of the committed CLINC150 samples with FP32 vectors", **record,
             "seed": SEEDS, "seed_note": SEED_NOTE, "samples_commit": samples_commit,
             "input_sha256": {**input_sha256(), **samples_inputs(),
-                             course.FULL_RUN.as_posix(): digest(course.FULL_RUN)},
+                             core.FULL_RUN.as_posix(): digest(core.FULL_RUN)},
             "vectors": vectors, "settings": score_settings(),
             "score_rows": len(scores), "identical_variant_pairs": identical,
             "table_rows": {name: len(table) for name, table in tables.items()},
@@ -459,7 +459,7 @@ def score():
 
 
 def score_settings():
-    return {"representations": list(METHODS), "cache_keys": course.CACHE_KEYS,
+    return {"representations": list(METHODS), "cache_keys": core.CACHE_KEYS,
             "kinds": list(KINDS), "metrics": list(METRICS), "extra": list(EXTRA),
             "tfidf": TFIDF, "centering": "subtract the full-corpus mean of unit rows, then L2",
             "gram_atol": GRAM_ATOL, "eigenvalue_atol": EIGENVALUE_ATOL,
@@ -631,14 +631,14 @@ def e4_row(table, representation, kind, n, size_index, rate, name):
 # Verification and the command line
 
 def check_results_inputs(record):
-    expected = {**data_inputs(), **samples_inputs(), course.FULL_RUN.as_posix(): digest(course.FULL_RUN)}
+    expected = {**data_inputs(), **samples_inputs(), core.FULL_RUN.as_posix(): digest(core.FULL_RUN)}
     changed = [key for key, value in expected.items() if record["input_sha256"].get(key) != value]
     if changed or record["input_sha256"]["clean_corpus_jsonl"] != CORPUS_SHA256:
         raise ValueError(f"{RESULTS} was built from different inputs: {changed}")
     if record["settings"] != read_json_text(score_settings()) or record["seed"] != SEEDS:
         raise ValueError(f"{RESULTS} was built with different settings or seeds")
-    for key in course.CACHE_KEYS.values():
-        official = course.official_run(key)
+    for key in core.CACHE_KEYS.values():
+        official = core.official_run(key)
         if record["vectors"].get(key) != {name: official[name]
                                           for name in ("ids_sha256", "vectors_sha256")}:
             raise ValueError(f"The {key} vectors differ from the committed encoding record")
@@ -652,7 +652,7 @@ def verify():
     if not RESULTS.exists():
         print(f"{RESULTS} does not exist yet, so only the samples were verified")
         return
-    course.check_directory(RESULTS, RESULT_FILES)
+    core.check_directory(RESULTS, RESULT_FILES)
     record = read_json(RESULTS / "run.json")
     check_results_inputs(record)
     scores = read_scores(RESULTS / "scores.csv")
@@ -661,7 +661,7 @@ def verify():
         raise ValueError("Recorded counts differ from the stored scores")
     tables = build_tables(scores, records)
     for name, table in tables.items():
-        course.check_table(name, table, read_csv(RESULTS / f"{name}.csv"), TABLE_KEYS[name])
+        core.check_table(name, table, read_csv(RESULTS / f"{name}.csv"), TABLE_KEYS[name])
     report(tables)
     print(f"Verified {len(scores)} score rows and {len(tables)} tables in {RESULTS}")
 

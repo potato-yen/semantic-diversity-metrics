@@ -18,7 +18,7 @@ from ..extension_4b import METHODS
 from ..extension_models import peak_rss
 from ..settings import GRAM_ATOL
 from ..vectors import TFIDF, digest
-from . import course, wos
+from . import core, wos
 from .encode import MODELS, git, write_checksums
 from .explore import dense
 from .full import ordered_ids
@@ -61,7 +61,7 @@ def predict_representation(bases, index, matrix, percents):
     """Predict every base and rate, ordered by t. Only calibration rows of matrix are read."""
     result = []
     for base in sorted(bases, key=lambda base: base["t"]):
-        X = dense(matrix, course.positions(base["samples"], index))
+        X = dense(matrix, core.positions(base["samples"], index))
         dw, s_plus, probabilities = calibrate(X, percents)
         result.extend({"t": base["t"], "percent": percent, "d_w": dw, "s_plus": s_plus,
                        "predicted": probability}
@@ -101,7 +101,7 @@ def settings():
     return {"representations": list(METHODS), "percents": list(RATES), "bases": BASES,
             "calibration_texts": CLASSES * wos.CALIBRATION, "target_size": SIZE,
             "formula": "Phi(-d_w * sqrt(r / (2 * 600)) / s_plus), s_plus = 99/100 * s_minus",
-            "tfidf": TFIDF, "cache_keys": course.CACHE_KEYS}
+            "tfidf": TFIDF, "cache_keys": core.CACHE_KEYS}
 
 
 def check_predictions(rows):
@@ -110,7 +110,7 @@ def check_predictions(rows):
         raise ValueError("Predictions do not cover every representation, base, and rate in order")
     for row in rows:
         probability = reversal_probability(row["d_w"], row["s_plus"], SIZE, row["percent"] / 100)
-        if not course.close(row["predicted"], probability):
+        if not core.close(row["predicted"], probability):
             raise ValueError(f"The prediction does not follow from d_w and s_plus: {row}")
 
 
@@ -133,16 +133,16 @@ def predict():
         raise FileExistsError(f"{PREDICTIONS} already exists and will not be overwritten")
     started = perf_counter()
     for directory, files in ((BASELINE, BASELINE_FILES), (ENCODING, ENCODING_FILES)):
-        course.check_directory(directory, files)
+        core.check_directory(directory, files)
     bases = read_calibration()
     rows = load_wos_corpus()  # Checks the corpus checksum.
     ids, result = ordered_ids(rows), []
     # TF-IDF comes last, so that an invalid cache stops the run before anything is fitted.
-    for name in (*course.CACHE_KEYS, "tfidf"):
+    for name in (*core.CACHE_KEYS, "tfidf"):
         if name == "tfidf":
-            matrix, order = course.fit_tfidf(rows), [row["id"] for row in rows]
+            matrix, order = core.fit_tfidf(rows), [row["id"] for row in rows]
         else:
-            matrix, order = load_cache(course.CACHE_KEYS[name], ids), ids
+            matrix, order = load_cache(core.CACHE_KEYS[name], ids), ids
         index = {row_id: i for i, row_id in enumerate(order)}
         result.extend({"representation": name, **row}
                       for row in predict_representation(bases, index, matrix, RATES))
@@ -152,7 +152,7 @@ def predict():
     with TemporaryDirectory(prefix=".predictions-", dir=ROOT) as directory:
         staging = Path(directory) / PREDICTIONS.name
         staging.mkdir()
-        course.write_csv(staging / "predictions.csv", result)
+        core.write_csv(staging / "predictions.csv", result)
         check_predictions(read_predictions(staging / "predictions.csv"))
         write_json(staging / "run.json", {
             "stage": "Step 2 WOS reversal rates predicted from 100 calibration texts per base",
@@ -170,7 +170,7 @@ def verify():
     if not PREDICTIONS.exists():
         print(f"{PREDICTIONS} does not exist yet, so it was not verified")
         return
-    course.check_directory(PREDICTIONS, PREDICTIONS_FILES)
+    core.check_directory(PREDICTIONS, PREDICTIONS_FILES)
     record = read_json(PREDICTIONS / "run.json")
     check_inputs(record, prediction_inputs(), PREDICTIONS)
     if record["settings"] != read_json_text(settings()):

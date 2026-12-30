@@ -21,7 +21,7 @@ jobs:
           uv sync --frozen
           source .venv/bin/activate
           python -m unittest discover -s tests
-          python -m diversity.followup.course --verify
+          python -m diversity.followup.core --verify
           python -m diversity.followup.e9 --verify
           python -m diversity.followup.wos --verify
           for e in E1 E4 E5; do

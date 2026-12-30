@@ -15,7 +15,7 @@ from ..data import normalize, read_json, write_json
 from ..extension import read_csv
 from ..extension_models import peak_rss
 from ..vectors import digest
-from . import course
+from . import core
 from .encode import MODELS, write_checksums
 
 DATA = Path("data/followup/wos")
@@ -245,7 +245,7 @@ def report(tables, summary):
 
 
 def run():
-    record = course.start_run("wos")
+    record = core.start_run("wos")
     record["seed_note"] = "No random numbers are used. Rows are only filtered and counted."
     record["environment"]["packages"]["tokenizers"] = version("tokenizers")
     if OUTPUT.exists():
@@ -265,13 +265,13 @@ def run():
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix=".E8-", dir=OUTPUT.parent) as directory:
         staging = Path(directory)
-        course.write_csv(staging / "rows.csv", rows)
+        core.write_csv(staging / "rows.csv", rows)
         tables = build_tables(check_rows(read_csv(staging / "rows.csv")))
         summary = summarize(tables)
         if len(direct) != summary["eligible"]:
             raise ValueError("The text-free rows give a different result from the source texts")
         for name, table in tables.items():
-            course.write_csv(staging / f"{name}.csv", table)
+            core.write_csv(staging / f"{name}.csv", table)
         seconds["total"] = perf_counter() - started
         write_json(staging / "run.json", {
             "stage": "E8 WOS-46985 eligibility and subdomain quota", **record,
@@ -288,7 +288,7 @@ def run():
 
 def verify():
     """Rebuild every table from the text-free rows. No source text is read or downloaded."""
-    course.check_directory(OUTPUT, FILES)
+    core.check_directory(OUTPUT, FILES)
     record = read_json(OUTPUT / "run.json")
     for path, expected in CHECKSUMS.items():
         if record["input_sha256"].get(path.as_posix()) != expected:
@@ -298,7 +298,7 @@ def verify():
     rows = check_rows(read_csv(OUTPUT / "rows.csv"))
     tables = build_tables(rows)
     for name, table in tables.items():
-        course.check_table(name, table, read_csv(OUTPUT / f"{name}.csv"), TABLE_KEYS[name])
+        core.check_table(name, table, read_csv(OUTPUT / f"{name}.csv"), TABLE_KEYS[name])
     summary = summarize(tables)
     if record["summary"] != summary:
         raise ValueError("The summary in run.json differs from the rebuilt tables")

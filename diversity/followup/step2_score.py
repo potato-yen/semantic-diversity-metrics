@@ -22,7 +22,7 @@ from ..extension_4b import METHODS
 from ..extension_models import peak_rss
 from ..settings import EIGENVALUE_ATOL, GRAM_ATOL, PAIR_ATOL, PAIR_RTOL
 from ..vectors import TFIDF, digest
-from . import course
+from . import core
 from .encode import MODELS, git, load_corpus, write_checksums
 from .explore import KINDS, METRICS, center, copies, corpus_mean, dense, measure
 from .full import ordered_ids
@@ -171,7 +171,7 @@ def simulate(bases, matrices, draws=DRAWS):
         replay.append(record)
         if base["t"] != current:
             current = base["t"]
-            X = {name: dense(matrix, course.positions(base["samples"], index))
+            X = {name: dense(matrix, core.positions(base["samples"], index))
                  for name, (matrix, index) in matrices.items()}
             D = {name: distances(vectors) for name, vectors in X.items()}
             if current % 10 == 0:
@@ -203,7 +203,7 @@ def describe(dataset, bases, matrices, seed_start):
     for name, (matrix, index) in matrices.items():
         mean = corpus_mean(matrix)
         for base in bases:
-            X = dense(matrix, course.positions(base["samples"], index))
+            X = dense(matrix, core.positions(base["samples"], index))
             for kind, vectors in zip(KINDS, (X, center(X, mean)), strict=True):
                 key = {"dataset": dataset, "representation": name, "t": base["t"], "kind": kind}
                 rows.append({**key, "percent": 0, "variant": "clean", **measure(vectors)})
@@ -338,11 +338,11 @@ def check_scores(scores, simulations):
         if not (np.isfinite([row[name] for name in (*METRICS, *EXTRA)]).all()
                 and all(0 <= row[name] <= 2 for name in ("pairwise", "nearest_neighbor"))
                 and all(1 - GRAM_ATOL <= row[name] <= SIZE + GRAM_ATOL for name in ("vendi", "q2", "qinf"))
-                and course.close(row["qinf"] * row["lambda_max"], 1)
-                and course.close(row["pairwise"], (1 - row["mean_norm2"]) * SIZE / (SIZE - 1))
+                and core.close(row["qinf"] * row["lambda_max"], 1)
+                and core.close(row["pairwise"], (1 - row["mean_norm2"]) * SIZE / (SIZE - 1))
                 and row["mean_norm2"] <= row["lambda_max"] + EIGENVALUE_ATOL):
             raise ValueError(f"Inconsistent or out-of-range scores: {row}")
-        if (row["kind"], row["variant"]) == ("raw", "clean") and not course.close(
+        if (row["kind"], row["variant"]) == ("raw", "clean") and not core.close(
                 row["pairwise"], clean[row["dataset"], row["representation"], row["t"]]):
             raise ValueError(f"The clean score differs from the simulation table: {row}")
 
@@ -363,7 +363,7 @@ def tables_from(directory):
     baseline_table(simulations)  # Checks coverage and counts.
     clinc_simulations = read_simulations(BASELINE / "simulations.csv")
     fixed = read_csv(BASELINE / "baseline.csv")
-    course.check_table("baseline", baseline_table(clinc_simulations), fixed, ("representation", "percent"))
+    core.check_table("baseline", baseline_table(clinc_simulations), fixed, ("representation", "percent"))
     predictions = read_predictions(PREDICTIONS / "predictions.csv")
     check_predictions(predictions)
     return build_tables(simulations, predictions,
@@ -390,12 +390,12 @@ def check_gates(confirmed):
         raise ValueError(f"Push the predictions commit {commits[PREDICTIONS.name]} before scoring")
     if RESULTS.exists():
         raise FileExistsError(f"{RESULTS} already exists and will not be overwritten")
-    missing = [str(root / key / name) for root in (CACHE, course.FP32) for key in MODELS
+    missing = [str(root / key / name) for root in (CACHE, core.FP32) for key in MODELS
                for name in CACHE_FILES if not (root / key / name).exists()]
     if missing:
         raise FileNotFoundError(f"Missing cache files: {', '.join(missing)}")
     for directory, files in STAGES.items():
-        course.check_directory(directory, files)
+        core.check_directory(directory, files)
     check_inputs(read_json(PREDICTIONS / "run.json"), prediction_inputs(), PREDICTIONS)
     return {**record, "confirmed": confirmed, "stage_commits": commits, "remote_branches": remotes}
 
@@ -405,9 +405,9 @@ def wos_matrices():
     ids, matrices = ordered_ids(rows), {}
     index = {row_id: i for i, row_id in enumerate(ids)}
     # TF-IDF comes last, so that an invalid cache stops the run before anything is fitted.
-    for name, key in course.CACHE_KEYS.items():
+    for name, key in core.CACHE_KEYS.items():
         matrices[name] = load_cache(key, ids), index
-    matrices["tfidf"] = course.fit_tfidf(rows), {row["id"]: i for i, row in enumerate(rows)}
+    matrices["tfidf"] = core.fit_tfidf(rows), {row["id"]: i for i, row in enumerate(rows)}
     return {name: matrices[name] for name in METHODS}
 
 
@@ -462,12 +462,12 @@ def score(confirmed):
     with TemporaryDirectory(prefix=".results-", dir=ROOT) as directory:
         staging = Path(directory) / RESULTS.name
         staging.mkdir()
-        course.write_csv(staging / "simulations.csv", simulations)
-        course.write_csv(staging / "replay.csv", replay)
-        course.write_csv(staging / "descriptive_scores.csv", scores)
+        core.write_csv(staging / "simulations.csv", simulations)
+        core.write_csv(staging / "replay.csv", replay)
+        core.write_csv(staging / "descriptive_scores.csv", scores)
         tables = tables_from(staging)  # Build the tables from what is published.
         for name, table in tables.items():
-            course.write_csv(staging / f"{name}.csv", table)
+            core.write_csv(staging / f"{name}.csv", table)
         seconds.update(tables=perf_counter() - before, total=perf_counter() - started)
         write_json(staging / "run.json", {
             "stage": "Step 2 WOS validation scores and the primary comparison", **record,
@@ -493,7 +493,7 @@ def verify():
     if not RESULTS.exists():
         print(f"{RESULTS} does not exist yet, so it was not verified")
         return
-    course.check_directory(RESULTS, RESULTS_FILES)
+    core.check_directory(RESULTS, RESULTS_FILES)
     record = read_json(RESULTS / "run.json")
     check_inputs(record, result_inputs(), RESULTS)
     bases = read_jsonl(SAMPLES / "validation.jsonl")
@@ -501,7 +501,7 @@ def verify():
         raise ValueError(f"{RESULTS} was built with different settings or seeds")
     tables = tables_from(RESULTS)
     for name, table in tables.items():
-        course.check_table(name, table, read_csv(RESULTS / f"{name}.csv"), TABLE_KEYS[name])
+        core.check_table(name, table, read_csv(RESULTS / f"{name}.csv"), TABLE_KEYS[name])
     replay = [{key: str(value) for key, value in cell[3].items()} for cell in replacement_cells(bases)]
     if read_csv(RESULTS / "replay.csv") != replay:
         raise ValueError("The replacement arrays differ from the recorded hashes")

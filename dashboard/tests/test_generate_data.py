@@ -85,7 +85,7 @@ class Corrupted(unittest.TestCase):
                     lambda s: "\n".join([*s.split("\n")[:3], *s.split("\n")[2:]]), "Duplicate key")
 
     def test_missing_row(self):
-        self.damage("outputs/followup/course/scores.csv",
+        self.damage("outputs/followup/core/scores.csv",
                     lambda s: "\n".join([*s.split("\n")[:5], *s.split("\n")[6:]]), "missing keys")
 
     def test_renamed_column(self):
@@ -96,13 +96,13 @@ class Corrupted(unittest.TestCase):
         self.damage("outputs/followup/step1/results/scores.csv",
                     self.edit_row(5, "base_id", lambda _: "7"), "Base of step 1 score")
 
-    def test_flipped_course_delta(self):
-        self.damage("outputs/followup/course/paired_differences.csv",
+    def test_flipped_core_delta(self):
+        self.damage("outputs/followup/core/paired_differences.csv",
                     self.edit_row(4, "delta", lambda v: v[1:] if v[0] == "-" else f"-{v}"),
                     "not clean minus contaminated")
 
     def test_wrong_direction(self):
-        self.damage("outputs/followup/course/paired_differences.csv",
+        self.damage("outputs/followup/core/paired_differences.csv",
                     self.edit_row(4, "direction", lambda v: "tied"), "Direction of")
 
     def test_percent_used_as_probability(self):

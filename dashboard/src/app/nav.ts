@@ -6,7 +6,7 @@ export interface NavGroup { title?: [string, string]; items: NavItem[] }
 export const NAVIGATION: NavGroup[] = [
   { items: [{ path: "/overview", en: "Overview", zh: "總覽" }] },
   {
-    title: ["Course study", "課程研究"],
+    title: ["Core experiments", "核心實驗"],
     items: [
       { path: "/intent-richness", en: "Intent richness", zh: "意圖豐富度", note: ["Experiment A", "實驗 A"] },
       { path: "/domain-breadth", en: "Domain breadth", zh: "領域廣度", note: ["Experiment B", "實驗 B"] },

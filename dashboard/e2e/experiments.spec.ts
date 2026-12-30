@@ -76,7 +76,7 @@ test("the corpus explorer works with the keyboard and mouse and shows licensed s
 
 test("experiment A draws real subsets and keeps levels apart", async ({ page }) => {
   await open(page, "intent-richness");
-  const { subsets } = data("course/ab.json");
+  const { subsets } = data("core/ab.json");
   const runner = page.getByTestId("runner");
   await runner.getByRole("button", { name: "Draw one" }).click();
   const id = await current(runner);
@@ -173,7 +173,7 @@ test("the duplication demo slides the vector and reverses on the first click", a
 
 test("experiment C reaches the formal counts and shows the stored replacements", async ({ page }) => {
   await open(page, "duplication");
-  const c = data("course/c.json");
+  const c = data("core/c.json");
   await choose(page, "Sentences", "Both");
   await choose(page, "Replaced", "All");
   const runner = page.getByTestId("runner");

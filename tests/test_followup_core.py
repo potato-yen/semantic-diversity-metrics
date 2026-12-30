@@ -4,10 +4,10 @@ from itertools import combinations
 import numpy as np
 import unittest
 
-from diversity.followup import course, e9
+from diversity.followup import core, e9
 
 
-class CourseTests(unittest.TestCase):
+class CoreTests(unittest.TestCase):
     def test_positions_preserves_sample_order_and_duplicates(self):
         index = {"first": 0, "second": 8, "third": 3}
         samples = [
@@ -17,18 +17,18 @@ class CourseTests(unittest.TestCase):
             {"id": "second", "text": "c"},
         ]
 
-        result = course.positions(samples, index)
+        result = core.positions(samples, index)
 
         self.assertTrue(isinstance(result, list))
         self.assertTrue(result == [3, 0, 3, 8])
 
     def test_positions_empty_samples(self):
-        self.assertTrue(course.positions([], {"present": 0}) == [])
+        self.assertTrue(core.positions([], {"present": 0}) == [])
 
     def test_positions_rejects_missing_id(self):
         for sample in [{'id': 'unknown'}, {'text': 'no ID'}]:
             with self.assertRaises(ValueError):
-                course.positions([{"id": "present"}, sample], {"present": 0})
+                core.positions([{"id": "present"}, sample], {"present": 0})
 
     def test_prefix_matches_scalar_normalization_without_mutating_input(self):
         for dimension in [1, 2, 4]:
